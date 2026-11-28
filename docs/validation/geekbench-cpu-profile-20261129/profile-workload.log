@@ -1,0 +1,79 @@
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81858338967157-0:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81858338967157-0:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6 for Linux/AArch64 is a preview build. Preview builds require an 
+active Internet connection and automatically upload benchmark results to the 
+Geekbench Browser.
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=System Information
+  Operating System              Debian GNU/Linux 13 (trixie)
+  Kernel                        Linux 6.0.0-trames aarch64
+  Model                         N/A
+  Motherboard                   N/A
+
+CPU Information
+  Name                          ARMv8
+  Topology                      1 Processor, 8 Cores
+  Identifier                    ARM implementer 0 architecture 8 variant 0 part 0 revision 0
+  Base Frequency                0.00 Hz
+  Instruction Sets              neon aes sha1 sha2 neon-fp16 neon-dotprod i8mm
+
+Memory Information
+  Size                          4.00 GB
+
+
+Single-Core
+  Running File Compression
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: benchmark_profiles=[{"cpus":2,"cwd":"","distribution":"alpine","id":"5f4f193b-1c89-4e7f-ba10-9bd9989c7ab5","memory_mib":512,"name":"Alpine","phase":"stopped","sha256":"821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe","shell":""},{"cpus":8,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":4096,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}]
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_before=2
+INSTRUMENTATION_RESULT: environments_initial=2
+INSTRUMENTATION_RESULT: failure=java.lang.IllegalStateException: Diagnostic stopped by host
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81858338967157-0:%s\n' "$result"
+[?2004hroot@trames:~# cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81858338967157-0:%s\n' "$result"
+[?2004l
+Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+Geekbench 6 for Linux/AArch64 is a preview build. Preview builds require an 
+active Internet connection and automatically upload benchmark results to the 
+Geekbench Browser.
+
+System Information
+  Operating System              Debian GNU/Linux 13 (trixie)
+  Kernel                        Linux 6.0.0-trames aarch64
+  Model                         N/A
+  Motherboard                   N/A
+
+CPU Information
+  Name                          ARMv8
+  Topology                      1 Processor, 8 Cores
+  Identifier                    ARM implementer 0 architecture 8 variant 0 part 0 revision 0
+  Base Frequency                0.00 Hz
+  Instruction Sets              neon aes sha1 sha2 neon-fp16 neon-dotprod i8mm
+
+Memory Information
+  Size                          4.00 GB
+
+
+Single-Core
+  Running File Compression
+
+INSTRUMENTATION_RESULT: original_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: restored_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: selected_environment=8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0
+INSTRUMENTATION_RESULT: stopped_by_host=true
+INSTRUMENTATION_CODE: 0

@@ -1,0 +1,13 @@
+03:01:37,851 [INFO] (app_profiler.py:209) prepare profiling
+03:01:37,925 [WARNING] (simpleperf_utils.py:303) /Users/main/dev/trames/target/android-host/sdk/ndk/28.2.13676358/simpleperf/bin/android/arm64/simpleperf: 1 file pushed, 0 skipped. 156.5 MB/s (4106416 bytes in 0.025s)
+
+03:01:38,063 [WARNING] (simpleperf_utils.py:303) build_id_list: 1 file pushed, 0 skipped. 1.5 MB/s (64 bytes in 0.000s)
+
+03:01:38,098 [INFO] (app_profiler.py:211) start profiling
+03:01:38,117 [INFO] (app_profiler.py:247) run adb cmd: ['/Users/main/dev/trames/target/android-host/sdk/platform-tools/adb', 'shell', '/data/local/tmp/simpleperf', 'record', '-o', '/data/local/tmp/perf.data', '-e task-clock:u -f 199 -g --duration 20', '--symfs', '/data/local/tmp/native_libs/', '--log', 'info', '--app', 'org.trames.android.validation', '--add-meta-info', 'app_versioncode=3']
+simpleperf I cmd_record.cpp:826] Recorded for 20.0036 seconds. Start post processing.
+simpleperf I cmd_record.cpp:927] Samples recorded: 3,760. Samples lost: 0.
+03:01:58,610 [INFO] (app_profiler.py:214) collect profiling data
+03:01:58,664 [WARNING] (simpleperf_utils.py:303) /data/local/tmp/perf.data: 1 file pulled, 0 skipped. 34.0 MB/s (740377 bytes in 0.021s)
+
+03:01:58,664 [INFO] (app_profiler.py:216) profiling is finished.

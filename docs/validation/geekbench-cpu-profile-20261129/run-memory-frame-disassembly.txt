@@ -1,0 +1,434 @@
+
+app/build/intermediates/cxx/RelWithDebInfo/403n1i70/obj/arm64-v8a/libtrames_android.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000b9dfa8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_>:
+  b9dfa8: d10303ff     	sub	sp, sp, #0xc0
+  b9dfac: a9067bfd     	stp	x29, x30, [sp, #0x60]
+  b9dfb0: a9076ffc     	stp	x28, x27, [sp, #0x70]
+  b9dfb4: a90867fa     	stp	x26, x25, [sp, #0x80]
+  b9dfb8: a9095ff8     	stp	x24, x23, [sp, #0x90]
+  b9dfbc: a90a57f6     	stp	x22, x21, [sp, #0xa0]
+  b9dfc0: a90b4ff4     	stp	x20, x19, [sp, #0xb0]
+  b9dfc4: 910183fd     	add	x29, sp, #0x60
+  b9dfc8: f9403028     	ldr	x8, [x1, #0x60]
+  b9dfcc: 8b030d13     	add	x19, x8, x3, lsl #3
+  b9dfd0: f90013e8     	str	x8, [sp, #0x20]
+  b9dfd4: f9400268     	ldr	x8, [x19]
+  b9dfd8: b4002ea8     	cbz	x8, 0xb9e5ac <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x604>
+  b9dfdc: f9407d09     	ldr	x9, [x8, #0xf8]
+  b9dfe0: aa0403f7     	mov	x23, x4
+  b9dfe4: eb04013f     	cmp	x9, x4
+  b9dfe8: 54002e21     	b.ne	0xb9e5ac <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x604>
+  b9dfec: f9400d09     	ldr	x9, [x8, #0x18]
+  b9dff0: b100053f     	cmn	x9, #0x1
+  b9dff4: 54002a60     	b.eq	0xb9e540 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x598>
+  b9dff8: f9400d09     	ldr	x9, [x8, #0x18]
+  b9dffc: f9001be1     	str	x1, [sp, #0x30]
+  b9e000: a90003e2     	stp	x2, x0, [sp]
+  b9e004: b100053f     	cmn	x9, #0x1
+  b9e008: 540018c0     	b.eq	0xb9e320 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x378>
+  b9e00c: 3942a509     	ldrb	w9, [x8, #0xa9]
+  b9e010: aa0503f4     	mov	x20, x5
+  b9e014: aa1f03fa     	mov	x26, xzr
+  b9e018: aa1f03fc     	mov	x28, xzr
+  b9e01c: f81d83bf     	stur	xzr, [x29, #-0x28]
+  b9e020: b9002fe9     	str	w9, [sp, #0x2c]
+  b9e024: 3942a909     	ldrb	w9, [x8, #0xaa]
+  b9e028: b90017e9     	str	w9, [sp, #0x14]
+  b9e02c: f9401be9     	ldr	x9, [sp, #0x30]
+  b9e030: f9402d3b     	ldr	x27, [x9, #0x58]
+  b9e034: f9403529     	ldr	x9, [x9, #0x68]
+  b9e038: f9000fe9     	str	x9, [sp, #0x18]
+  b9e03c: f9403115     	ldr	x21, [x8, #0x60]
+  b9e040: 3942a119     	ldrb	w25, [x8, #0xa8]
+  b9e044: aa1403e1     	mov	x1, x20
+  b9e048: a9405a98     	ldp	x24, x22, [x20]
+  b9e04c: f9404a80     	ldr	x0, [x20, #0x90]
+  b9e050: f9402108     	ldr	x8, [x8, #0x40]
+  b9e054: d63f0100     	blr	x8
+  b9e058: b100075a     	adds	x26, x26, #0x1
+  b9e05c: 540029c2     	b.hs	0xb9e594 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5ec>
+  b9e060: f85d83ad     	ldur	x13, [x29, #-0x28]
+  b9e064: ab1901ad     	adds	x13, x13, x25
+  b9e068: 540027e2     	b.hs	0xb9e564 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5bc>
+  b9e06c: f9400688     	ldr	x8, [x20, #0x8]
+  b9e070: 7100033f     	cmp	w25, #0x0
+  b9e074: 9a9f1109     	csel	x9, x8, xzr, ne
+  b9e078: ab1c013c     	adds	x28, x9, x28
+  b9e07c: 540026e2     	b.hs	0xb9e558 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5b0>
+  b9e080: ab16010a     	adds	x10, x8, x22
+  b9e084: 54002762     	b.hs	0xb9e570 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5c8>
+  b9e088: f9400289     	ldr	x9, [x20]
+  b9e08c: f900068a     	str	x10, [x20, #0x8]
+  b9e090: eb09030b     	subs	x11, x24, x9
+  b9e094: 54002863     	b.lo	0xb9e5a0 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5f8>
+  b9e098: 9bd57d0c     	umulh	x12, x8, x21
+  b9e09c: eb0c03ff     	cmp	xzr, x12
+  b9e0a0: 540026e1     	b.ne	0xb9e57c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5d4>
+  b9e0a4: 9b157d0c     	mul	x12, x8, x21
+  b9e0a8: f81d83ad     	stur	x13, [x29, #-0x28]
+  b9e0ac: eb0c017f     	cmp	x11, x12
+  b9e0b0: 1a9f97eb     	cset	w11, hi
+  b9e0b4: ab0b0155     	adds	x21, x10, x11
+  b9e0b8: 54002682     	b.hs	0xb9e588 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5e0>
+  b9e0bc: 3963a28a     	ldrb	w10, [x20, #0x8e8]
+  b9e0c0: 7103fd5f     	cmp	w10, #0xff
+  b9e0c4: 54001341     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0c8: b4001329     	cbz	x9, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0cc: b4001308     	cbz	x8, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0d0: f9400e88     	ldr	x8, [x20, #0x18]
+  b9e0d4: b50012c8     	cbnz	x8, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0d8: 39630288     	ldrb	w8, [x20, #0x8c0]
+  b9e0dc: 34001288     	cbz	w8, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0e0: f9404680     	ldr	x0, [x20, #0x88]
+  b9e0e4: d10083a8     	sub	x8, x29, #0x20
+  b9e0e8: 943a4c1e     	bl	0x1a31160 <_RNvXs6_NtCs9jsBaY6SCV1_13trames_memory8parallelNtB5_4ViewNtNtB7_10cpu_memory9CpuMemory20instruction_identity@plt>
+  b9e0ec: f85e03a8     	ldur	x8, [x29, #-0x20]
+  b9e0f0: f9446a89     	ldr	x9, [x20, #0x8d0]
+  b9e0f4: eb09011f     	cmp	x8, x9
+  b9e0f8: 540011a1     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e0fc: f85e83a9     	ldur	x9, [x29, #-0x18]
+  b9e100: f9446e8a     	ldr	x10, [x20, #0x8d8]
+  b9e104: eb0a013f     	cmp	x9, x10
+  b9e108: 54001121     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e10c: f85f03aa     	ldur	x10, [x29, #-0x10]
+  b9e110: f944728b     	ldr	x11, [x20, #0x8e0]
+  b9e114: eb0b015f     	cmp	x10, x11
+  b9e118: 540010a1     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e11c: f940026e     	ldr	x14, [x19]
+  b9e120: b400216e     	cbz	x14, 0xb9e54c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5a4>
+  b9e124: f9407dcb     	ldr	x11, [x14, #0xf8]
+  b9e128: eb17017f     	cmp	x11, x23
+  b9e12c: 54002101     	b.ne	0xb9e54c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x5a4>
+  b9e130: f9400a8b     	ldr	x11, [x20, #0x10]
+  b9e134: 5282000d     	mov	w13, #0x1000            // =4096
+  b9e138: 5280080f     	mov	w15, #0x40              // =64
+  b9e13c: 92402d6c     	and	x12, x11, #0xfff
+  b9e140: cb0c01ac     	sub	x12, x13, x12
+  b9e144: d342fd8d     	lsr	x13, x12, #2
+  b9e148: f9400b6c     	ldr	x12, [x27, #0x10]
+  b9e14c: f10101bf     	cmp	x13, #0x40
+  b9e150: 9a8f31ad     	csel	x13, x13, x15, lo
+  b9e154: b4000ecc     	cbz	x12, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e158: 394301ce     	ldrb	w14, [x14, #0xc0]
+  b9e15c: f9400f6f     	ldr	x15, [x27, #0x18]
+  b9e160: 7942d591     	ldrh	w17, [x12, #0x16a]
+  b9e164: b5000171     	cbnz	x17, 0xb9e190 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1e8>
+  b9e168: 14000003     	b	0xb9e174 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1cc>
+  b9e16c: b500008f     	cbnz	x15, 0xb9e17c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1d4>
+  b9e170: 1400006f     	b	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e174: aa1103f0     	mov	x16, x17
+  b9e178: b4000daf     	cbz	x15, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e17c: 8b100d8c     	add	x12, x12, x16, lsl #3
+  b9e180: d10005ef     	sub	x15, x15, #0x1
+  b9e184: f940b98c     	ldr	x12, [x12, #0x170]
+  b9e188: 7942d591     	ldrh	w17, [x12, #0x16a]
+  b9e18c: b4ffff51     	cbz	x17, 0xb9e174 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1cc>
+  b9e190: 8b110620     	add	x0, x17, x17, lsl #1
+  b9e194: aa1f03f0     	mov	x16, xzr
+  b9e198: 91006181     	add	x1, x12, #0x18
+  b9e19c: d37df000     	lsl	x0, x0, #3
+  b9e1a0: f85f0022     	ldur	x2, [x1, #-0x10]
+  b9e1a4: eb02017f     	cmp	x11, x2
+  b9e1a8: 1a9f97e2     	cset	w2, hi
+  b9e1ac: 5a9f2042     	csinv	w2, w2, wzr, hs
+  b9e1b0: 54000141     	b.ne	0xb9e1d8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x230>
+  b9e1b4: f85f8022     	ldur	x2, [x1, #-0x8]
+  b9e1b8: eb0201bf     	cmp	x13, x2
+  b9e1bc: 1a9f97e2     	cset	w2, hi
+  b9e1c0: 5a9f2042     	csinv	w2, w2, wzr, hs
+  b9e1c4: 540000a1     	b.ne	0xb9e1d8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x230>
+  b9e1c8: 39400022     	ldrb	w2, [x1]
+  b9e1cc: 6b0201df     	cmp	w14, w2
+  b9e1d0: 1a9f97e2     	cset	w2, hi
+  b9e1d4: 5a9f2042     	csinv	w2, w2, wzr, hs
+  b9e1d8: 12001c42     	and	w2, w2, #0xff
+  b9e1dc: 7100045f     	cmp	w2, #0x1
+  b9e1e0: 540000c1     	b.ne	0xb9e1f8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x250>
+  b9e1e4: f1006000     	subs	x0, x0, #0x18
+  b9e1e8: 91006021     	add	x1, x1, #0x18
+  b9e1ec: 91000610     	add	x16, x16, #0x1
+  b9e1f0: 54fffd81     	b.ne	0xb9e1a0 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1f8>
+  b9e1f4: 17ffffe0     	b	0xb9e174 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1cc>
+  b9e1f8: 35fffba2     	cbnz	w2, 0xb9e16c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x1c4>
+  b9e1fc: 8b100d8b     	add	x11, x12, x16, lsl #3
+  b9e200: f9408960     	ldr	x0, [x11, #0x110]
+  b9e204: d34ffc0b     	lsr	x11, x0, #15
+  b9e208: b5001deb     	cbnz	x11, 0xb9e5c4 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x61c>
+  b9e20c: f94013eb     	ldr	x11, [sp, #0x20]
+  b9e210: 8b000d73     	add	x19, x11, x0, lsl #3
+  b9e214: f940026b     	ldr	x11, [x19]
+  b9e218: b400182b     	cbz	x11, 0xb9e51c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x574>
+  b9e21c: f9400d6c     	ldr	x12, [x11, #0x18]
+  b9e220: b100059f     	cmn	x12, #0x1
+  b9e224: 54000840     	b.eq	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e228: f940656c     	ldr	x12, [x11, #0xc8]
+  b9e22c: eb08019f     	cmp	x12, x8
+  b9e230: 540007e1     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e234: f9406968     	ldr	x8, [x11, #0xd0]
+  b9e238: eb09011f     	cmp	x8, x9
+  b9e23c: 54000781     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e240: f9406d68     	ldr	x8, [x11, #0xd8]
+  b9e244: eb0a011f     	cmp	x8, x10
+  b9e248: 54000721     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e24c: f9403168     	ldr	x8, [x11, #0x60]
+  b9e250: f9400289     	ldr	x9, [x20]
+  b9e254: eb09011f     	cmp	x8, x9
+  b9e258: 540006a8     	b.hi	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e25c: 3942a168     	ldrb	w8, [x11, #0xa8]
+  b9e260: 360001c8     	tbz	w8, #0x0, 0xb9e298 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x2f0>
+  b9e264: 3942a568     	ldrb	w8, [x11, #0xa9]
+  b9e268: b9402fe9     	ldr	w9, [sp, #0x2c]
+  b9e26c: 6b09011f     	cmp	w8, w9
+  b9e270: 540005e1     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e274: 3942a968     	ldrb	w8, [x11, #0xaa]
+  b9e278: b94017e9     	ldr	w9, [sp, #0x14]
+  b9e27c: 6b09011f     	cmp	w8, w9
+  b9e280: 54000161     	b.ne	0xb9e2ac <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x304>
+  b9e284: b9402fe9     	ldr	w9, [sp, #0x2c]
+  b9e288: 34000129     	cbz	w9, 0xb9e2ac <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x304>
+  b9e28c: f9408168     	ldr	x8, [x11, #0x100]
+  b9e290: b5000148     	cbnz	x8, 0xb9e2b8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x310>
+  b9e294: 14000026     	b	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e298: b9402fe8     	ldr	w8, [sp, #0x2c]
+  b9e29c: 37000488     	tbnz	w8, #0x0, 0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e2a0: 3942a568     	ldrb	w8, [x11, #0xa9]
+  b9e2a4: 360002c8     	tbz	w8, #0x0, 0xb9e2fc <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x354>
+  b9e2a8: 14000021     	b	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e2ac: b94017e9     	ldr	w9, [sp, #0x14]
+  b9e2b0: 6b09011f     	cmp	w8, w9
+  b9e2b4: 540003c1     	b.ne	0xb9e32c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x384>
+  b9e2b8: 3942ad68     	ldrb	w8, [x11, #0xab]
+  b9e2bc: 39630689     	ldrb	w9, [x20, #0x8c1]
+  b9e2c0: 6b09011f     	cmp	w8, w9
+  b9e2c4: 540000a1     	b.ne	0xb9e2d8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x330>
+  b9e2c8: f9402d68     	ldr	x8, [x11, #0x58]
+  b9e2cc: f9446689     	ldr	x9, [x20, #0x8c8]
+  b9e2d0: eb09011f     	cmp	x8, x9
+  b9e2d4: 54000140     	b.eq	0xb9e2fc <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x354>
+  b9e2d8: b0ffbe68     	adrp	x8, 0x36b000 <anon.d00981ab7077768857cbbfde3a9bffa7.297.llvm.2564990837936017778+0x70>
+  b9e2dc: 910a2108     	add	x8, x8, #0x288
+  b9e2e0: f80b029f     	stur	xzr, [x20, #0xb0]
+  b9e2e4: 3dc00100     	ldr	q0, [x8]
+  b9e2e8: 3c8a0280     	stur	q0, [x20, #0xa0]
+  b9e2ec: 3942ad68     	ldrb	w8, [x11, #0xab]
+  b9e2f0: 39230688     	strb	w8, [x20, #0x8c1]
+  b9e2f4: f9402d68     	ldr	x8, [x11, #0x58]
+  b9e2f8: f9046688     	str	x8, [x20, #0x8c8]
+  b9e2fc: f9400fe8     	ldr	x8, [sp, #0x18]
+  b9e300: 52800029     	mov	w9, #0x1                // =1
+  b9e304: 38206909     	strb	w9, [x8, x0]
+  b9e308: f9400268     	ldr	x8, [x19]
+  b9e30c: b40010e8     	cbz	x8, 0xb9e528 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x580>
+  b9e310: f9400d09     	ldr	x9, [x8, #0x18]
+  b9e314: f9407d17     	ldr	x23, [x8, #0xf8]
+  b9e318: b100053f     	cmn	x9, #0x1
+  b9e31c: 54ffe901     	b.ne	0xb9e03c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x94>
+  b9e320: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e324: 91256000     	add	x0, x0, #0x958
+  b9e328: 943a214e     	bl	0x1a26860 <_RNvNtCs3J9pP08bxPL_4core6option13unwrap_failed@plt>
+  b9e32c: f9448a88     	ldr	x8, [x20, #0x910]
+  b9e330: f9404e89     	ldr	x9, [x20, #0x98]
+  b9e334: ab080128     	adds	x8, x9, x8
+  b9e338: 54001402     	b.hs	0xb9e5b8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x610>
+  b9e33c: f9405e89     	ldr	x9, [x20, #0xb8]
+  b9e340: ab080128     	adds	x8, x9, x8
+  b9e344: 540013a2     	b.hs	0xb9e5b8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x610>
+  b9e348: f9402369     	ldr	x9, [x27, #0x40]
+  b9e34c: ab080129     	adds	x9, x9, x8
+  b9e350: 54001422     	b.hs	0xb9e5d4 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x62c>
+  b9e354: f9404288     	ldr	x8, [x20, #0x80]
+  b9e358: f9002369     	str	x9, [x27, #0x40]
+  b9e35c: f85d83ab     	ldur	x11, [x29, #-0x28]
+  b9e360: f9404e89     	ldr	x9, [x20, #0x98]
+  b9e364: f9405e8a     	ldr	x10, [x20, #0xb8]
+  b9e368: ab090149     	adds	x9, x10, x9
+  b9e36c: 540013a2     	b.hs	0xb9e5e0 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x638>
+  b9e370: f940336a     	ldr	x10, [x27, #0x60]
+  b9e374: ab090149     	adds	x9, x10, x9
+  b9e378: 540013a2     	b.hs	0xb9e5ec <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x644>
+  b9e37c: f9003369     	str	x9, [x27, #0x60]
+  b9e380: f940376a     	ldr	x10, [x27, #0x68]
+  b9e384: f9405e89     	ldr	x9, [x20, #0xb8]
+  b9e388: ab090149     	adds	x9, x10, x9
+  b9e38c: 54001362     	b.hs	0xb9e5f8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x650>
+  b9e390: f9003769     	str	x9, [x27, #0x68]
+  b9e394: f940276a     	ldr	x10, [x27, #0x48]
+  b9e398: f9448e89     	ldr	x9, [x20, #0x918]
+  b9e39c: ab09014a     	adds	x10, x10, x9
+  b9e3a0: 54001322     	b.hs	0xb9e604 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x65c>
+  b9e3a4: f9402b69     	ldr	x9, [x27, #0x50]
+  b9e3a8: f900276a     	str	x10, [x27, #0x48]
+  b9e3ac: ab0b0129     	adds	x9, x9, x11
+  b9e3b0: 54001302     	b.hs	0xb9e610 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x668>
+  b9e3b4: f9402f6a     	ldr	x10, [x27, #0x58]
+  b9e3b8: f9002b69     	str	x9, [x27, #0x50]
+  b9e3bc: ab1c014b     	adds	x11, x10, x28
+  b9e3c0: 540012e2     	b.hs	0xb9e61c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x674>
+  b9e3c4: f9401bed     	ldr	x13, [sp, #0x30]
+  b9e3c8: f9002f6b     	str	x11, [x27, #0x58]
+  b9e3cc: f94045a9     	ldr	x9, [x13, #0x88]
+  b9e3d0: ab1a012a     	adds	x10, x9, x26
+  b9e3d4: 540012a2     	b.hs	0xb9e628 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x680>
+  b9e3d8: f9400689     	ldr	x9, [x20, #0x8]
+  b9e3dc: f94049ab     	ldr	x11, [x13, #0x90]
+  b9e3e0: f90045aa     	str	x10, [x13, #0x88]
+  b9e3e4: eb1a0129     	subs	x9, x9, x26
+  b9e3e8: 9a8933e9     	csel	x9, xzr, x9, lo
+  b9e3ec: ab090169     	adds	x9, x11, x9
+  b9e3f0: 54001222     	b.hs	0xb9e634 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x68c>
+  b9e3f4: f9400a8a     	ldr	x10, [x20, #0x10]
+  b9e3f8: f90049a9     	str	x9, [x13, #0x90]
+  b9e3fc: 52801fe9     	mov	w9, #0xff               // =255
+  b9e400: f901d50a     	str	x10, [x8, #0x3a8]
+  b9e404: f940368a     	ldr	x10, [x20, #0x68]
+  b9e408: f901d10a     	str	x10, [x8, #0x3a0]
+  b9e40c: f9403a8a     	ldr	x10, [x20, #0x70]
+  b9e410: 390a811f     	strb	wzr, [x8, #0x2a0]
+  b9e414: 531c7d4b     	lsr	w11, w10, #28
+  b9e418: 531f7d4c     	lsr	w12, w10, #31
+  b9e41c: 531e794a     	ubfx	w10, w10, #30, #1
+  b9e420: f901490b     	str	x11, [x8, #0x290]
+  b9e424: 390a850c     	strb	w12, [x8, #0x2a1]
+  b9e428: 390a890a     	strb	w10, [x8, #0x2a2]
+  b9e42c: 3963a288     	ldrb	w8, [x20, #0x8e8]
+  b9e430: 3923a289     	strb	w9, [x20, #0x8e8]
+  b9e434: 7103fd1f     	cmp	w8, #0xff
+  b9e438: 54000240     	b.eq	0xb9e480 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x4d8>
+  b9e43c: 9123a689     	add	x9, x20, #0x8e9
+  b9e440: f940028a     	ldr	x10, [x20]
+  b9e444: 3dc00120     	ldr	q0, [x9]
+  b9e448: 3cc0f121     	ldur	q1, [x9, #0xf]
+  b9e44c: f94003e9     	ldr	x9, [sp]
+  b9e450: eb0a0129     	subs	x9, x9, x10
+  b9e454: 3c9e03a0     	stur	q0, [x29, #-0x20]
+  b9e458: 3c9ef3a1     	stur	q1, [x29, #-0x11]
+  b9e45c: 54000f23     	b.lo	0xb9e640 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x698>
+  b9e460: a9005769     	stp	x9, x21, [x27]
+  b9e464: 3cde03a0     	ldur	q0, [x29, #-0x20]
+  b9e468: f94007e9     	ldr	x9, [sp, #0x8]
+  b9e46c: 3cdef3a1     	ldur	q1, [x29, #-0x11]
+  b9e470: 39000128     	strb	w8, [x9]
+  b9e474: 3c801120     	stur	q0, [x9, #0x1]
+  b9e478: 3d800521     	str	q1, [x9, #0x10]
+  b9e47c: 14000020     	b	0xb9e4fc <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x554>
+  b9e480: f9401288     	ldr	x8, [x20, #0x20]
+  b9e484: f140211f     	cmp	x8, #0x8, lsl #12       // =0x8000
+  b9e488: 54000102     	b.hs	0xb9e4a8 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x500>
+  b9e48c: f94013e9     	ldr	x9, [sp, #0x20]
+  b9e490: f8687929     	ldr	x9, [x9, x8, lsl #3]
+  b9e494: b40004a9     	cbz	x9, 0xb9e528 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x580>
+  b9e498: f9407d29     	ldr	x9, [x9, #0xf8]
+  b9e49c: 5280002a     	mov	w10, #0x1               // =1
+  b9e4a0: a90421aa     	stp	x10, x8, [x13, #0x40]
+  b9e4a4: f90029a9     	str	x9, [x13, #0x50]
+  b9e4a8: f9400688     	ldr	x8, [x20, #0x8]
+  b9e4ac: b40001c8     	cbz	x8, 0xb9e4e4 <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x53c>
+  b9e4b0: f9400289     	ldr	x9, [x20]
+  b9e4b4: f94003ea     	ldr	x10, [sp]
+  b9e4b8: eb090149     	subs	x9, x10, x9
+  b9e4bc: 54000c83     	b.lo	0xb9e64c <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x6a4>
+  b9e4c0: f9400e8a     	ldr	x10, [x20, #0x18]
+  b9e4c4: f100015f     	cmp	x10, #0x0
+  b9e4c8: f94007ea     	ldr	x10, [sp, #0x8]
+  b9e4cc: a900a149     	stp	x9, x8, [x10, #0x8]
+  b9e4d0: 1a9f07e8     	cset	w8, ne
+  b9e4d4: 52801fe9     	mov	w9, #0xff               // =255
+  b9e4d8: 39006148     	strb	w8, [x10, #0x18]
+  b9e4dc: 39000149     	strb	w9, [x10]
+  b9e4e0: 14000007     	b	0xb9e4fc <_RINvMs5_NtCs3t3NpHRLWuX_10trames_jit6nativeNtB6_5Cache16run_memory_frameNtNtCs9jsBaY6SCV1_13trames_memory8parallel4ViewEB8_+0x554>
+  b9e4e4: f94007e9     	ldr	x9, [sp, #0x8]
+  b9e4e8: 52800088     	mov	w8, #0x4                // =4
+  b9e4ec: 39006128     	strb	w8, [x9, #0x18]
+  b9e4f0: 52801fe8     	mov	w8, #0xff               // =255
+  b9e4f4: a900fd3f     	stp	xzr, xzr, [x9, #0x8]
+  b9e4f8: 39000128     	strb	w8, [x9]
+  b9e4fc: a94b4ff4     	ldp	x20, x19, [sp, #0xb0]
+  b9e500: a94a57f6     	ldp	x22, x21, [sp, #0xa0]
+  b9e504: a9495ff8     	ldp	x24, x23, [sp, #0x90]
+  b9e508: a94867fa     	ldp	x26, x25, [sp, #0x80]
+  b9e50c: a9476ffc     	ldp	x28, x27, [sp, #0x70]
+  b9e510: a9467bfd     	ldp	x29, x30, [sp, #0x60]
+  b9e514: 910303ff     	add	sp, sp, #0xc0
+  b9e518: d65f03c0     	ret
+  b9e51c: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e520: 91292000     	add	x0, x0, #0xa48
+  b9e524: 943a20cf     	bl	0x1a26860 <_RNvNtCs3J9pP08bxPL_4core6option13unwrap_failed@plt>
+  b9e528: b0ffbe60     	adrp	x0, 0x36b000 <anon.d00981ab7077768857cbbfde3a9bffa7.297.llvm.2564990837936017778+0x70>
+  b9e52c: 910d9c00     	add	x0, x0, #0x367
+  b9e530: d00075e2     	adrp	x2, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e534: 913f4042     	add	x2, x2, #0xfd0
+  b9e538: 52800241     	mov	w1, #0x12               // =18
+  b9e53c: 943a2131     	bl	0x1a26a00 <_RNvNtCs3J9pP08bxPL_4core6option13expect_failed@plt>
+  b9e540: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e544: 91250000     	add	x0, x0, #0x940
+  b9e548: 943a20c6     	bl	0x1a26860 <_RNvNtCs3J9pP08bxPL_4core6option13unwrap_failed@plt>
+  b9e54c: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e550: 91286000     	add	x0, x0, #0xa18
+  b9e554: 943a20c3     	bl	0x1a26860 <_RNvNtCs3J9pP08bxPL_4core6option13unwrap_failed@plt>
+  b9e558: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e55c: 91268000     	add	x0, x0, #0x9a0
+  b9e560: 943a20c8     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e564: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e568: 91262000     	add	x0, x0, #0x988
+  b9e56c: 943a20c5     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e570: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e574: 9126e000     	add	x0, x0, #0x9b8
+  b9e578: 943a20c2     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e57c: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e580: 9127a000     	add	x0, x0, #0x9e8
+  b9e584: 943a20c3     	bl	0x1a26890 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_mul_overflow@plt>
+  b9e588: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e58c: 91280000     	add	x0, x0, #0xa00
+  b9e590: 943a20bc     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e594: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e598: 9125c000     	add	x0, x0, #0x970
+  b9e59c: 943a20b9     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e5a0: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5a4: 91274000     	add	x0, x0, #0x9d0
+  b9e5a8: 943a205e     	bl	0x1a26720 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_sub_overflow@plt>
+  b9e5ac: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5b0: 9124a000     	add	x0, x0, #0x928
+  b9e5b4: 943a20ab     	bl	0x1a26860 <_RNvNtCs3J9pP08bxPL_4core6option13unwrap_failed@plt>
+  b9e5b8: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5bc: 91298000     	add	x0, x0, #0xa60
+  b9e5c0: 943a20b0     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e5c4: d00075e2     	adrp	x2, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5c8: 9128c042     	add	x2, x2, #0xa30
+  b9e5cc: 52900001     	mov	w1, #0x8000             // =32768
+  b9e5d0: 943a205c     	bl	0x1a26740 <_RNvNtCs3J9pP08bxPL_4core9panicking18panic_bounds_check@plt>
+  b9e5d4: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5d8: 9129e000     	add	x0, x0, #0xa78
+  b9e5dc: 943a20a9     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e5e0: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5e4: 912a4000     	add	x0, x0, #0xa90
+  b9e5e8: 943a20a6     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e5ec: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5f0: 912aa000     	add	x0, x0, #0xaa8
+  b9e5f4: 943a20a3     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e5f8: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e5fc: 912b0000     	add	x0, x0, #0xac0
+  b9e600: 943a20a0     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e604: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e608: 912b6000     	add	x0, x0, #0xad8
+  b9e60c: 943a209d     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e610: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e614: 912bc000     	add	x0, x0, #0xaf0
+  b9e618: 943a209a     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e61c: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e620: 912c2000     	add	x0, x0, #0xb08
+  b9e624: 943a2097     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e628: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e62c: 912c8000     	add	x0, x0, #0xb20
+  b9e630: 943a2094     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e634: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e638: 912ce000     	add	x0, x0, #0xb38
+  b9e63c: 943a2091     	bl	0x1a26880 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_add_overflow@plt>
+  b9e640: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e644: 912d4000     	add	x0, x0, #0xb50
+  b9e648: 943a2036     	bl	0x1a26720 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_sub_overflow@plt>
+  b9e64c: d00075e0     	adrp	x0, 0x1a5c000 <anon.d00981ab7077768857cbbfde3a9bffa7.384.llvm.2564990837936017778+0x8>
+  b9e650: 912da000     	add	x0, x0, #0xb68
+  b9e654: 943a2033     	bl	0x1a26720 <_RNvNtNtCs3J9pP08bxPL_4core9panicking11panic_const24panic_const_sub_overflow@plt>

@@ -47,6 +47,7 @@ public final class CpuAcceptance extends Instrumentation {
             if (suite.equals("workspace") || suite.equals("catalog"))
                 WorkspaceAcceptance.run(this, arguments, result);
             if (suite.equals("network")) NetworkAcceptance.run(this, arguments, result);
+            if (suite.equals("command")) CommandAcceptance.run(this, arguments, result);
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {
             result.putString("failure", failure.toString());

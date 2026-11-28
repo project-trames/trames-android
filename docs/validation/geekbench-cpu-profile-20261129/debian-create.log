@@ -1,0 +1,82 @@
+INSTRUMENTATION_STATUS: guest_output=uname -a; getconf LONG_BIT; getconf _NPROCESSORS_ONLN; head -3 /proc/meminfo; command -v bash tar wget curl; cat /etc/os-release; result=$?; printf '\ntrames-net-81105909627183-0:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=uname -a; getconf LONG_BIT; getconf _NPROCESSORS_ONLN; head -3 /proc/meminfo; command -v bash tar wget curl; cat /etc/os-release; result=$?; printf '\ntrames-net-81105909627183-0:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Linux trames 6.0.0-trames #1 Trames compatibility runtime aarch64 GNU/Linux
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=64
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=2
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=MemTotal:   524288 kB
+MemFree:   519912 kB
+MemAvailable:   519912 kB
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=/usr/bin/bash
+/usr/bin/tar
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+trames-net-81105909627183-0:0
+[?2004hroot@trames:~# 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=uname -a; getconf LONG_BIT; getconf _NPROCESSORS_ONLN; head -3 /proc/meminfo; command -v bash tar wget curl; cat /etc/os-release
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: benchmark_profiles=[{"cpus":2,"cwd":"","distribution":"alpine","id":"5f4f193b-1c89-4e7f-ba10-9bd9989c7ab5","memory_mib":512,"name":"Alpine","phase":"stopped","sha256":"821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe","shell":""},{"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}]
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: created_environment=true
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_after=2
+INSTRUMENTATION_RESULT: environments_before=2
+INSTRUMENTATION_RESULT: environments_initial=1
+INSTRUMENTATION_RESULT: guest_exit_codes=["0"]
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=uname -a; getconf LONG_BIT; getconf _NPROCESSORS_ONLN; head -3 /proc/meminfo; command -v bash tar wget curl; cat /etc/os-release; result=$?; printf '\ntrames-net-81105909627183-0:%s\n' "$result"
+[?2004hroot@trames:~# uname -a; getconf LONG_BIT; getconf _NPROCESSORS_ONLN; head -3 /proc/meminfo; command -v bash tar wget curl; cat /etc/os-release; result=$?; printf '\ntrames-net-81105909627183-0:%s\n' "$result"
+[?2004l
+Linux trames 6.0.0-trames #1 Trames compatibility runtime aarch64 GNU/Linux
+64
+2
+MemTotal:   524288 kB
+MemFree:   519912 kB
+MemAvailable:   519912 kB
+/usr/bin/bash
+/usr/bin/tar
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+trames-net-81105909627183-0:0
+[?2004hroot@trames:~# 
+INSTRUMENTATION_RESULT: original_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: selected_environment=8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0
+INSTRUMENTATION_CODE: -1

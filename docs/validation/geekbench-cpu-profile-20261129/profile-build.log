@@ -1,0 +1,117 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.useAndroidX=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preValidationBuild UP-TO-DATE
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:mergeValidationJniLibFolders UP-TO-DATE
+> Task :app:mergeValidationNativeLibs UP-TO-DATE
+> Task :app:stripValidationDebugSymbols UP-TO-DATE
+> Task :app:extractValidationNativeSymbolTables UP-TO-DATE
+> Task :app:mergeValidationNativeDebugMetadata UP-TO-DATE
+> Task :app:checkValidationDuplicateClasses UP-TO-DATE
+> Task :app:generateValidationBuildConfig UP-TO-DATE
+> Task :app:generateValidationResources UP-TO-DATE
+> Task :app:packageValidationResources UP-TO-DATE
+> Task :app:processValidationNavigationResources UP-TO-DATE
+> Task :app:parseValidationLocalResources UP-TO-DATE
+> Task :app:generateValidationRFile UP-TO-DATE
+> Task :app:compileValidationKotlin NO-SOURCE
+> Task :app:javaPreCompileValidation UP-TO-DATE
+> Task :app:compileValidationJavaWithJavac UP-TO-DATE
+> Task :app:checkValidationAarMetadata UP-TO-DATE
+> Task :app:mapValidationSourceSetPaths UP-TO-DATE
+> Task :app:compileValidationNavigationResources UP-TO-DATE
+> Task :app:mergeValidationResources UP-TO-DATE
+> Task :app:createValidationCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksValidation UP-TO-DATE
+> Task :app:processValidationMainManifest
+> Task :app:processValidationManifest
+> Task :app:desugarValidationFileDependencies UP-TO-DATE
+> Task :app:mergeValidationStartupProfile UP-TO-DATE
+> Task :app:mergeExtDexValidation UP-TO-DATE
+> Task :app:mergeValidationArtProfile UP-TO-DATE
+> Task :app:generateValidationAssets UP-TO-DATE
+> Task :app:mergeValidationAssets UP-TO-DATE
+> Task :app:compressValidationAssets UP-TO-DATE
+> Task :app:extractValidationVersionControlInfo UP-TO-DATE
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:generateValidationLintVitalReportModel
+> Task :app:processValidationJavaRes NO-SOURCE
+> Task :app:mergeValidationJavaResource UP-TO-DATE
+> Task :app:collectValidationDependencies UP-TO-DATE
+> Task :app:sdkValidationDependencyData UP-TO-DATE
+> Task :app:validateSigningValidation UP-TO-DATE
+> Task :app:writeValidationAppMetadata UP-TO-DATE
+> Task :app:writeValidationSigningConfigVersions UP-TO-DATE
+> Task :app:preValidationAndroidTestBuild SKIPPED
+> Task :app:processValidationAndroidTestManifest UP-TO-DATE
+> Task :app:generateValidationAndroidTestBuildConfig UP-TO-DATE
+> Task :app:generateValidationAndroidTestResources UP-TO-DATE
+> Task :app:packageValidationAndroidTestResources UP-TO-DATE
+> Task :app:processValidationAndroidTestNavigationResources UP-TO-DATE
+> Task :app:parseValidationAndroidTestLocalResources UP-TO-DATE
+> Task :app:generateValidationAndroidTestRFile UP-TO-DATE
+> Task :app:javaPreCompileValidationAndroidTest UP-TO-DATE
+> Task :app:generateValidationAndroidTestAssets UP-TO-DATE
+> Task :app:mergeValidationAndroidTestAssets UP-TO-DATE
+> Task :app:compressValidationAndroidTestAssets UP-TO-DATE
+> Task :app:checkValidationAndroidTestDuplicateClasses UP-TO-DATE
+> Task :app:checkValidationAndroidTestAarMetadata UP-TO-DATE
+> Task :app:mapValidationAndroidTestSourceSetPaths UP-TO-DATE
+> Task :app:compileValidationAndroidTestNavigationResources UP-TO-DATE
+> Task :app:processValidationManifestForPackage
+> Task :app:mergeValidationAndroidTestResources UP-TO-DATE
+> Task :app:processValidationAndroidTestResources UP-TO-DATE
+> Task :app:desugarValidationAndroidTestFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexValidationAndroidTest UP-TO-DATE
+> Task :app:mergeValidationAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:mergeValidationAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripValidationAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningValidationAndroidTest UP-TO-DATE
+> Task :app:writeValidationAndroidTestSigningConfigVersions UP-TO-DATE
+> Task :app:generateValidationLintReportModel
+> Task :app:preValidationUnitTestBuild UP-TO-DATE
+> Task :app:processValidationResources
+> Task :app:dexBuilderValidation UP-TO-DATE
+> Task :app:mergeDexValidation UP-TO-DATE
+> Task :app:mergeValidationGlobalSynthetics UP-TO-DATE
+> Task :app:compileValidationArtProfile UP-TO-DATE
+> Task :app:bundleValidationClassesToCompileJar UP-TO-DATE
+> Task :app:compileValidationAndroidTestKotlin NO-SOURCE
+> Task :app:compileValidationAndroidTestJavaWithJavac
+> Task :app:dexBuilderValidationAndroidTest
+> Task :app:optimizeValidationResources
+> Task :app:mergeValidationAndroidTestGlobalSynthetics UP-TO-DATE
+> Task :app:processValidationAndroidTestJavaRes NO-SOURCE
+> Task :app:mergeValidationAndroidTestJavaResource UP-TO-DATE
+> Task :app:generateValidationAndroidTestLintModel
+> Task :app:generateValidationUnitTestLintModel
+> Task :app:mergeDexValidationAndroidTest
+> Task :app:packageValidationAndroidTest
+> Task :app:createValidationAndroidTestApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleValidationAndroidTest
+> Task :app:lintAnalyzeValidationAndroidTest
+> Task :app:lintAnalyzeValidationUnitTest
+> Task :app:lintVitalAnalyzeValidation
+> Task :app:lintVitalReportValidation SKIPPED
+> Task :app:lintVitalValidation SKIPPED
+> Task :app:packageValidation
+> Task :app:createValidationApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleValidation
+> Task :app:lintAnalyzeValidation
+
+> Task :app:lintReportValidation
+Wrote HTML report to file:///Users/main/dev/trames/target/local-ci/io/android-workspace-source/app/build/reports/lint-results-validation.html
+
+> Task :app:lintValidation
+
+BUILD SUCCESSFUL in 5s
+86 actionable tasks: 22 executed, 64 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html

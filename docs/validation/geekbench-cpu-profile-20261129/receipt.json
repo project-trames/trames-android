@@ -1,0 +1,104 @@
+{
+  "android_base": "08977941258840f518b3363febd5a895961aef6f",
+  "runtime_pin": "95851b771c241797f4c4ed591fe342631251a9a0",
+  "benchmark": "Geekbench 6.7.1 Linux ARM64 Preview",
+  "status": "Owner stopped incomplete CPU run at first single-core File Compression; no score produced",
+  "device": {
+    "model": "moto X40",
+    "api": 36,
+    "host_page_size": 4096,
+    "guest_page_size": 4096,
+    "app_uid": 10226,
+    "debuggable": false,
+    "root_used": false
+  },
+  "guest": {
+    "distribution": "Debian 13 trixie",
+    "rootfs_sha256": "2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36",
+    "test_cpus": 8,
+    "test_memory_mib": 4096,
+    "restored_cpus": 2,
+    "restored_memory_mib": 512,
+    "new_environments": 1,
+    "alpine_preserved": true
+  },
+  "native_jni_sha256": "69fc32b386ed8dad89d3b92d0980fd906ccb4a4d5f2f577252900dd887d8e7bf",
+  "original_apk_sha256": "a8c25cd680af35f573883cbde40ee621c35cde55efea2d70028b48df8afafa27",
+  "profiling": {
+    "tool": "NDK 28.2.13676358 simpleperf; Android preinstalled profileable app recorder",
+    "event": "task-clock:u",
+    "frequency_hz": 199,
+    "seconds_per_window": 20,
+    "samples": [
+      3626,
+      3760
+    ],
+    "lost_samples": [
+      0,
+      0
+    ],
+    "native_runtime_jit_binary_changed": false,
+    "leaf_percent_run_memory_frame": [
+      26.12,
+      27.93
+    ],
+    "leaf_percent_cgroup_resolve_plus_tls": [
+      15.09,
+      8.8
+    ],
+    "leaf_percent_frame_slow_plus_anonymous_get": [
+      1.66,
+      10.61
+    ],
+    "inclusive_percent_compile_body": [
+      2.79,
+      2.37
+    ],
+    "runtime_so_percent": [
+      81.58,
+      80.69
+    ],
+    "unknown_mapping_percent": [
+      14.51,
+      17.1
+    ],
+    "leaf_percent_exact_btree_loop": [
+      15.83,
+      17.15
+    ]
+  },
+  "checks": [
+    "Validation and instrumentation APK assembly passed",
+    "lintValidation passed",
+    "Profileable APK JNI library byte-identical to original 0.2.1",
+    "Debian help and sysinfo succeeded",
+    "Temporary resource update and successful command restoration passed",
+    "Host stop and resource restoration passed",
+    "Interrupted-collector backup recovery passed",
+    "Original validated APK restored after sampling",
+    "Final catalog has exactly Alpine and one Debian, both stopped, both original 2 vCPU / 512 MiB"
+  ],
+  "evidence_sha256": {
+    "debian-create.log": "f95914d039b9a9b8ddb07fc76f6081cb6670860061dc81ad9ae8f36593bb7443",
+    "debian-geekbench-cpu.log": "089873b6bbe66843cb8cb64300ea0c4e090fe2455b8049ad2168e002cda67de6",
+    "debian-geekbench-help.log": "4b0cc9049aa214653a0bdf08c44291ca909a9f69adb473f7079e70552b3d77e0",
+    "device-battery-start.txt": "92336b678a9e32cb192d5759a5c2e6783fcb93be748ac3dc56039e292c216363",
+    "download.json": "ed5153a998ae802931142b149063a04e57a004eb53e771632370c5127da62e49",
+    "final-catalog.log": "a289a1d130a4f79b17cf19b7cbb8afac8616a4c92e8418c30bbb04cf1b5113b4",
+    "geekbench-input-hashes.json": "0f4b9f1b8aa70acfbf1fcec322e6800cedfd7a9ab20b328e46c26c84ede7d5c7",
+    "positive-command.log": "225cdbdc0b4aa3cee277d34ac313a67ebb4434ad6848357a94d488d0a6c43672",
+    "profile-build.log": "6952934e79555b21d773a50578f1bea8db4d67f4ca021678cfb4ae22f7ff9fa6",
+    "profile-summary.json": "bc7c05e09f3a007c9a167e12625ba2ff9b07db578182f7757e03c1f51bcc9a14",
+    "profile-summary.py": "775d507a3543941f1e4136e26cbd31b030a38955c6506aa1411c7f6f7095d3f0",
+    "profile-workload.log": "b1cb0a0ecb80e0765ea3537d6a5e6e37314f2c4edaedef2c0528a5b059d82be4",
+    "restored-profile.log": "3b561b052abe8b32de270cbad55be4a7ab65a49e045f08800c4de0776e95166d",
+    "run-memory-frame-disassembly.txt": "dbe1c0d0057e49de3708b0b1a9101396a130248fc1897da926d1abe052c8ef35",
+    "simpleperf-children.txt": "ac68073eb1e0c1d36851ed733682e980e8b006a4beb4d75ee98c4fb71994c170",
+    "simpleperf-record.log": "5f16070335ea2c01cd91e58d11f47ddfef6c2f6a324513c47609e04854210e75",
+    "simpleperf-self.txt": "045792f4ea4eb5013331ad45f3b66e03381363bdfc01a89f58a214f57f0c36f9",
+    "simpleperf-warm-children.txt": "f35107c11ad2742146ea2a8c349ba24ca5a6bd43beebb327ab2db7d8ff96330a",
+    "simpleperf-warm-record.log": "0456c0aa0a312c79270cd9e49b4d8266d6f325cf5ad1068c04c2d3326a3cc24c",
+    "simpleperf-warm-self.txt": "f415c44f6fb7eee665a2f475c714bc1002f8c30a69616678e2c45e45b0db7680",
+    "test-lint.log": "4bb1c790b1258287c9aa51c70dd288c4b1294b29b1d0422a559d94da6795b725"
+  }
+}

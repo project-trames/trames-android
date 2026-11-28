@@ -1,0 +1,5 @@
+  USB powered: true
+  status: 4
+  level: 54
+  temperature: 300
+  Capacity level: -1

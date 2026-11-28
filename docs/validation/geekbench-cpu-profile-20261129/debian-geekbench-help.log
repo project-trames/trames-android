@@ -1,0 +1,143 @@
+INSTRUMENTATION_STATUS: guest_output=bash -c 'set -e
+exec 3<>/dev/tcp/127.0.0.1/18765
+printf '"'"'GET /geekbench-debian-bootstrap.tar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+IFS= read -r line <&3
+case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+tar -xf - -C /tmp <&3
+'; result=$?; printf '\ntrames-net-81148027353209-0:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# bash -c 'set -e
+[?2004l
+[?2004h> 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=exec 3<>/dev/tcp/127.0.0.1/18765
+[?2004l
+[?2004h> printf '"'"'GET /geekbench-debian-bootstrap.tar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+[?2004l
+[?2004h> IFS= read -r line <&3
+[?2004l
+[?2004h> case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004h> while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+[?2004l
+[?2004h> tar -xf - -C /tmp <&3
+[?2004l
+[?2004h> '; result=$?; printf '\ntrames-net-81148027353209-0:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+trames-net-81148027353209-0:0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=bash -c 'set -e
+exec 3<>/dev/tcp/127.0.0.1/18765
+printf '"'"'GET /geekbench-debian-bootstrap.tar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+IFS= read -r line <&3
+case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+tar -xf - -C /tmp <&3
+'
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && ./geekbench6 --help; result=$?; printf '\ntrames-net-81151406411124-1:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# cd /tmp/trames-geekbench && ./geekbench6 --help; result=$?; printf '\ntrames-net-81151406411124-1:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Usage:
+
+  ./geekbench6 [ options ]
+
+Options:
+
+  -h, --help                  print this message
+
+  --cpu                       run the CPU benchmark
+  --sysinfo                   display system information and exit
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[1128/184903:WARNING:opencl_library.cpp(696)] Cannot find or load OpenCL library.
+[1128/184903:WARNING:vulkan_library.cpp(1390)] Failed to load vkGetInstanceProcAddr: 
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+  If no options are given, the default action is to run the CPU benchmark.
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+trames-net-81151406411124-1:0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=cd /tmp/trames-geekbench && ./geekbench6 --help
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: benchmark_profiles=[{"cpus":2,"cwd":"","distribution":"alpine","id":"5f4f193b-1c89-4e7f-ba10-9bd9989c7ab5","memory_mib":512,"name":"Alpine","phase":"stopped","sha256":"821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe","shell":""},{"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}]
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_after=2
+INSTRUMENTATION_RESULT: environments_before=2
+INSTRUMENTATION_RESULT: environments_initial=2
+INSTRUMENTATION_RESULT: guest_exit_codes=["0","0"]
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=bash -c 'set -e
+exec 3<>/dev/tcp/127.0.0.1/18765
+printf '"'"'GET /geekbench-debian-bootstrap.tar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+IFS= read -r line <&3
+case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+tar -xf - -C /tmp <&3
+'; result=$?; printf '\ntrames-net-81148027353209-0:%s\n' "$result"
+[?2004hroot@trames:~# bash -c 'set -e
+[?2004l
+[?2004h> exec 3<>/dev/tcp/127.0.0.1/18765
+[?2004l
+[?2004h> printf '"'"'GET /geekbench-debian-bootstrap.tar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+[?2004l
+[?2004h> IFS= read -r line <&3
+[?2004l
+[?2004h> case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+[?2004l
+[?2004h> while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+[?2004l
+[?2004h> tar -xf - -C /tmp <&3
+[?2004l
+[?2004h> '; result=$?; printf '\ntrames-net-81148027353209-0:%s\n' "$result"
+[?2004l
+
+trames-net-81148027353209-0:0
+cd /tmp/trames-geekbench && ./geekbench6 --help; result=$?; printf '\ntrames-net-81151406411124-1:%s\n' "$result"
+[?2004hroot@trames:~# cd /tmp/trames-geekbench && ./geekbench6 --help; result=$?; printf '\ntrames-net-81151406411124-1:%s\n' "$result"
+[?2004l
+Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+Usage:
+
+  ./geekbench6 [ options ]
+
+Options:
+
+  -h, --help                  print this message
+
+  --cpu                       run the CPU benchmark
+  --sysinfo                   display system information and exit
+[1128/184903:WARNING:opencl_library.cpp(696)] Cannot find or load OpenCL library.
+[1128/184903:WARNING:vulkan_library.cpp(1390)] Failed to load vkGetInstanceProcAddr: 
+
+  If no options are given, the default action is to run the CPU benchmark.
+
+
+trames-net-81151406411124-1:0
+
+INSTRUMENTATION_RESULT: original_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: selected_environment=8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0
+INSTRUMENTATION_CODE: -1

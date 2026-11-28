@@ -1,0 +1,128 @@
+INSTRUMENTATION_STATUS: guest_output=bash -c 'set -e
+exec 3<>/dev/tcp/127.0.0.1/18765
+printf '"'"'GET /Geekbench-6.7.1-LinuxARMPreview/geekbench-workload.plar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+IFS= read -r line <&3
+case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+cat <&3 > /tmp/trames-geekbench/geekbench-workload.plar
+'; result=$?; printf '\ntrames-net-81215858116673-0:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# bash -c 'set -e
+[?2004l
+[?2004h> 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=exec 3<>/dev/tcp/127.0.0.1/18765
+[?2004l
+[?2004h> printf '"'"'GET /Geekbench-6.7.1-LinuxARMPreview/geekbench-workload.plar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+[?2004l
+[?2004h> IFS= read -r line <&3
+[?2004l
+[?2004h> 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+[?2004l
+[?2004h> while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+[?2004l
+[?2004h> cat <&3 > /tmp/trames-geekbench/geekbench-workload.plar
+[?2004l
+[?2004h> '; result=$?; printf '\ntrames-net-81215858116673-0:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+trames-net-81215858116673-0:0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=bash -c 'set -e
+exec 3<>/dev/tcp/127.0.0.1/18765
+printf '"'"'GET /Geekbench-6.7.1-LinuxARMPreview/geekbench-workload.plar HTTP/1.0\r\nHost: localhost\r\nConnection: close\r\n\r\n'"'"' >&3
+IFS= read -r line <&3
+case "$line" in *200*) ;; *) echo "$line"; exit 1;; esac
+while IFS= read -r line <&3; do [ "$line" = $'"'"'\r'"'"' ] && break; done
+cat <&3 > /tmp/trames-geekbench/geekbench-workload.plar
+'
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && ./geekbench6 --sysinfo; result=$?; printf '\ntrames-net-81224792734950-1:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004hroot@trames:~# 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && ./geekbench6 --sysinfo; result=$?; printf '\ntrames-net-81224792734950-1:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6 for Linux/AArch64 is a preview build. Preview builds require an 
+active Internet connection and automatically upload benchmark results to the 
+Geekbench Browser.
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=System Information
+  Operating System              Debian GNU/Linux 13 (trixie)
+  Kernel                        Linux 6.0.0-trames aarch64
+  Model                         N/A
+  Motherboard                   N/A
+
+CPU Information
+  Name                          ARMv8
+  Topology                      1 Processor, 8 Cores
+  Identifier                    ARM implementer 0 architecture 8 variant 0 
+part 0 revision 0
+  Base Frequency                0.00 Hz
+  Instruction Sets              neon aes sha1 sha2 neon-fp16 neon-dotprod i8mm
+
+Memory Information
+  Size                          4.00 GB
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+trames-net-81224792734950-1:0
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=cd /tmp/trames-geekbench && ./geekbench6 --sysinfo
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81227839524116-2:%s\n' "$result"
+[?2004hroot@trames:/tmp/trames-geekbench# 
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=cd /tmp/trames-geekbench && time ./geekbench6 --cpu; result=$?; printf '\ntrames-net-81227839524116-2:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6.7.1 Preview : https://www.geekbench.com/
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=Geekbench 6 for Linux/AArch64 is a preview build. Preview builds require an 
+active Internet connection and automatically upload benchmark results to the 
+Geekbench Browser.
+
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=System Information
+  Operating System              Debian GNU/Linux 13 (trixie)
+  Kernel                        Linux 6.0.0-trames aarch64
+  Model                         N/A
+  Motherboard                   N/A
+
+CPU Information
+  Name                          ARMv8
+  Topology                      1 Processor, 8 Cores
+  Identifier                    ARM implementer 0 architecture 8 variant 0 part 0 revision 0
+  Base Frequency                0.00 Hz
+  Instruction Sets              neon aes sha1 sha2 neon-fp16 neon-dotprod i8mm
+
+Memory Information
+  Size                          4.00 GB
+
+
+Single-Core
+  Running File Compression
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+INSTRUMENTATION_CODE: 0

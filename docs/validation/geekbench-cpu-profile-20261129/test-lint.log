@@ -1,0 +1,45 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :app
+WARNING: The option setting 'android.useAndroidX=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preValidationBuild UP-TO-DATE
+> Task :app:generateValidationBuildConfig UP-TO-DATE
+> Task :app:generateValidationResources UP-TO-DATE
+> Task :app:packageValidationResources UP-TO-DATE
+> Task :app:processValidationNavigationResources UP-TO-DATE
+> Task :app:parseValidationLocalResources UP-TO-DATE
+> Task :app:generateValidationRFile UP-TO-DATE
+> Task :app:compileValidationKotlin NO-SOURCE
+> Task :app:javaPreCompileValidation UP-TO-DATE
+> Task :app:compileValidationJavaWithJavac UP-TO-DATE
+> Task :app:checkValidationAarMetadata UP-TO-DATE
+> Task :app:mapValidationSourceSetPaths UP-TO-DATE
+> Task :app:compileValidationNavigationResources UP-TO-DATE
+> Task :app:mergeValidationResources UP-TO-DATE
+> Task :app:createValidationCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksValidation UP-TO-DATE
+> Task :app:processValidationMainManifest UP-TO-DATE
+> Task :app:processValidationManifest UP-TO-DATE
+> Task :app:processValidationManifestForPackage UP-TO-DATE
+> Task :app:processValidationResources UP-TO-DATE
+> Task :app:bundleValidationClassesToCompileJar UP-TO-DATE
+> Task :app:preValidationAndroidTestBuild SKIPPED
+> Task :app:generateValidationAndroidTestLintModel
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:generateValidationLintReportModel UP-TO-DATE
+> Task :app:preValidationUnitTestBuild UP-TO-DATE
+> Task :app:generateValidationUnitTestLintModel UP-TO-DATE
+> Task :app:lintAnalyzeValidation UP-TO-DATE
+> Task :app:lintAnalyzeValidationUnitTest UP-TO-DATE
+> Task :app:lintAnalyzeValidationAndroidTest
+> Task :app:lintReportValidation UP-TO-DATE
+> Task :app:lintValidation
+
+BUILD SUCCESSFUL in 4s
+28 actionable tasks: 3 executed, 25 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.4.1/userguide/configuration_cache_enabling.html

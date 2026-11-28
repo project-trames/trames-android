@@ -42,3 +42,6 @@ JSON array for focused commands in that same environment; all must exit zero.
 Keep the phone unlocked and the app in the foreground. The suite holds the
 screen on during collection and reports a paused guest as a failure. Evidence:
 [Alpine network acceptance](validation/android-network-20261129.md).
+
+CPU profiling and bounded long commands on an existing environment are described
+in [Geekbench profiling](validation/geekbench-cpu-profile-20261129.md).
