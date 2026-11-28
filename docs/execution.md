@@ -57,9 +57,13 @@ Changed execution epochs now revalidate/retry natively instead of interpreting
 one instruction. The retry limit is selected by const specialization: one cold
 extra entry, then a cooperative yield if execution is invalidated again. Original
 slice custody, CPU/FP publication, memory loans and reservations are preserved;
-no per-instruction check, new state bank or code patch is added. Generic fallback
-remains for unrecognized encodings. Ordered/atomic operations in unknown CpuMemory
-embeddings now use native fragments through their original callback contract.
+no per-instruction check, new state bank or code patch is added. Generic runtime
+fallback is now removed from the native configuration: unrecognized words acquire
+the original typed instruction-fault cache entry, with precise prefix state and
+retirement. The interpreter Engine and stepping call are excluded by compilation;
+shared CPU storage/helpers remain reused. Pure interpreter builds retain their
+existing compile-time selection. Ordered/atomic operations in unknown CpuMemory
+embeddings use native fragments through their original callback contract.
 Checked memory helpers and staging do not themselves mean interpreter fallback.
 
 Post-SVC re-entry caches the continuation address when code identity, guest PC
@@ -203,8 +207,9 @@ unadmitted forms in its declared fixed-width classes. The broader suite executes
 separates Linux-native, Apple/iPad isolation, Windows Android builds and outstanding
 app-UID/ART/16-KiB-device acceptance.
 
-The [remaining plan](https://github.com/project-trames/trames-runtime/blob/bf8e801e09b43d9d04467cf2ca14711811da2d6a/docs/roadmap/native-jit-coverage.md)
-now covers generic encoding fallback, stateful ABI ownership and device acceptance.
+The [remaining plan](https://github.com/project-trames/trames-runtime/blob/6930b14bcce6abbd33b8518d22e56eb338970ad2/docs/roadmap/native-jit-coverage.md)
+covers stateful ABI ownership and device acceptance. Generic encoding fallback is
+now removed from the native configuration.
 SVE/SME and other unowned extensions are not software-emulated or advertised.
 
 The exclusive-memory category is now native at every single/pair width:
@@ -349,8 +354,9 @@ forms. It preserves the original native instructions and allocator. SMULH/UMULH
 accept every hardware-ignored Ra value in the shared interpreter and native JIT;
 translation selects canonical ZR without reading an unused guest register.
 Untranslated scalar primary groups 5/8/9/13 now cache their original instruction
-fault directly, using existing code identity/page revalidation. Other primary
-groups keep their generic entry until their own complete audit. No new CPU bank,
+fault directly, using existing code identity/page revalidation. Later category
+audits also closed the remaining generic entry; see the paired
+[no-fallback validation](validation/jit-no-fallback-20261128.md). No new CPU bank,
 per-instruction preflight, software ISA model, JNI transition or guest-code patch
 is introduced.
 

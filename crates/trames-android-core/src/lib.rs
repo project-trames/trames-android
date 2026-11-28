@@ -14,6 +14,8 @@ mod lut_probe;
 #[cfg(feature = "jit")]
 mod memory_encoding_probe;
 #[cfg(feature = "jit")]
+mod no_fallback_probe;
+#[cfg(feature = "jit")]
 mod scalar_category_probe;
 #[cfg(feature = "jit")]
 mod system_encoding_probe;
@@ -134,6 +136,7 @@ pub fn probe() -> Result<Probe, String> {
         lut_probe::run()?;
         system_encoding_probe::run()?;
         memory_encoding_probe::run()?;
+        no_fallback_probe::run()?;
         vector_encoding_probe::run()?;
         true
     } else {
@@ -1304,6 +1307,14 @@ pub unsafe extern "C" fn trames_android_probe(out: *mut Probe) -> i32 {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "jit")]
+    #[test]
+    fn no_fallback_probe_never_decodes_unknown_words_in_the_interpreter() {
+        if trames_jit::NATIVE_COMPILED {
+            super::no_fallback_probe::run().unwrap();
+        }
+    }
+
     #[cfg(feature = "jit")]
     #[test]
     fn memory_encoding_probe_keeps_reserved_words_out_of_the_interpreter_and_neighbors_native() {
