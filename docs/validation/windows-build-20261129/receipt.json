@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-29",
+  "android_code_commit": "67cfe3fbb938ff57f6ee5afdf42c08368e7ebff6",
+  "runtime_commit": "9ad182c7b90e32d518ef659482c6c114c5c2b9b1",
+  "manifest_checker_commit": "1060423e2f3342ed7e766768e7e84c63012cc7e7",
+  "runtime_source_sha256": {
+    "crates/trames-distro/build.rs": "35e9762b147ee6b43eca51a264fda3ed857b6f11c17a5d5cb6efcc230e47950d",
+    "scripts/build-guest-cli.py": "526b96c10cb75377e03d95228487aaef370bce1258eb0f0af92cac54f2cc9e4e",
+    "crates/trames-native/build.rs": "6a1fe7daaea26b671edd18804e6fb8ac60123480dedbca903bfdcfac592900f0",
+    "crates/trames-native/Cargo.toml": "496cca50d8f6830c50ad45ff931e5ad410fac24014043fb3c1eb88f77208127d",
+    "Cargo.lock": "c29912ff32831bb83bbfe227dc10008c27cb4dc8ef04b22f739aa8ef56780fa7"
+  },
+  "local_validation": {
+    "apple_native_tests": 10,
+    "linux_native_tests": 10,
+    "strict_clippy": [
+      "apple-native",
+      "linux-native"
+    ],
+    "android_native_c_objects": {
+      "count": 17,
+      "class": "ELF64",
+      "endian": "little",
+      "type": "ET_REL",
+      "machine": "AArch64"
+    },
+    "manifest_checker": [
+      "Real existing artifact accepted",
+      "Canonical path ordering and POSIX literal-backslash filename accepted",
+      "Changed source rejected",
+      "Changed binary rejected"
+    ]
+  },
+  "windows_ci": {
+    "id": 141114806060,
+    "run_id": 46188850393,
+    "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806060",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T20:54:56Z",
+    "completed_at": "2026-11-28T21:17:15Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T20:54:56Z",
+        "completed_at": "2026-11-28T20:54:58Z"
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T20:54:58Z",
+        "completed_at": "2026-11-28T20:55:10Z"
+      },
+      {
+        "name": "Run actions/setup-java@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T20:55:10Z",
+        "completed_at": "2026-11-28T20:55:10Z"
+      },
+      {
+        "name": "Run msys2/setup-msys2@v2",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T20:55:10Z",
+        "completed_at": "2026-11-28T20:55:22Z"
+      },
+      {
+        "name": "Install Android build packages on Windows",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T20:55:22Z",
+        "completed_at": "2026-11-28T20:56:08Z"
+      },
+      {
+        "name": "Check compile-time interpreter-only configuration",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T20:56:08Z",
+        "completed_at": "2026-11-28T21:08:38Z"
+      },
+      {
+        "name": "Build JIT core and non-debuggable validation APKs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T21:08:38Z",
+        "completed_at": "2026-11-28T21:17:09Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-11-28T21:17:09Z",
+        "completed_at": "2026-11-28T21:17:11Z"
+      },
+      {
+        "name": "Post Run actions/setup-java@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T21:17:11Z",
+        "completed_at": "2026-11-28T21:17:11Z"
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-11-28T21:17:11Z",
+        "completed_at": "2026-11-28T21:17:13Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-11-28T21:17:13Z",
+        "completed_at": "2026-11-28T21:17:13Z"
+      }
+    ]
+  },
+  "artifacts": [
+    {
+      "created_at": "2026-11-28T21:17:10Z",
+      "digest": "sha256:769cee14075a0f07e4df34664fb8020d70133ea271cd8fbe6b543c11c69bf27b",
+      "expired": false,
+      "id": 15280499796,
+      "name": "trames-android-validation",
+      "size_in_bytes": 13002913,
+      "workflow_run": {
+        "head_branch": "main",
+        "head_repository_id": 1474262364,
+        "head_sha": "67cfe3fbb938ff57f6ee5afdf42c08368e7ebff6",
+        "id": 46188850393,
+        "repository_id": 1474262364
+      }
+    }
+  ],
+  "evidence_normalization": "Workspace paths abbreviated in local logs; console trailing whitespace removed; Windows summary retains only build/artifact result rows. Full job log stays in local acceptance output and GitHub.",
+  "evidence_sha256": {
+    "checker/Cargo.lock": "c7beabf67d400e7a6d6182c9e6401a41c16770f6e2178fc83d088ae4b130e06b",
+    "checker/Cargo.toml": "0c7afb51da27833d279687e4f304a03af5194827955de21aa86f33de2bad80d0",
+    "checker/check.py": "90d6a66bf32cbe8376faa8d384392b5605b13005615005b3f33243843b85f7ee",
+    "checker/src/main.rs": "35e9762b147ee6b43eca51a264fda3ed857b6f11c17a5d5cb6efcc230e47950d",
+    "cleanup.json": "e5f9186132cbb3130e1a34e6b20090ec9cb7464bb7afe167b973bb00430e6023",
+    "guest-cli-final-build.log": "6e7e3c9c6119407f459eb093de0ccf96b308ff3098ddabe27c0c7cf23c48976c",
+    "guest-cli-hash-apple-build.log": "6a260abbb6af89217dea3afc39b723ebf12a1d8e345cf1c24060dc356013ed43",
+    "guest-cli-hash-apple-check.log": "d3d94c572af344584ac6d47240d8f7c911959265787883ba9c338d4bb5d00103",
+    "guest-cli-hash-linux-check.log": "d3d94c572af344584ac6d47240d8f7c911959265787883ba9c338d4bb5d00103",
+    "native-compiler-android-objects.json": "f164fac3972110d45cabf8539553780b4a0549d3fed2b37eff42b40ec9ff979b",
+    "native-compiler-android.log": "665e09cc77b143b7b41b945a369c5d4c762b5761bd22ade2d91f4a36895667ee",
+    "native-compiler-apple-clippy.log": "869f012e986247d3f38bb132a5526c1c308c73fdb8bb434e397768ea6ec121c9",
+    "native-compiler-apple.log": "21c63677cdd18d7979c91e10e3d5983b255f2400389eb17366b750a74b95b494",
+    "native-compiler-linux-clippy.log": "20b7949c1ffc15ca1453379cc1e431670978d39945bf48d38b25b86279df38e0",
+    "native-compiler-linux.log": "4c2efdf947c898016107c05fb210435384f33ca9fe2ef8c3e167932b6bb6d186",
+    "windows-artifacts.json": "0b0e014c9da8e035e54f98d838704706b7aa39ea87d119ea2ea22281c0546e0c",
+    "windows-build-summary.log": "133b1adfba25173e6f1b06fd3389460cb87a7704281f45768741887e7dfc89ad",
+    "windows-final-linux-failure-summary.log": "036c0310c9791b984faf1884d0a21349a4ea7e01c3843af311307a7883a26f12",
+    "windows-final-run-status.json": "687b83838f2641fa41281d76a354fd91f871e80ee68e82c2570fec4579fed073",
+    "windows-job.json": "b59a8b4cf1ad429731d90a1b06a2872e7de0c86eef25582f1ea9ff1d3ea9b88b"
+  },
+  "manifest_validation_runtime_commit": "9ad182c7b90e32d518ef659482c6c114c5c2b9b1",
+  "workflow_outcome": {
+    "run_id": 46188850393,
+    "code_commit": "67cfe3fbb938ff57f6ee5afdf42c08368e7ebff6",
+    "jobs": [
+      {
+        "id": 141114806060,
+        "name": "windows-build",
+        "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806060",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141114806344,
+        "name": "software-cpu (macos-15)",
+        "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806344",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 141114806403,
+        "name": "software-cpu (ubuntu-24.04-arm)",
+        "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806403",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ]
+  }
+}

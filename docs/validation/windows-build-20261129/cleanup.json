@@ -1,0 +1,10 @@
+{
+  "removed_batch_cache_bytes": {
+    "guest-cli-hash-target-apple": 23986176,
+    "guest-cli-hash-target-linux": 25833472,
+    "native-compiler-apple-target": 20774912,
+    "native-compiler-linux-target": 22831104,
+    "native-compiler-android-target": 9981952
+  },
+  "total_bytes": 103407616
+}

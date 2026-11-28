@@ -1,0 +1,112 @@
+2026-11-28T20:56:48.4537695Z     Finished `release` profile [optimized] target(s) in 20.10s
+2026-11-28T20:56:48.5116560Z Built static guest CLI: D:\a\trames-android\trames-android\runtime\target\guest-cli\trames
+2026-11-28T21:08:38.3300969Z     Finished `release` profile [optimized] target(s) in 11m 45s
+2026-11-28T21:08:38.8911800Z Reused source-checked guest CLI: D:\a\trames-android\trames-android\runtime\target\guest-cli\trames
+2026-11-28T21:15:04.9968170Z     Finished `release` profile [optimized] target(s) in 6m 25s
+2026-11-28T21:16:15.2166133Z > Task :app:preBuild UP-TO-DATE
+2026-11-28T21:16:15.2167232Z > Task :app:preValidationBuild UP-TO-DATE
+2026-11-28T21:16:16.9089405Z > Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-11-28T21:16:18.3201130Z > Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+2026-11-28T21:16:18.3202180Z > Task :app:mergeValidationJniLibFolders
+2026-11-28T21:16:18.7172452Z > Task :app:checkValidationDuplicateClasses
+2026-11-28T21:16:18.8150256Z > Task :app:generateValidationBuildConfig
+2026-11-28T21:16:18.8153656Z > Task :app:generateValidationResources
+2026-11-28T21:16:18.9060169Z > Task :app:packageValidationResources
+2026-11-28T21:16:18.9061313Z > Task :app:processValidationNavigationResources
+2026-11-28T21:16:18.9062040Z > Task :app:mergeValidationNativeLibs
+2026-11-28T21:16:22.4092132Z > Task :app:javaPreCompileValidation
+2026-11-28T21:16:22.5139765Z > Task :app:checkValidationAarMetadata
+2026-11-28T21:16:22.5140787Z > Task :app:mapValidationSourceSetPaths
+2026-11-28T21:16:22.5141667Z > Task :app:parseValidationLocalResources
+2026-11-28T21:16:22.8200250Z > Task :app:stripValidationDebugSymbols
+2026-11-28T21:16:22.8223870Z > Task :app:compileValidationNavigationResources
+2026-11-28T21:16:22.8224663Z > Task :app:generateValidationRFile
+2026-11-28T21:16:22.9397488Z > Task :app:compileValidationKotlin NO-SOURCE
+2026-11-28T21:16:23.7269650Z > Task :app:extractValidationNativeSymbolTables
+2026-11-28T21:16:29.4238652Z > Task :app:compileValidationJavaWithJavac
+2026-11-28T21:16:32.2194252Z > Task :app:createValidationCompatibleScreenManifests
+2026-11-28T21:16:32.2195798Z > Task :app:extractDeepLinksValidation
+2026-11-28T21:16:32.4283919Z > Task :app:processValidationMainManifest
+2026-11-28T21:16:32.6118623Z > Task :app:processValidationManifest
+2026-11-28T21:16:32.7087495Z > Task :app:desugarValidationFileDependencies
+2026-11-28T21:16:32.7088362Z > Task :app:mergeValidationStartupProfile
+2026-11-28T21:16:33.0254645Z > Task :app:mergeValidationResources
+2026-11-28T21:16:35.8116844Z > Task :app:mergeValidationNativeDebugMetadata
+2026-11-28T21:16:43.8199646Z > Task :app:generateValidationAssets UP-TO-DATE
+2026-11-28T21:16:43.8208621Z > Task :app:mergeValidationArtProfile
+2026-11-28T21:16:43.9115187Z > Task :app:mergeValidationAssets
+2026-11-28T21:16:44.0171127Z > Task :app:extractValidationVersionControlInfo
+2026-11-28T21:16:44.1120636Z > Task :app:compressValidationAssets
+2026-11-28T21:16:44.1124051Z > Task :app:extractProguardFiles
+2026-11-28T21:16:45.1079831Z > Task :app:generateValidationLintVitalReportModel
+2026-11-28T21:16:45.2134306Z > Task :app:mergeExtDexValidation
+2026-11-28T21:16:50.3148987Z > Task :app:processValidationJavaRes NO-SOURCE
+2026-11-28T21:16:50.4107171Z > Task :app:collectValidationDependencies
+2026-11-28T21:16:50.5172666Z > Task :app:sdkValidationDependencyData
+2026-11-28T21:16:50.7095089Z > Task :app:mergeValidationJavaResource
+2026-11-28T21:16:51.4095777Z > Task :app:validateSigningValidation
+2026-11-28T21:16:51.4098036Z > Task :app:writeValidationAppMetadata
+2026-11-28T21:16:51.5354843Z > Task :app:writeValidationSigningConfigVersions
+2026-11-28T21:16:51.5393776Z > Task :app:preValidationAndroidTestBuild SKIPPED
+2026-11-28T21:16:51.5394895Z > Task :app:processValidationAndroidTestManifest
+2026-11-28T21:16:51.5444717Z > Task :app:generateValidationAndroidTestBuildConfig
+2026-11-28T21:16:51.5468805Z > Task :app:generateValidationAndroidTestResources
+2026-11-28T21:16:51.5575315Z > Task :app:packageValidationAndroidTestResources
+2026-11-28T21:16:51.7055957Z > Task :app:processValidationAndroidTestNavigationResources
+2026-11-28T21:16:51.7115521Z > Task :app:javaPreCompileValidationAndroidTest
+2026-11-28T21:16:51.7164420Z > Task :app:processValidationManifestForPackage
+2026-11-28T21:16:51.7168087Z > Task :app:parseValidationAndroidTestLocalResources
+2026-11-28T21:16:51.7171664Z > Task :app:generateValidationAndroidTestAssets UP-TO-DATE
+2026-11-28T21:16:51.7174145Z > Task :app:mergeValidationAndroidTestAssets
+2026-11-28T21:16:51.7178127Z > Task :app:generateValidationAndroidTestRFile
+2026-11-28T21:16:51.7178970Z > Task :app:compressValidationAndroidTestAssets
+2026-11-28T21:16:51.7182252Z > Task :app:checkValidationAndroidTestDuplicateClasses
+2026-11-28T21:16:51.7184021Z > Task :app:checkValidationAndroidTestAarMetadata
+2026-11-28T21:16:51.7185195Z > Task :app:mapValidationAndroidTestSourceSetPaths
+2026-11-28T21:16:51.7186060Z > Task :app:compileValidationAndroidTestNavigationResources
+2026-11-28T21:16:51.7186933Z > Task :app:mergeValidationAndroidTestResources
+2026-11-28T21:16:51.8476033Z > Task :app:desugarValidationAndroidTestFileDependencies
+2026-11-28T21:16:51.8476931Z > Task :app:mergeExtDexValidationAndroidTest
+2026-11-28T21:16:51.8526562Z > Task :app:mergeValidationAndroidTestJniLibFolders
+2026-11-28T21:16:51.8566310Z > Task :app:mergeValidationAndroidTestNativeLibs NO-SOURCE
+2026-11-28T21:16:51.8570596Z > Task :app:stripValidationAndroidTestDebugSymbols NO-SOURCE
+2026-11-28T21:16:51.8629489Z > Task :app:validateSigningValidationAndroidTest
+2026-11-28T21:16:51.8646995Z > Task :app:writeValidationAndroidTestSigningConfigVersions
+2026-11-28T21:16:51.8647882Z > Task :app:generateValidationLintReportModel
+2026-11-28T21:16:51.8648602Z > Task :app:preValidationUnitTestBuild UP-TO-DATE
+2026-11-28T21:16:52.3080169Z > Task :app:processValidationResources
+2026-11-28T21:16:53.1160758Z > Task :app:processValidationAndroidTestResources
+2026-11-28T21:16:53.5203751Z > Task :app:dexBuilderValidation
+2026-11-28T21:16:54.6151396Z > Task :app:mergeValidationGlobalSynthetics
+2026-11-28T21:16:54.6373222Z > Task :app:mergeDexValidation
+2026-11-28T21:16:54.7173153Z > Task :app:compileValidationArtProfile
+2026-11-28T21:16:54.7222053Z > Task :app:bundleValidationClassesToCompileJar
+2026-11-28T21:16:54.7269156Z > Task :app:compileValidationAndroidTestKotlin NO-SOURCE
+2026-11-28T21:16:56.3197945Z > Task :app:compileValidationAndroidTestJavaWithJavac
+2026-11-28T21:16:57.2305853Z > Task :app:dexBuilderValidationAndroidTest
+2026-11-28T21:16:57.2334877Z > Task :app:optimizeValidationResources
+2026-11-28T21:16:57.2360443Z > Task :app:mergeDexValidationAndroidTest
+2026-11-28T21:16:57.2376439Z > Task :app:processValidationAndroidTestJavaRes NO-SOURCE
+2026-11-28T21:16:57.2381239Z > Task :app:mergeValidationAndroidTestGlobalSynthetics
+2026-11-28T21:16:57.2385828Z > Task :app:mergeValidationAndroidTestJavaResource
+2026-11-28T21:16:57.3123663Z > Task :app:generateValidationAndroidTestLintModel
+2026-11-28T21:16:57.4335682Z > Task :app:generateValidationUnitTestLintModel
+2026-11-28T21:16:57.6616578Z > Task :app:packageValidationAndroidTest
+2026-11-28T21:16:57.6626096Z > Task :app:createValidationAndroidTestApkListingFileRedirect
+2026-11-28T21:16:57.6665570Z > Task :app:assembleValidationAndroidTest
+2026-11-28T21:17:03.8191736Z > Task :app:lintAnalyzeValidationAndroidTest
+2026-11-28T21:17:04.3201421Z > Task :app:lintAnalyzeValidationUnitTest
+2026-11-28T21:17:06.4094733Z > Task :app:lintVitalAnalyzeValidation
+2026-11-28T21:17:06.4096077Z > Task :app:lintVitalReportValidation SKIPPED
+2026-11-28T21:17:06.4130479Z > Task :app:lintVitalValidation SKIPPED
+2026-11-28T21:17:06.8330099Z > Task :app:packageValidation
+2026-11-28T21:17:06.8467965Z > Task :app:createValidationApkListingFileRedirect
+2026-11-28T21:17:06.8480918Z > Task :app:assembleValidation
+2026-11-28T21:17:08.8066839Z > Task :app:lintAnalyzeValidation
+2026-11-28T21:17:09.0085514Z > Task :app:lintReportValidation
+2026-11-28T21:17:09.0096700Z > Task :app:lintValidation
+2026-11-28T21:17:09.0105893Z BUILD SUCCESSFUL in 2m 3s
+2026-11-28T21:17:09.5096156Z Artifact name is valid!
+2026-11-28T21:17:11.1247683Z Artifact trames-android-validation.zip successfully finalized. Artifact ID 15280499796
+2026-11-28T21:17:11.1249312Z Artifact trames-android-validation has been successfully uploaded! Final size is 13002913 bytes. Artifact ID is 15280499796
+2026-11-28T21:17:11.1261778Z Artifact download URL: https://github.com/project-trames/trames-android/actions/runs/46188850393/artifacts/15280499796

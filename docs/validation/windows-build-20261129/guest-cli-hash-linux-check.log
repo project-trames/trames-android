@@ -1,0 +1,4 @@
+Existing real guest CLI manifest and binary: accepted
+Canonical source names, nested paths and binary: accepted
+Changed source with stale manifest: rejected
+Changed binary with stale manifest: rejected

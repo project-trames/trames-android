@@ -1,0 +1,3 @@
+info: component rust-std for target aarch64-unknown-linux-musl is up to date
+    Finished `release` profile [optimized] target(s) in 0.05s
+Built static guest CLI: $BUILD_OUTPUT/android-workspace-runtime/target/guest-cli/trames

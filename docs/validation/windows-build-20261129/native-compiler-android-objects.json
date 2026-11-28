@@ -1,0 +1,70 @@
+[
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/intscan.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/driver.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/floatscan.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/allocator.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/misc.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/strtord.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/strtodg.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/strtod.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/ulp.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/driver.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/smisc.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/gethex.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/sum.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/hexnan.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/strtof.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/hd_init.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  },
+  {
+    "file": "trames-native/6a6d50baca9d6ddd/out/bionic/gmisc.o",
+    "format": "ELF64 little-endian relocatable AArch64"
+  }
+]

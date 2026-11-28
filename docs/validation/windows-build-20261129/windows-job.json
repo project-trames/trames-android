@@ -1,0 +1,99 @@
+{
+  "id": 141114806060,
+  "run_id": 46188850393,
+  "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806060",
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T20:54:56Z",
+  "completed_at": "2026-11-28T21:17:15Z",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-11-28T20:54:56Z",
+      "completed_at": "2026-11-28T20:54:58Z"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-11-28T20:54:58Z",
+      "completed_at": "2026-11-28T20:55:10Z"
+    },
+    {
+      "name": "Run actions/setup-java@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-11-28T20:55:10Z",
+      "completed_at": "2026-11-28T20:55:10Z"
+    },
+    {
+      "name": "Run msys2/setup-msys2@v2",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-11-28T20:55:10Z",
+      "completed_at": "2026-11-28T20:55:22Z"
+    },
+    {
+      "name": "Install Android build packages on Windows",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-11-28T20:55:22Z",
+      "completed_at": "2026-11-28T20:56:08Z"
+    },
+    {
+      "name": "Check compile-time interpreter-only configuration",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6,
+      "started_at": "2026-11-28T20:56:08Z",
+      "completed_at": "2026-11-28T21:08:38Z"
+    },
+    {
+      "name": "Build JIT core and non-debuggable validation APKs",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7,
+      "started_at": "2026-11-28T21:08:38Z",
+      "completed_at": "2026-11-28T21:17:09Z"
+    },
+    {
+      "name": "Run actions/upload-artifact@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8,
+      "started_at": "2026-11-28T21:17:09Z",
+      "completed_at": "2026-11-28T21:17:11Z"
+    },
+    {
+      "name": "Post Run actions/setup-java@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15,
+      "started_at": "2026-11-28T21:17:11Z",
+      "completed_at": "2026-11-28T21:17:11Z"
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16,
+      "started_at": "2026-11-28T21:17:11Z",
+      "completed_at": "2026-11-28T21:17:13Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17,
+      "started_at": "2026-11-28T21:17:13Z",
+      "completed_at": "2026-11-28T21:17:13Z"
+    }
+  ]
+}

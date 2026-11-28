@@ -1,0 +1,26 @@
+   Compiling find-msvc-tools v0.1.14
+   Compiling shlex v2.0.1
+   Compiling cc v1.8.0
+   Compiling trames-native v1.3.0 (/mnt/trames-output/android-workspace-runtime/crates/trames-native)
+    Finished `test` profile [unoptimized] target(s) in 2.48s
+     Running unittests src/lib.rs (/mnt/trames-output/native-compiler-linux-target/debug/build/trames-native/35e60313e6bc53df/out/trames_native-35e60313e6bc53df)
+
+running 10 tests
+test allocator::tests::native_transport_layout_matches_the_c_producer ... ok
+test glibc::tests::classic_c23_overflow_and_nan_payloads_are_distinct ... ok
+test parse::tests::restores_ambient_host_rounding_status_and_errno ... ok
+test parse::tests::bounded_cursor_handles_decimal_hex_special_values_and_incomplete_tokens ... ok
+test parse::tests::original_integer_limits_prefixes_and_unsigned_negation ... ok
+test parse::tests::bionic_gdtoa_concurrent_calls_own_their_caches ... ok
+test single_character_spans_stop_at_every_vector_and_scalar_position ... ok
+test tests::raw_overlap_moves_match_both_directions_for_every_short_tail ... ok
+test tests::word_search_and_string_compare_match_unsigned_byte_references ... ok
+test tests::original_arm_routines_preserve_canaries_for_every_length_and_alignment ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests trames_native
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

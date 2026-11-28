@@ -1,0 +1,5 @@
+2026-11-28T21:11:44.4463071Z test system_encoding_category::rejected_system_words_retire_dirty_prefixes_and_hints_preserve_original_reservations ... FAILED
+2026-11-28T21:15:19.9349958Z register differences [(1, (1, 0))]; nzcv=b0000000/b0000000; words=[c85f7c40, d503271f, c8017c40, d4000001]; budget=64; parallel=true
+2026-11-28T21:15:19.9351140Z thread 'system_encoding_category::rejected_system_words_retire_dirty_prefixes_and_hints_preserve_original_reservations' (16900) panicked at crates/trames-jit/tests/differential.rs:115:9:
+2026-11-28T21:15:19.9380123Z test result: FAILED. 156 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 461.94s
+2026-11-28T21:15:19.9443780Z ##[error]Process completed with exit code 101.

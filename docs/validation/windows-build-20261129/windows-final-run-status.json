@@ -1,0 +1,27 @@
+{
+  "run_id": 46188850393,
+  "code_commit": "67cfe3fbb938ff57f6ee5afdf42c08368e7ebff6",
+  "jobs": [
+    {
+      "id": 141114806060,
+      "name": "windows-build",
+      "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806060",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 141114806344,
+      "name": "software-cpu (macos-15)",
+      "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806344",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 141114806403,
+      "name": "software-cpu (ubuntu-24.04-arm)",
+      "html_url": "https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806403",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ]
+}

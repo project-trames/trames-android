@@ -63,3 +63,5 @@ foreground and open the soft keyboard. The phone must be unlocked. Success is
 `INSTRUMENTATION_CODE: -1` (`Activity.RESULT_OK`), with no `failure` result.
 Screenshots are written to the target application's external files `acceptance/`
 directory. CPU-only success does not establish that a distro can boot.
+
+Validated Windows build, target-object and manifest-checker evidence: [2026-11-29 acceptance](validation/windows-build-20261129.md).

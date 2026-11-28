@@ -1,0 +1,9 @@
+[package]
+name = "guest-cli-hash-checker"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+sha2 = "=0.10.9"
+serde_json = "=1.0.151"
+
+[workspace]
