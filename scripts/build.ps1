@@ -25,7 +25,10 @@ foreach ($tool in @("perl.exe", "make.exe", "sh.exe")) {
 $env:OPENSSL_SRC_PERL = "$msysBin/perl.exe"
 $env:Path = "$msysBin;$env:Path"
 $env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = $clang
-$env:CC_aarch64_linux_android = $clang.Replace('\', '/')
+# cc-rs rewrites the target-named .cmd path with a Windows separator, which
+# Unix make then consumes as an escape. Keep the actual compiler path intact.
+$env:CC_aarch64_linux_android = "$bin/clang.exe"
+$env:CFLAGS_aarch64_linux_android = "$env:CFLAGS_aarch64_linux_android --target=aarch64-linux-android30".Trim()
 $env:AR_aarch64_linux_android = "$bin/llvm-ar.exe"
 $env:RANLIB_aarch64_linux_android = "$bin/llvm-ranlib.exe"
 $env:CARGO_INCREMENTAL = "0"
