@@ -1,0 +1,8 @@
+{
+  "app/build.gradle.kts": "860ed00f64df9b02aaf65434a890fe570f972b819d2d3bbe62e4d6b85722cf76",
+  "app/src/androidTest/java/org/trames/android/CpuAcceptance.java": "01be2a47609e51c552d9016feabc14f97cfa5b80da2bfd0fc98d19e12c4df8c2",
+  "crates/trames-android-core/src/application.rs": "95535c4ffec59f67ebbdaa1df3b78b50283f7d7caf904047fd09a6f21d67db60",
+  "scripts/build.ps1": "c20ba1e3cebfcecafeed7f18d2e378fa3e66a74d40396ec8413dea3bde751481",
+  "scripts/build.sh": "1370d08958f184d010566e08e1263fa8fee167965134b03832c01527cfaa169f",
+  "app/src/androidTest/java/org/trames/android/NetworkAcceptance.java": "a1b9bbb5daa8698b1b89b39a3bf6a8d1d1568e9f818b23832a137d0d9b22da34"
+}

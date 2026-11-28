@@ -28,6 +28,8 @@ $arguments = @("build", "--locked", "--release", "--target", "aarch64-linux-andr
 if (-not $InterpreterOnly) { $arguments += @("--features", "jit") }
 cargo @arguments
 if ($LASTEXITCODE -ne 0) { throw "Rust Android build failed" }
+# Cached feature artifacts can predate the JNI library. Relink the selected backend.
+(Get-Item (Join-Path $env:CARGO_TARGET_DIR "aarch64-linux-android/release/libtrames_android_core.a")).LastWriteTimeUtc = [DateTime]::UtcNow
 if (-not $NativeOnly) {
     if ($InterpreterOnly) { throw "Interpreter-only mode validates the native core; use -NativeOnly. APK acceptance requires JIT." }
     ./gradlew.bat --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation

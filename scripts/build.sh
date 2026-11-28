@@ -28,6 +28,9 @@ if [ -n "$features" ]; then
 else
     cargo build --locked --release --target aarch64-linux-android -p trames-android-core
 fi
+# Cargo can restore an older feature artifact with its original mtime. Make
+# Ninja relink the selected backend even after interpreter/JIT cache switches.
+touch "$CARGO_TARGET_DIR/aarch64-linux-android/release/libtrames_android_core.a"
 if [ "$native_only" = false ]; then
     if [ -z "$features" ]; then echo 'Use --native-only with --interpreter-only.' >&2; exit 1; fi
     ./gradlew --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation

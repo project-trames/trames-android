@@ -1,0 +1,89 @@
+INSTRUMENTATION_STATUS: android_https={"addresses":"[dl-cdn.alpinelinux.org\/198.18.25.23, dl-cdn.alpinelinux.org\/fdfe:dcba:9876::1942]","status":200,"bytes":501515}
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=date -u; cat /etc/resolv.conf; cat /etc/apk/repositories
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=timeout 12 nslookup dl-cdn.alpinelinux.org
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=timeout 30 wget -S -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=timeout 120 apk --force-refresh --timeout 12 update
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: android_https={"addresses":"[dl-cdn.alpinelinux.org\/198.18.25.23, dl-cdn.alpinelinux.org\/fdfe:dcba:9876::1942]","status":200,"bytes":501515}
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_after=1
+INSTRUMENTATION_RESULT: environments_before=1
+INSTRUMENTATION_RESULT: guest_exit_codes=["0","0","0","0"]
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=date -u; cat /etc/resolv.conf; cat /etc/apk/repositories; result=$?; printf '\ntrames-net-79798360177682-0:%s\n' "$result"
+trames:~# date -u; cat /etc/resolv.conf; cat /etc/apk/repositories; result=$?; p
+rintf '\ntrames-net-79798360177682-0:%s\n' "$result"
+Sat Nov 28 18:26:30 UTC 2026
+nameserver 169.254.0.53
+https://dl-cdn.alpinelinux.org/alpine/v3.22/main
+https://dl-cdn.alpinelinux.org/alpine/v3.22/community
+
+trames-net-79798360177682-0:0
+timeout 12 nslookup dl-cdn.alpinelinux.org; result=$?; printf '\ntrames-net-79798945653619-1:%s\n' "$result"
+trames:~# timeout 12 nslookup dl-cdn.alpinelinux.org; result=$?; printf '\ntrame
+s-net-79798945653619-1:%s\n' "$result"
+Server:		169.254.0.53
+Address:	169.254.0.53:53
+
+Non-authoritative answer:
+Name:	dl-cdn.alpinelinux.org
+Address: 198.18.25.23
+
+Non-authoritative answer:
+Name:	dl-cdn.alpinelinux.org
+Address: fdfe:dcba:9876::1942
+
+
+trames-net-79798945653619-1:0
+trames:~# [6ntimeout 30 wget -S -O /dev/null https://dl-cdn.alpinelinux.org/alpine/
+v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-797990882665
+88-2:%s\n' "$result"
+Connecting to dl-cdn.alpinelinux.org (198.18.25.23:443)
+  HTTP/1.1 200 OK
+  Connection: close
+  Content-Length: 501515
+  Content-Security-Policy: script-src 'self'
+  Content-Type: application/octet-stream
+  Etag: "6b09a994-7a70b"
+  Last-Modified: Fri, 27 Nov 2026 16:02:28 GMT
+  Referrer-Policy: origin-when-cross-origin
+  Server: nginx/1.29.0
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Via: 1.1 varnish, 1.1 varnish
+  Accept-Ranges: bytes
+  Date: Sat, 28 Nov 2026 18:26:33 GMT
+  Age: 11
+  X-Served-By: cache-ams-eham8680031-AMS, cache-nrt-rjtt7900045-NRT
+  X-Cache: HIT, HIT
+  X-Cache-Hits: 73449, 1
+  X-Timer: S1795890394.804477,VS0,VE1
+  Vary: Origin
+  
+saving to '/dev/null'
+null                 100% |********************************|  489k  0:00:00 ETA
+'/dev/null' saved
+
+trames-net-79799088266588-2:0
+trames:~# [6ntimeout 120 apk --force-refresh --timeout 12 update; result=$?; printf
+ '\ntrames-net-79801855200858-3:%s\n' "$result"
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/aarch64/APKINDEX.tar.gz
+v3.22.8-90-gf08157816b7 [https://dl-cdn.alpinelinux.org/alpine/v3.22/main]
+v3.22.8-68-g4408cca260d [https://dl-cdn.alpinelinux.org/alpine/v3.22/community]
+OK: 26175 distinct packages available
+
+trames-net-79801855200858-3:0
+trames:~# [6n
+INSTRUMENTATION_CODE: -1

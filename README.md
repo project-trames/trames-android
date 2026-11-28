@@ -20,7 +20,8 @@ it. Closing a terminal does not erase its environment.
 Windows remains the CI packaging host. The owner also authorized minimal local
 macOS builds and acceptance on a connected physical ARM64 phone. No emulator is
 required. See [Windows setup](docs/windows.md), [macOS setup](docs/macos.md),
-[execution design](docs/execution.md) and [workspace acceptance](docs/validation/android-workspace-20261128.md).
+[execution design](docs/execution.md) and [workspace acceptance](docs/validation/android-workspace-20261128.md) and
+[Alpine networking](docs/validation/android-network-20261129.md).
 
 Guest graphical sessions, GPU/audio/video adapters, Android directory sharing,
 systemd and Docker are not part of this application milestone.

@@ -1,0 +1,97 @@
+{
+  "base_android": "10df278fc193515c7da4c1f00bb1a30b1d51c5c9",
+  "base_runtime": "805a1761ddfc2cff63cf73a9216c872e06d223a4",
+  "android_version": "0.2.1",
+  "device": {
+    "model": "moto X40",
+    "android_api": 36,
+    "abi": "arm64-v8a",
+    "host_page_size": 4096,
+    "guest_page_size": 4096,
+    "app_uid": 10226,
+    "debuggable": false,
+    "serial_omitted": true
+  },
+  "environments": {
+    "before": 1,
+    "after": 1,
+    "new": 0
+  },
+  "cpu_probe": {
+    "status": 0,
+    "schema": 1,
+    "flags": 127,
+    "native_instructions": 2,
+    "instructions": 3
+  },
+  "device_standard": {
+    "instrumentation_code": -1,
+    "guest_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "android_https": {
+      "status": 200,
+      "bytes": 501515
+    },
+    "packages": 26175
+  },
+  "device_repeated": {
+    "instrumentation_code": -1,
+    "guest_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "wget_seconds": [
+      2.78,
+      3.0,
+      2.86,
+      3.69
+    ],
+    "apk_force_refresh_seconds": 31.63
+  },
+  "build": [
+    "release aarch64-linux-android JIT",
+    "assembleValidation",
+    "assembleValidationAndroidTest",
+    "lintValidation",
+    "APK signature verify",
+    "zipalign -P 16"
+  ],
+  "reused_checks": [
+    "Feature isolation, pinned terminal hashes and third party notices passed; no manifest/lock or asset changes.",
+    "Memory source tests are paired with Runtime receipt.",
+    "Feature-off memory tests on Apple: 280 passed / 3 ignored; native-only lazy changes do not enter this graph."
+  ],
+  "apk": {
+    "filename": "trames-android-0.2.1-validation.apk",
+    "sha256": "a8c25cd680af35f573883cbde40ee621c35cde55efea2d70028b48df8afafa27"
+  },
+  "cleanup": [
+    "strace and its automatically installed diagnostic dependencies removed via apk",
+    "temporary hosts entries restored",
+    "local TCP relay stopped and adb reverse removed",
+    "temporary device traces and ClientHello captures removed"
+  ],
+  "commands": [
+    "scripts/build.sh --native-only",
+    "./gradlew --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation",
+    "adb shell am instrument -w -r -e suite network -e id EXISTING_ALPINE_ID org.trames.android.validation.test/org.trames.android.CpuAcceptance"
+  ],
+  "evidence_sha256": {
+    "apk-verification.log": "54f85f4f535758fe9e8322693261ccdddc7c3a88fb5045ccad32b1077b03f778",
+    "build.log": "c382a8f5b108efbeb5cedaa458c384a0013f6a0d4d2723181fc131e740c25bc1",
+    "core-apple-clippy.log": "c0f2172c827f5907807ae9410bb0a85fc6591b98099f6d2cff8f443e7e4e92a8",
+    "core-linux-checks.log": "de66ca26206a7e636f0c9b86a8647d1786d6e5b9caa7cfe531c38fd5883a28f7",
+    "core-resolver-apple.log": "9d542c0a7fa809450ab5e57ecd127ab5094931170482a0b4c37afc03330e249b",
+    "device-network.log": "bc1675229049aee40be1535597e9262783cc92f78674211ee26723fbfd1de251",
+    "device-repeated.log": "6efa33e1da9385ab8e160839fd63a133238ce5378a17f774646517b352dd8359",
+    "source-files.json": "23376b56ec25853582cb9b8ef3b5ce81e89daa1f7045d1d64243b6fa1552ef10"
+  },
+  "runtime_pin": "95851b771c241797f4c4ed591fe342631251a9a0"
+}

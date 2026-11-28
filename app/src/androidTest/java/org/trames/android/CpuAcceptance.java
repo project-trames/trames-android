@@ -37,10 +37,7 @@ public final class CpuAcceptance extends Instrumentation {
             JSONObject report = new JSONObject(raw);
             if (report.getInt("status") != 0
                     || report.getLong("native_instructions") != 2
-                    || (report.getInt("flags") & 8) == 0
-                    || (report.getInt("flags") & 16) == 0
-                    || (report.getInt("flags") & 32) == 0
-                    || (report.getInt("flags") & 64) == 0
+                    || (report.getInt("flags") & 120) != 120
                     || report.getLong("guest_page_size") != 4096
                     || report.getLong("instructions") != 3) throw new IllegalStateException(raw);
             result.putString("cpu_report", raw);
@@ -49,6 +46,7 @@ public final class CpuAcceptance extends Instrumentation {
             String suite = arguments.getString("suite", "cpu");
             if (suite.equals("workspace") || suite.equals("catalog"))
                 WorkspaceAcceptance.run(this, arguments, result);
+            if (suite.equals("network")) NetworkAcceptance.run(this, arguments, result);
             finish(Activity.RESULT_OK, result);
         } catch (Throwable failure) {
             result.putString("failure", failure.toString());

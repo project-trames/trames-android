@@ -435,6 +435,46 @@ fn field<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
         .as_str()
         .ok_or_else(|| format!("Missing {key}").into())
 }
+const HOST_RESOLVER: &[u8] = b"nameserver 169.254.0.53\n";
+const LEGACY_RESOLVER: &[u8] = b"nameserver 1.1.1.1\nnameserver 8.8.8.8\n";
+
+// Startup-only migration of our exact old seed. Custom guest configuration and
+// symlink ownership remain intact; the shared DNS service follows Android's
+// active network/VPN resolver instead of sending DNS to fixed public servers.
+fn prepare_resolver(vfs: &mut Vfs) -> Result<()> {
+    let fd = match vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0, 0) {
+        Ok(fd) => fd,
+        Err(Errno(2)) => {
+            trames_distro::install_resolver(vfs, HOST_RESOLVER)?;
+            return Ok(());
+        }
+        Err(error) => return Err(error.into()),
+    };
+    let contents = vfs.read(fd, LEGACY_RESOLVER.len() + 1);
+    let closed = vfs.close(fd);
+    let contents = contents?;
+    closed?;
+    if contents != LEGACY_RESOLVER {
+        return Ok(());
+    }
+    let fd = vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0x201, 0)?;
+    let result = (|| {
+        let mut remaining = HOST_RESOLVER;
+        while !remaining.is_empty() {
+            let written = vfs.write(fd, remaining)?;
+            if written == 0 {
+                return Err(Errno(5));
+            }
+            remaining = &remaining[written..];
+        }
+        Ok(())
+    })();
+    let closed = vfs.close(fd);
+    result?;
+    closed?;
+    Ok(())
+}
+
 fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     let mut vfs = Vfs::open_disk(store, Default::default())?;
     trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
@@ -446,7 +486,7 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         }
     };
     vfs.configure_network(network)?;
-    trames_distro::install_resolver(&mut vfs, b"nameserver 1.1.1.1\nnameserver 8.8.8.8\n")?;
+    prepare_resolver(&mut vfs)?;
     if profile.config.boot.mode != environment::Init::Shell {
         return Err("This Android application supports shell boot".into());
     }
@@ -669,6 +709,48 @@ pub unsafe extern "C" fn trames_android_read(
 mod tests {
     use super::*;
     use std::time::{Duration, Instant};
+    fn resolver_bytes(vfs: &mut Vfs) -> Vec<u8> {
+        let fd = vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0, 0).unwrap();
+        let bytes = vfs.read(fd, 4096).unwrap();
+        vfs.close(fd).unwrap();
+        bytes
+    }
+    #[test]
+    fn resolver_seeds_and_migrates_defaults_but_preserves_custom_configuration() {
+        for original in [
+            None,
+            Some(LEGACY_RESOLVER),
+            Some(b"# custom\nnameserver 192.0.2.53\nsearch private.example\n".as_slice()),
+        ] {
+            let mut vfs = Vfs::default();
+            if let Some(bytes) = original {
+                trames_distro::install_resolver(&mut vfs, bytes).unwrap();
+            }
+            prepare_resolver(&mut vfs).unwrap();
+            let expected = original
+                .filter(|bytes| *bytes != LEGACY_RESOLVER)
+                .unwrap_or(HOST_RESOLVER);
+            assert_eq!(resolver_bytes(&mut vfs), expected);
+            prepare_resolver(&mut vfs).unwrap();
+            assert_eq!(resolver_bytes(&mut vfs), expected);
+        }
+    }
+    #[test]
+    fn resolver_migration_keeps_the_original_guest_symlink() {
+        let mut vfs = Vfs::default();
+        vfs.mkdir_at(AT_FDCWD, b"/etc", 0o755).unwrap();
+        vfs.import_file(b"/run/resolver.conf", LEGACY_RESOLVER.to_vec())
+            .unwrap();
+        vfs.symlink_at(b"/run/resolver.conf", AT_FDCWD, b"/etc/resolv.conf")
+            .unwrap();
+        prepare_resolver(&mut vfs).unwrap();
+        assert_eq!(
+            vfs.readlink_at(AT_FDCWD, b"/etc/resolv.conf").unwrap(),
+            b"/run/resolver.conf"
+        );
+        assert_eq!(resolver_bytes(&mut vfs), HOST_RESOLVER);
+    }
+
     #[test]
     fn terminal_bytes_keep_binary_data_and_apply_resource_backpressure() {
         let live = Live::new();

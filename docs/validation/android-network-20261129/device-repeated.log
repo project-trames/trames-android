@@ -1,0 +1,88 @@
+INSTRUMENTATION_STATUS: android_https={"addresses":"[dl-cdn.alpinelinux.org\/198.18.25.23, dl-cdn.alpinelinux.org\/fdfe:dcba:9876::1942]","status":200,"bytes":501515}
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=time timeout -s KILL 120 apk --force-refresh --timeout 12 update
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: android_https={"addresses":"[dl-cdn.alpinelinux.org\/198.18.25.23, dl-cdn.alpinelinux.org\/fdfe:dcba:9876::1942]","status":200,"bytes":501515}
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_after=1
+INSTRUMENTATION_RESULT: environments_before=1
+INSTRUMENTATION_RESULT: guest_exit_codes=["0","0","0","0","0"]
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-79715812681620-0:%s\n' "$result"
+trames:~# time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.o
+rg/alpine/v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-79
+715812681620-0:%s\n' "$result"
+Connecting to dl-cdn.alpinelinux.org (198.18.25.23:443)
+saving to '/dev/null'
+null                   6% |**                              | 32768  0:00:14 ETAnull                 100% |********************************|  489k  0:00:00 ETA
+'/dev/null' saved
+real	0m 2.78s
+user	0m 0.14s
+sys	0m 0.00s
+
+trames-net-79715812681620-0:0
+trames:~# [6ntime timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.o
+rg/alpine/v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-79
+719058445108-1:%s\n' "$result"
+Connecting to dl-cdn.alpinelinux.org (198.18.25.23:443)
+saving to '/dev/null'
+null                 100% |********************************|  489k  0:00:00 ETA
+'/dev/null' saved
+real	0m 3.00s
+user	0m 0.18s
+sys	0m 0.00s
+
+trames-net-79719058445108-1:0
+trames:~# time timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.o
+rg/alpine/v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-79
+722189410628-2:%s\n' "$result"
+Connecting to dl-cdn.alpinelinux.org (198.18.25.23:443)
+saving to '/dev/null'
+null                 100% |********************************|  489k  0:00:00 ETA
+'/dev/null' saved
+real	0m 2.86s
+user	0m 0.20s
+sys	0m 0.00s
+
+trames-net-79722189410628-2:0
+trames:~# [6ntime timeout -s KILL 120 apk --force-refresh --timeout 12 update; resu
+lt=$?; printf '\ntrames-net-79725196770470-3:%s\n' "$result"
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/aarch64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/aarch64/APKINDEX.tar.gz
+v3.22.8-90-gf08157816b7 [https://dl-cdn.alpinelinux.org/alpine/v3.22/main]
+v3.22.8-68-g4408cca260d [https://dl-cdn.alpinelinux.org/alpine/v3.22/community]
+OK: 26175 distinct packages available
+real	0m 31.63s
+user	0m 30.06s
+sys	0m 0.00s
+
+trames-net-79725196770470-3:0
+trames:~# [6ntime timeout -s KILL 30 wget -O /dev/null https://dl-cdn.alpinelinux.o
+rg/alpine/v3.22/main/aarch64/APKINDEX.tar.gz; result=$?; printf '\ntrames-net-79
+756960892958-4:%s\n' "$result"
+Connecting to dl-cdn.alpinelinux.org (198.18.25.23:443)
+saving to '/dev/null'
+null                 100% |********************************|  489k  0:00:00 ETA
+'/dev/null' saved
+real	0m 3.69s
+user	0m 0.24s
+sys	0m 0.00s
+
+trames-net-79756960892958-4:0
+
+INSTRUMENTATION_CODE: -1
