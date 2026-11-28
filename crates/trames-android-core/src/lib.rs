@@ -12,6 +12,8 @@ mod control_category_probe;
 #[cfg(feature = "jit")]
 mod lut_probe;
 #[cfg(feature = "jit")]
+mod memory_encoding_probe;
+#[cfg(feature = "jit")]
 mod scalar_category_probe;
 #[cfg(feature = "jit")]
 mod system_encoding_probe;
@@ -131,6 +133,7 @@ pub fn probe() -> Result<Probe, String> {
         control_category_probe::run()?;
         lut_probe::run()?;
         system_encoding_probe::run()?;
+        memory_encoding_probe::run()?;
         vector_encoding_probe::run()?;
         true
     } else {
@@ -1301,6 +1304,14 @@ pub unsafe extern "C" fn trames_android_probe(out: *mut Probe) -> i32 {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(feature = "jit")]
+    #[test]
+    fn memory_encoding_probe_keeps_reserved_words_out_of_the_interpreter_and_neighbors_native() {
+        if trames_jit::NATIVE_COMPILED {
+            super::memory_encoding_probe::run().unwrap();
+        }
+    }
+
     #[cfg(feature = "jit")]
     #[test]
     fn system_encoding_probe_keeps_all_hints_native_and_unknown_accesses_out_of_the_interpreter() {
