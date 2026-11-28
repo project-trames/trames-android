@@ -9,14 +9,28 @@ if (-not $sdk) { $sdk = $env:ANDROID_SDK_ROOT }
 if (-not $sdk) { throw "Set ANDROID_HOME to the Windows Android SDK directory" }
 $ndk = Join-Path $sdk "ndk/$ndkVersion"
 $bin = Join-Path $ndk "toolchains/llvm/prebuilt/windows-x86_64/bin"
+$bin = $bin.Replace('\', '/')
 $clang = Join-Path $bin "aarch64-linux-android30-clang.cmd"
 if (-not (Test-Path $clang)) { throw "Install NDK $ndkVersion on Windows first (docs/windows.md)" }
+# Android OpenSSL uses Unix makefiles, including when Cargo itself is MSVC.
+# Select one MSYS toolset instead of the host's Strawberry Perl / Windows make.
+$msysRoot = $env:MSYS2_LOCATION
+if (-not $msysRoot) { $msysRoot = "C:/msys64" }
+$msysBin = (Join-Path $msysRoot "usr/bin").Replace('\', '/')
+foreach ($tool in @("perl.exe", "make.exe", "sh.exe")) {
+    if (-not (Test-Path (Join-Path $msysBin $tool))) {
+        throw "Install MSYS2 perl and make; set MSYS2_LOCATION for a custom location (docs/windows.md)"
+    }
+}
+$env:OPENSSL_SRC_PERL = "$msysBin/perl.exe"
+$env:Path = "$msysBin;$env:Path"
 $env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = $clang
-$env:CC_aarch64_linux_android = $clang
-$env:AR_aarch64_linux_android = Join-Path $bin "llvm-ar.exe"
-$env:RANLIB_aarch64_linux_android = Join-Path $bin "llvm-ranlib.exe"
+$env:CC_aarch64_linux_android = $clang.Replace('\', '/')
+$env:AR_aarch64_linux_android = "$bin/llvm-ar.exe"
+$env:RANLIB_aarch64_linux_android = "$bin/llvm-ranlib.exe"
 $env:CARGO_INCREMENTAL = "0"
 if (-not $env:CARGO_BUILD_JOBS) { $env:CARGO_BUILD_JOBS = "4" }
+if (-not $env:MAKEFLAGS) { $env:MAKEFLAGS = "-j$env:CARGO_BUILD_JOBS" }
 $env:CARGO_TARGET_DIR = Join-Path $root "target"
 python runtime/scripts/build-guest-cli.py
 if ($LASTEXITCODE -ne 0) { throw "Guest CLI build failed" }

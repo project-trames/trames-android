@@ -11,6 +11,12 @@ jobs:
         with: { submodules: recursive }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MSYS
+          release: false
+          install: make perl
       - name: Install Android build packages on Windows
         shell: pwsh
         run: |
@@ -18,9 +24,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "SDK package installation failed" }
       - name: Check compile-time interpreter-only configuration
         shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: ./scripts/build.ps1 -NativeOnly -InterpreterOnly
       - name: Build JIT core and non-debuggable validation APKs
         shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: ./scripts/build.ps1
       - uses: actions/upload-artifact@v4
         with:

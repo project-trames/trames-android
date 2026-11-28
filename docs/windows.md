@@ -3,6 +3,15 @@
 Use Git for Windows, Rustup, Python 3, JDK 17 and Android Studio/command-line
 tools. The Unix build path is documented separately in [macOS setup](macos.md).
 
+Install MSYS2 with its `perl` and `make` packages (`pacman -S --needed perl make`
+inside the MSYS2 shell). The script uses `C:/msys64` by default; set
+`MSYS2_LOCATION` for another installation. Android's vendored OpenSSL uses Unix
+makefiles and requires MSYS Perl, while Strawberry Perl is for native Visual
+Studio builds; see [OpenSSL's Perl notes](https://github.com/openssl/openssl/blob/openssl-3.6.3/NOTES-PERL.md).
+`build.ps1` selects MSYS Perl/make, forwards Unix-style NDK tool paths and bounds
+make concurrency to `CARGO_BUILD_JOBS` (four by default). CI provisions those
+same two MSYS packages before either backend build.
+
 Set `ANDROID_HOME` to the Windows SDK path. Install these pinned packages with
 the SDK manager (Android Studio can also install them):
 
