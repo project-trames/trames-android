@@ -6,14 +6,24 @@ state and memory contracts. Native builds have no generic interpreter fallback;
 a pure interpreter backend is selected separately at compile time. Original guest
 executable bytes are never rewritten.
 
-Android SDK/NDK/JDK and device/emulator work belong on **Windows**. The Mac keeps
-source and runs shared Rust checks; no Android toolchain or new VM is required.
-See [Windows setup](docs/windows.md) and [execution design](docs/execution.md).
+The native Android workspace follows the iPad app: environment management,
+terminal and browser tabs, a narrow-screen manager and a wide-screen sidebar,
+resource/session configuration, light/dark themes and keyboard controls.
+Each terminal offers Direct keys (character events) and Text input (IME
+composition for Chinese/Unicode), with a persistent one-tap mode switch.
+Alpine and Debian images come from Runtime's pinned checksummed sources; custom
+rootfs archives can be imported with Android's document picker. The shared
+Session runs under the ordinary app UID with app-private persistent storage,
+PTYs and host networking. Backgrounding pauses guest execution; returning resumes
+it. Closing a terminal does not erase its environment.
 
-Current milestone: shared interpreter, opt-in ARM64 JIT,
-JNI CPU probe, minimal application shell, and Windows APK build pipeline.
-The application currently checks the CPU backend. It does not yet launch a
-Linux distribution, terminal, systemd, Docker, graphics or multimedia sessions.
+Windows remains the CI packaging host. The owner also authorized minimal local
+macOS builds and acceptance on a connected physical ARM64 phone. No emulator is
+required. See [Windows setup](docs/windows.md), [macOS setup](docs/macos.md),
+[execution design](docs/execution.md) and [workspace acceptance](docs/validation/android-workspace-20261128.md).
+
+Guest graphical sessions, GPU/audio/video adapters, Android directory sharing,
+systemd and Docker are not part of this application milestone.
 
 ```powershell
 git clone --recurse-submodules https://github.com/project-trames/trames-android.git
@@ -24,6 +34,7 @@ cd trames-android
 Pure Rust host checks (no Android SDK):
 
 ```sh
+python3 runtime/scripts/build-guest-cli.py
 cargo test --locked -p trames-android-core
 cargo test --locked -p trames-android-core --features jit
 ```

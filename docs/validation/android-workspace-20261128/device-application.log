@@ -1,0 +1,62 @@
+INSTRUMENTATION_STATUS: step=activity visible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=application initialized
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=create dialog
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 创建
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=real Alpine install and UTF-8 profile
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=environment UI
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=offline xterm ready
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=native shell displayed through WebView
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 新建终端
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=second terminal
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=two terminals share guest files
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=direct Android key events
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=IME visible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=Chinese and emoji composition committed
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UTF-8 text reaches guest shell
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=PTY follows keyboard viewport
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=background pauses execution
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=foreground resumes execution
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=session survives background
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 停止
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=clean source shutdown
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 配置
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=landscape editor keeps draft
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=portrait editor keeps draft
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 完成
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=UI action 放弃更改
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=persistent store survives restart
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: application_checks=["activity visible","application initialized","create dialog","UI action 创建","real Alpine install and UTF-8 profile","environment UI","offline xterm ready","native shell displayed through WebView","UI action 新建终端","second terminal","two terminals share guest files","direct Android key events","IME visible","Chinese and emoji composition committed","UTF-8 text reaches guest shell","PTY follows keyboard viewport","background pauses execution","foreground resumes execution","session survives background","UI action 停止","clean source shutdown","UI action 配置","landscape editor keeps draft","portrait editor keeps draft","UI action 完成","UI action 放弃更改","persistent store survives restart"]
+INSTRUMENTATION_RESULT: artifacts=/storage/emulated/0/Android/data/org.trames.android.validation/files/acceptance
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: device=moto X40
+INSTRUMENTATION_RESULT: sdk=36
+INSTRUMENTATION_CODE: -1

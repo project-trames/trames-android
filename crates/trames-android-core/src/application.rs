@@ -1,0 +1,836 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! Android application ownership. Guest execution and terminal resources stay in
+//! the shared Session/PTY implementation; JNI exchanges only control and bytes.
+use super::Cpu;
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::{
+    collections::BTreeMap,
+    ffi::{c_char, CStr, CString},
+    fs, io,
+    path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, AtomicU64, Ordering},
+        Arc, Mutex, OnceLock,
+    },
+};
+use trames_distro::{
+    environment,
+    terminals::{Channel, NativeTerminals, QUEUE_LIMIT},
+};
+use trames_linux::{GuestOutput, HostState, OutputFd};
+use trames_shared::Readiness;
+use trames_vfs::{ConsoleCallbacks, ConsoleIo, Errno, Vfs, AT_FDCWD};
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+static APP: OnceLock<App> = OnceLock::new();
+
+#[derive(Clone, Serialize)]
+struct Profile {
+    id: String,
+    name: String,
+    distribution: String,
+    cpus: usize,
+    memory_mib: usize,
+    shell: String,
+    cwd: String,
+    sha256: String,
+    #[serde(skip)]
+    config: environment::Manifest,
+}
+struct Live {
+    next_terminal: AtomicU64,
+    output_revision: AtomicU64,
+    cancelled: AtomicBool,
+    paused: AtomicBool,
+    channels: Mutex<BTreeMap<u64, Channel>>,
+    phase: Mutex<(String, Option<String>)>,
+    readiness: Arc<Readiness>,
+    wake: OnceLock<Arc<trames_linux::HostWake>>,
+    thread: Mutex<Option<std::thread::JoinHandle<()>>>,
+}
+impl Live {
+    fn new() -> Self {
+        Self {
+            next_terminal: AtomicU64::new(1),
+            output_revision: AtomicU64::new(0),
+            cancelled: AtomicBool::new(false),
+            paused: AtomicBool::new(false),
+            channels: Mutex::new(BTreeMap::new()),
+            phase: Mutex::new(("starting".into(), None)),
+            readiness: Arc::default(),
+            wake: OnceLock::new(),
+            thread: Mutex::new(None),
+        }
+    }
+    fn notify(&self) {
+        self.readiness.notify_locked();
+        if let Some(wake) = self.wake.get() {
+            wake.notify();
+        }
+    }
+    fn active(&self) -> bool {
+        matches!(
+            self.phase.lock().unwrap().0.as_str(),
+            "starting" | "running" | "stopping"
+        )
+    }
+    fn input(&self, terminal: u64, bytes: &[u8]) -> usize {
+        let mut channels = self.channels.lock().unwrap();
+        let Some(channel) = channels.get_mut(&terminal) else {
+            return 0;
+        };
+        if !matches!(channel.phase, "starting" | "running") {
+            return 0;
+        }
+        let count = bytes.len().min(QUEUE_LIMIT - channel.input.len());
+        channel.input.extend(&bytes[..count]);
+        drop(channels);
+        self.notify();
+        count
+    }
+    fn read(&self, terminal: u64, bytes: &mut [u8]) -> usize {
+        let mut channels = self.channels.lock().unwrap();
+        let Some(channel) = channels.get_mut(&terminal) else {
+            return 0;
+        };
+        let count = channel.output.len().min(bytes.len());
+        for byte in &mut bytes[..count] {
+            *byte = channel.output.pop_front().unwrap();
+        }
+        drop(channels);
+        if count != 0 {
+            self.output_revision.fetch_add(1, Ordering::Relaxed);
+            self.notify();
+        }
+        count
+    }
+}
+struct App {
+    root: PathBuf,
+    cache: PathBuf,
+    sessions: Mutex<BTreeMap<String, Arc<Live>>>,
+    paused: AtomicBool,
+    // Cold profile/store mutation only; execution and terminal I/O never take it.
+    catalog: Mutex<()>,
+}
+impl App {
+    fn new(root: PathBuf, cache: PathBuf) -> Result<Self> {
+        fs::create_dir_all(root.join("environments"))?;
+        fs::create_dir_all(&cache)?;
+        Ok(Self {
+            root,
+            cache,
+            sessions: Mutex::default(),
+            paused: AtomicBool::new(false),
+            catalog: Mutex::new(()),
+        })
+    }
+    fn directory(&self, id: &str) -> Result<PathBuf> {
+        if id.len() != 36 || !id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
+            return Err("Invalid environment identity".into());
+        }
+        Ok(self.root.join("environments").join(id))
+    }
+    fn profile(&self, id: &str) -> Result<Profile> {
+        let directory = self.directory(id)?;
+        let marker: Value = serde_json::from_slice(&fs::read(directory.join("profile.json"))?)?;
+        let config =
+            environment::Manifest::parse(&fs::read_to_string(directory.join("env.toml"))?)?;
+        if marker["id"] != id || config.environment.uuid != id {
+            return Err("Environment identity mismatch".into());
+        }
+        Ok(Profile {
+            id: id.into(),
+            name: config.environment.name.clone(),
+            distribution: config.image.distribution.clone(),
+            sha256: config.image.sha256.clone(),
+            cpus: config.resources.cpus.resolve(32)?,
+            memory_mib: environment::memory_mib(&config.resources.memory)?.unwrap_or(512) as usize,
+            shell: config.session.shell.first().cloned().unwrap_or_default(),
+            cwd: config.session.cwd.clone(),
+            config,
+        })
+    }
+    fn live(&self, id: &str) -> Result<Arc<Live>> {
+        self.sessions
+            .lock()
+            .unwrap()
+            .get(id)
+            .cloned()
+            .ok_or_else(|| "Environment is not running".into())
+    }
+    fn idle(&self, id: &str) -> Result<()> {
+        if self
+            .sessions
+            .lock()
+            .unwrap()
+            .get(id)
+            .is_some_and(|s| s.active())
+        {
+            return Err("Stop the environment before changing its files or configuration".into());
+        }
+        Ok(())
+    }
+    fn list(&self) -> Result<Value> {
+        let mut profiles = Vec::new();
+        for entry in fs::read_dir(self.root.join("environments"))? {
+            let entry = entry?;
+            if !entry.path().join("profile.json").is_file() {
+                continue;
+            }
+            let p = self.profile(&entry.file_name().to_string_lossy())?;
+            let phase = self
+                .sessions
+                .lock()
+                .unwrap()
+                .get(&p.id)
+                .map(|s| s.phase.lock().unwrap().0.clone())
+                .unwrap_or("stopped".into());
+            let mut value = serde_json::to_value(p)?;
+            value["phase"] = json!(phase);
+            profiles.push(value);
+        }
+        profiles.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+        Ok(json!({"environments":profiles}))
+    }
+    fn save(&self, directory: &Path, profile: &Profile) -> Result<()> {
+        let mut config = profile.config.clone();
+        config.environment.name = profile.name.clone();
+        config.environment.uuid = profile.id.clone();
+        config.image.distribution = profile.distribution.clone();
+        config.image.sha256 = profile.sha256.clone();
+        config.resources.cpus = environment::CpuCount::Count(profile.cpus);
+        config.resources.memory = format!("{}MiB", profile.memory_mib);
+        config.resources.memory_limit = Some(config.resources.memory.clone());
+        config.session.shell = if profile.shell.is_empty() {
+            Vec::new()
+        } else {
+            vec![profile.shell.clone(), "-l".into()]
+        };
+        config.session.cwd = profile.cwd.clone();
+        config.validate()?;
+        let pending = directory.join("env.pending");
+        fs::write(&pending, environment::encode(&config)?)?;
+        fs::File::open(&pending)?.sync_all()?;
+        fs::rename(pending, directory.join("env.toml"))?;
+        let pending = directory.join("profile.pending");
+        fs::write(&pending, json!({"id":profile.id}).to_string())?;
+        fs::File::open(&pending)?.sync_all()?;
+        fs::rename(pending, directory.join("profile.json"))?;
+        fs::File::open(directory)?.sync_all()?;
+        Ok(())
+    }
+    fn create(&self, request: &Value) -> Result<Value> {
+        // New UUID + create_dir are create-only; importing one unpublished
+        // image must not hold the catalog lock against other environments.
+        let name = field(request, "name")?.trim();
+        if name.is_empty() || name.chars().count() > 80 {
+            return Err("Enter an environment name (1–80 characters)".into());
+        }
+        let distribution = field(request, "distribution")?;
+        if !matches!(distribution, "alpine" | "debian" | "custom") {
+            return Err("Unknown distribution".into());
+        }
+        let id = environment::uuid()?;
+        let directory = self.directory(&id)?;
+        fs::create_dir(&directory)?;
+        let result = (|| {
+            let mut vfs = Vfs::open_disk(directory.join("fs"), Default::default())?;
+            let expected = request
+                .get("sha256")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty());
+            let source = Path::new(field(request, "archive")?);
+            let sha256 = vfs.populate_staged(|vfs| {
+                trames_distro::rootfs::install_in(source, vfs, expected, &self.cache)
+            })?;
+            trames_distro::rootfs::validate_command(&mut vfs, &["/bin/sh".into()])?;
+            vfs.sync()?;
+            let mut config = environment::Manifest::new(distribution);
+            config.components.vulkan = environment::Switch::Enabled(false);
+            config.components.vaapi = environment::Switch::Enabled(false);
+            config.components.thunking = environment::Switch::Enabled(false);
+            let profile = Profile {
+                id: id.clone(),
+                name: name.into(),
+                distribution: distribution.into(),
+                cpus: 2,
+                memory_mib: 512,
+                shell: String::new(),
+                cwd: String::new(),
+                sha256,
+                config,
+            };
+            self.save(&directory, &profile)?;
+            Ok(json!({"id":id}))
+        })();
+        if result.is_err() {
+            let _ = fs::remove_dir_all(directory);
+        }
+        result
+    }
+    fn open(&self, id: &str) -> Result<Value> {
+        let _mutation = self.catalog.lock().unwrap();
+        let profile = self.profile(id)?;
+        let mut sessions = self.sessions.lock().unwrap();
+        let live = if let Some(live) = sessions.get(id).filter(|s| s.active()) {
+            if live.cancelled.load(Ordering::Relaxed) {
+                return Err("Environment is stopping".into());
+            }
+            live.clone()
+        } else {
+            let live = Arc::new(Live::new());
+            live.paused
+                .store(self.paused.load(Ordering::Acquire), Ordering::Relaxed);
+            let copy = live.clone();
+            let store = self.directory(id)?.join("fs");
+            let thread = std::thread::Builder::new()
+                .name(format!("Trames-{}", profile.distribution))
+                .spawn(move || {
+                    let result = run(&profile, &store, copy.clone());
+                    let mut phase = copy.phase.lock().unwrap();
+                    *phase = match result {
+                        Ok(()) => ("stopped".into(), None),
+                        Err(e) if copy.cancelled.load(Ordering::Relaxed) => {
+                            ("stopped".into(), Some(e.to_string()))
+                        }
+                        Err(e) => ("failed".into(), Some(e.to_string())),
+                    };
+                    let mut channels = copy.channels.lock().unwrap();
+                    for channel in channels.values_mut() {
+                        channel.phase = if phase.0 == "failed" {
+                            "failed"
+                        } else {
+                            "exited"
+                        };
+                        channel.error.clone_from(&phase.1);
+                    }
+                    drop(channels);
+                    drop(phase);
+                    copy.notify();
+                })?;
+            *live.thread.lock().unwrap() = Some(thread);
+            sessions.insert(id.into(), live.clone());
+            live
+        };
+        let mut channels = live.channels.lock().unwrap();
+        if channels.len() >= trames_distro::terminals::LIMIT {
+            return Err("Close a terminal before opening another".into());
+        }
+        let terminal = live.next_terminal.fetch_add(1, Ordering::Relaxed);
+        channels.insert(terminal, Channel::default());
+        drop(channels);
+        drop(sessions);
+        live.notify();
+        Ok(json!({"terminal":terminal}))
+    }
+    fn request(&self, request: Value) -> Result<Value> {
+        match field(&request, "action")? {
+            "list" => self.list(),
+            "images" => Ok(json!({"images":[
+                {"distribution":"alpine","name":"Alpine Linux","version":trames_distro::ALPINE_VERSION,"url":trames_distro::ALPINE_URL,"sha256":trames_distro::ALPINE_SHA256},
+                {"distribution":"debian","name":"Debian","version":trames_distro::DEBIAN_VERSION,"url":trames_distro::DEBIAN_URL,"sha256":trames_distro::DEBIAN_SHA256}
+            ]})),
+            "create" => self.create(&request),
+            "open" => self.open(field(&request, "id")?),
+            "update" => {
+                let _mutation = self.catalog.lock().unwrap();
+                let id = field(&request, "id")?;
+                self.idle(id)?;
+                let mut p = self.profile(id)?;
+                p.name = field(&request, "name")?.trim().into();
+                p.cpus = request["cpus"]
+                    .as_u64()
+                    .filter(|n| (1..=32).contains(n))
+                    .ok_or("CPU count must be 1–32")? as usize;
+                p.memory_mib = request["memory_mib"]
+                    .as_u64()
+                    .filter(|n| (128..=8192).contains(n))
+                    .ok_or("Memory must be 128–8192 MiB")? as usize;
+                p.shell = field(&request, "shell")?.into();
+                p.cwd = field(&request, "cwd")?.into();
+                if p.name.is_empty()
+                    || p.name.chars().count() > 80
+                    || (!p.shell.is_empty() && !p.shell.starts_with('/'))
+                    || (!p.cwd.is_empty() && !p.cwd.starts_with('/'))
+                    || p.shell.contains('\0')
+                    || p.cwd.contains('\0')
+                {
+                    return Err("Use an environment name and absolute shell/directory paths".into());
+                }
+                self.save(&self.directory(id)?, &p)?;
+                Ok(json!({}))
+            }
+            "delete" => {
+                let _mutation = self.catalog.lock().unwrap();
+                let id = field(&request, "id")?;
+                self.idle(id)?;
+                self.profile(id)?;
+                fs::remove_dir_all(self.directory(id)?)?;
+                self.sessions.lock().unwrap().remove(id);
+                Ok(json!({}))
+            }
+            "stop" => {
+                let live = self.live(field(&request, "id")?)?;
+                let mut handle = live.thread.lock().unwrap();
+                if live.active() {
+                    *live.phase.lock().unwrap() = ("stopping".into(), None);
+                    live.cancelled.store(true, Ordering::Release);
+                    live.notify();
+                }
+                if let Some(thread) = handle.take() {
+                    thread.join().map_err(|_| "Session thread failed")?;
+                }
+                Ok(json!({}))
+            }
+            "lifecycle" => {
+                let paused = request["paused"].as_bool().ok_or("Missing paused state")?;
+                self.paused.store(paused, Ordering::Release);
+                for live in self.sessions.lock().unwrap().values() {
+                    live.paused.store(paused, Ordering::Release);
+                    live.notify();
+                }
+                Ok(json!({}))
+            }
+            "status" => {
+                let live = self.live(field(&request, "id")?)?;
+                let phase = live.phase.lock().unwrap();
+                let channels = live.channels.lock().unwrap();
+                Ok(
+                    json!({"phase":phase.0,"error":phase.1,"paused":live.paused.load(Ordering::Acquire),"terminals":channels.iter().map(|(id,c)|json!({"id":id,"phase":c.phase,"error":c.error})).collect::<Vec<_>>()}),
+                )
+            }
+            "close" | "resize" => {
+                let id = field(&request, "id")?;
+                let live = self.live(id)?;
+                let terminal = request["terminal"].as_u64().ok_or("Missing terminal")?;
+                let mut channels = live.channels.lock().unwrap();
+                if request["action"] == "close" {
+                    channels.remove(&terminal);
+                } else {
+                    let rows = request["rows"]
+                        .as_u64()
+                        .filter(|n| (1..=65535).contains(n))
+                        .ok_or("Invalid rows")? as u16;
+                    let columns = request["columns"]
+                        .as_u64()
+                        .filter(|n| (1..=65535).contains(n))
+                        .ok_or("Invalid columns")? as u16;
+                    channels
+                        .get_mut(&terminal)
+                        .ok_or("Terminal is closed")?
+                        .size = Some((rows, columns));
+                }
+                drop(channels);
+                live.notify();
+                Ok(json!({}))
+            }
+            _ => Err("Unknown application request".into()),
+        }
+    }
+}
+fn field<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
+    v[key]
+        .as_str()
+        .ok_or_else(|| format!("Missing {key}").into())
+}
+fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
+    let mut vfs = Vfs::open_disk(store, Default::default())?;
+    trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
+    let network = match profile.config.network.mode {
+        environment::NetworkMode::Host => trames_net::NetworkMode::Full,
+        environment::NetworkMode::None => trames_net::NetworkMode::Off,
+        environment::NetworkMode::Bridge => {
+            return Err("Android bridge networks are not configured".into())
+        }
+    };
+    vfs.configure_network(network)?;
+    trames_distro::install_resolver(&mut vfs, b"nameserver 1.1.1.1\nnameserver 8.8.8.8\n")?;
+    if profile.config.boot.mode != environment::Init::Shell {
+        return Err("This Android application supports shell boot".into());
+    }
+    let launcher = trames_distro::terminals::launcher_for_session(&profile.config.session);
+    let argv = vec!["/bin/sh".into(), "-c".into(), launcher];
+    let bytes = vfs.executable_file_at(AT_FDCWD, b"/bin/sh", 0)?.bytes()?;
+    let envp = [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME=/root",
+        "USER=root",
+        "LOGNAME=root",
+        "SHELL=/bin/sh",
+        "TERM=xterm-256color",
+        "LANG=C.UTF-8",
+    ]
+    .map(String::from);
+    let options = trames_session::RuntimeOptions {
+        memory_limits: trames_session::MemoryLimits {
+            per_process: profile.memory_mib * 1024 * 1024,
+            total: profile.memory_mib * 1024 * 1024,
+        },
+        ..Default::default()
+    };
+    let mut runtime =
+        trames_session::Runtime::<Cpu>::load_with_options(&bytes, &argv, &envp, vfs, options)?;
+    runtime.cpu_count = profile.cpus;
+    runtime.enable_terminal(Default::default())?;
+    *live.phase.lock().unwrap() = ("running".into(), None);
+    let mut output = Output {
+        live,
+        terminals: None,
+    };
+    let result = runtime.run(&mut output, u64::MAX);
+    // Source teardown has joined workers before releasing the original store lease.
+    runtime.linux.vfs.sync()?;
+    result?;
+    Ok(())
+}
+struct Output {
+    live: Arc<Live>,
+    terminals: Option<NativeTerminals>,
+}
+impl Output {
+    fn append(live: &Live, bytes: &[u8]) -> std::result::Result<usize, Errno> {
+        let mut channels = live.channels.lock().unwrap();
+        let Some(channel) = channels.values_mut().next() else {
+            return Ok(bytes.len());
+        };
+        let n = bytes.len().min(QUEUE_LIMIT - channel.output.len());
+        if n == 0 && !bytes.is_empty() {
+            return Err(Errno(11));
+        }
+        channel.output.extend(&bytes[..n]);
+        if n != 0 {
+            live.output_revision.fetch_add(1, Ordering::Relaxed);
+        }
+        Ok(n)
+    }
+}
+impl GuestOutput for Output {
+    fn initialize(&mut self, vfs: &mut Vfs) -> io::Result<()> {
+        self.terminals = Some(NativeTerminals::new(vfs).map_err(io::Error::other)?);
+        Ok(())
+    }
+    fn source_console(&mut self) -> Arc<dyn ConsoleIo> {
+        let live = self.live.clone();
+        let poll = self.live.clone();
+        Arc::new(
+            ConsoleCallbacks::new(
+                |_| Err(Errno(11)),
+                move |_, bytes| Self::append(&live, bytes),
+                move |stream, events| {
+                    let channels = poll.channels.lock().unwrap();
+                    let ready = if matches!(stream, trames_vfs::ConsoleStream::Input) {
+                        0
+                    } else if channels
+                        .values()
+                        .next()
+                        .is_none_or(|c| c.output.len() < QUEUE_LIMIT)
+                    {
+                        4
+                    } else {
+                        0
+                    };
+                    (
+                        events & ready,
+                        [0, poll.output_revision.load(Ordering::Relaxed)],
+                    )
+                },
+            )
+            .readiness(self.live.readiness.clone()),
+        )
+    }
+    fn waits_for_host(&self) -> bool {
+        true
+    }
+    fn bind_host_wake(&mut self, wake: Arc<trames_linux::HostWake>) {
+        self.live.wake.get_or_init(|| wake);
+    }
+    fn host_interest(&mut self, wait: &mut trames_linux::HostWait) -> io::Result<()> {
+        wait.retain([self.live.readiness.subscribe(wait.signal())]);
+        if let Some(terminals) = &self.terminals {
+            wait.retain(terminals.subscribe(wait.signal()));
+        }
+        Ok(())
+    }
+    fn poll_host(&mut self, _: &Vfs) -> io::Result<HostState> {
+        if self.cancellation_requested() {
+            return Ok(HostState::Cancelled);
+        }
+        if let Some(terminals) = &mut self.terminals {
+            let changed = terminals.pump(&mut self.live.channels.lock().unwrap());
+            if changed {
+                self.live.notify();
+            }
+        }
+        Ok(HostState::Running)
+    }
+    fn cancellation_requested(&self) -> bool {
+        self.live.cancelled.load(Ordering::Acquire)
+    }
+    fn paused(&self) -> bool {
+        self.live.paused.load(Ordering::Acquire)
+    }
+    fn write(&mut self, _: OutputFd, bytes: &[u8]) -> io::Result<usize> {
+        Self::append(&self.live, bytes).map_err(|e| io::Error::from_raw_os_error(e.0 as i32))
+    }
+    fn poll_stdin(&mut self, _: &mut [u8]) -> io::Result<usize> {
+        Err(io::ErrorKind::WouldBlock.into())
+    }
+    fn stdin_ready(&mut self) -> io::Result<bool> {
+        Ok(false)
+    }
+}
+
+fn dispatch(value: Value) -> Result<Value> {
+    if value["action"] == "initialize" {
+        let root = PathBuf::from(field(&value, "root")?);
+        let cache = PathBuf::from(field(&value, "cache")?);
+        if let Some(app) = APP.get() {
+            if app.root != root || app.cache != cache {
+                return Err("Application directories cannot change while running".into());
+            }
+        } else {
+            let _ = APP.set(App::new(root, cache)?);
+        }
+        return Ok(json!({}));
+    }
+    APP.get()
+        .ok_or("Application is not initialized")?
+        .request(value)
+}
+/// # Safety
+/// `request` is a NUL-terminated UTF-8 JSON string owned by the caller for this call.
+#[no_mangle]
+pub unsafe extern "C" fn trames_android_request(request: *const c_char) -> *mut c_char {
+    let result = (|| {
+        if request.is_null() {
+            return Err("Missing request".into());
+        }
+        let text = unsafe { CStr::from_ptr(request) }.to_str()?;
+        dispatch(serde_json::from_str(text)?)
+    })();
+    let value = match result {
+        Ok(value) => json!({"ok":true,"value":value}),
+        Err(error) => json!({"ok":false,"error":error.to_string()}),
+    };
+    CString::new(value.to_string()).unwrap().into_raw()
+}
+/// # Safety
+/// `string` must be returned by trames_android_request and freed exactly once.
+#[no_mangle]
+pub unsafe extern "C" fn trames_android_string_free(string: *mut c_char) {
+    if !string.is_null() {
+        drop(unsafe { CString::from_raw(string) });
+    }
+}
+/// # Safety
+/// `id` is NUL-terminated UTF-8; `bytes` is readable for `len` bytes for this call.
+#[no_mangle]
+pub unsafe extern "C" fn trames_android_input(
+    id: *const c_char,
+    terminal: u64,
+    bytes: *const u8,
+    len: usize,
+) -> usize {
+    if id.is_null() || bytes.is_null() {
+        return 0;
+    }
+    let Ok(id) = (unsafe { CStr::from_ptr(id) }).to_str() else {
+        return 0;
+    };
+    let Some(app) = APP.get() else { return 0 };
+    let Ok(live) = app.live(id) else { return 0 };
+    live.input(terminal, unsafe { std::slice::from_raw_parts(bytes, len) })
+}
+/// # Safety
+/// `id` is NUL-terminated UTF-8; `bytes` is writable for `len` bytes for this call.
+#[no_mangle]
+pub unsafe extern "C" fn trames_android_read(
+    id: *const c_char,
+    terminal: u64,
+    bytes: *mut u8,
+    len: usize,
+) -> usize {
+    if id.is_null() || bytes.is_null() {
+        return 0;
+    }
+    let Ok(id) = (unsafe { CStr::from_ptr(id) }).to_str() else {
+        return 0;
+    };
+    let Some(app) = APP.get() else { return 0 };
+    let Ok(live) = app.live(id) else { return 0 };
+    live.read(terminal, unsafe {
+        std::slice::from_raw_parts_mut(bytes, len)
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, Instant};
+    #[test]
+    fn terminal_bytes_keep_binary_data_and_apply_resource_backpressure() {
+        let live = Live::new();
+        live.channels.lock().unwrap().insert(1, Channel::default());
+        let bytes: Vec<_> = (0..QUEUE_LIMIT + 17).map(|i| i as u8).collect();
+        assert_eq!(live.input(1, &bytes), QUEUE_LIMIT);
+        assert_eq!(live.input(1, b"full"), 0);
+        assert_eq!(
+            live.channels.lock().unwrap()[&1]
+                .input
+                .iter()
+                .copied()
+                .collect::<Vec<_>>(),
+            bytes[..QUEUE_LIMIT]
+        );
+        assert_eq!(Output::append(&live, &bytes).unwrap(), QUEUE_LIMIT);
+        let mut output = vec![0; QUEUE_LIMIT + 17];
+        assert_eq!(live.read(1, &mut output), QUEUE_LIMIT);
+        assert_eq!(output[..QUEUE_LIMIT], bytes[..QUEUE_LIMIT]);
+        assert_eq!(live.read(1, &mut output), 0);
+        assert_eq!(live.output_revision.load(Ordering::Relaxed), 2);
+        let mut provider = Output {
+            live: Arc::new(live),
+            terminals: None,
+        };
+        let console = provider.source_console();
+        assert_eq!(console.poll(trames_vfs::ConsoleStream::Output, 4).0, 4);
+        assert_eq!(
+            console
+                .write(trames_vfs::ConsoleStream::Output, &bytes)
+                .unwrap(),
+            QUEUE_LIMIT
+        );
+        assert_eq!(console.poll(trames_vfs::ConsoleStream::Output, 4).0, 0);
+    }
+    struct Fixture {
+        app: App,
+        path: PathBuf,
+    }
+    impl Fixture {
+        fn new() -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "trames-android-app-{}",
+                environment::uuid().unwrap()
+            ));
+            Self {
+                app: App::new(path.join("data"), path.join("cache")).unwrap(),
+                path,
+            }
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            for live in self.app.sessions.lock().unwrap().values() {
+                live.cancelled.store(true, Ordering::Release);
+                live.notify();
+                if let Some(t) = live.thread.lock().unwrap().take() {
+                    let _ = t.join();
+                }
+            }
+            let _ = fs::remove_dir_all(&self.path);
+        }
+    }
+    fn receive(live: &Live, terminal: u64, needle: &str) -> String {
+        let end = Instant::now() + Duration::from_secs(30);
+        let mut bytes = Vec::new();
+        while Instant::now() < end {
+            let mut buffer = [0; 8192];
+            let count = live.read(terminal, &mut buffer);
+            bytes.extend_from_slice(&buffer[..count]);
+            if String::from_utf8_lossy(&bytes).contains(needle) {
+                return String::from_utf8_lossy(&bytes).into_owned();
+            }
+            if !live.active() {
+                panic!(
+                    "Session ended: {:?}; output {}",
+                    live.phase.lock().unwrap(),
+                    String::from_utf8_lossy(&bytes)
+                )
+            }
+            std::thread::sleep(Duration::from_millis(2));
+        }
+        panic!(
+            "Missing marker {needle}; phase {:?}; output {}",
+            live.phase.lock().unwrap(),
+            String::from_utf8_lossy(&bytes)
+        );
+    }
+    #[test]
+    #[ignore = "explicit pinned ARM64 Alpine application acceptance; set TRAMES_ANDROID_TEST_ROOTFS"]
+    fn alpine_application_sessions_share_persistent_files_and_reopen_cleanly() {
+        let source = std::env::var("TRAMES_ANDROID_TEST_ROOTFS")
+            .expect("Set TRAMES_ANDROID_TEST_ROOTFS to pinned Alpine archive");
+        let fixture = Fixture::new();
+        let app = &fixture.app;
+        let before = std::env::var_os("TMPDIR");
+        let created=app.create(&json!({"name":"工作空间 😀","distribution":"alpine","archive":source,"sha256":trames_distro::ALPINE_SHA256})).unwrap();
+        assert_eq!(std::env::var_os("TMPDIR"), before);
+        let id = created["id"].as_str().unwrap();
+        assert_eq!(
+            app.list().unwrap()["environments"][0]["name"],
+            "工作空间 😀"
+        );
+        app.request(json!({"action":"lifecycle","paused":true}))
+            .unwrap();
+        let first = app.open(id).unwrap()["terminal"].as_u64().unwrap();
+        assert!(app.live(id).unwrap().paused.load(Ordering::Acquire));
+        app.request(json!({"action":"lifecycle","paused":false}))
+            .unwrap();
+        let live = app.live(id).unwrap();
+        let command =
+            b"echo durable-android > /root/retained; uname -m; printf '\\nfirst-%s\\n' marker\n";
+        assert_eq!(live.input(first, command), command.len());
+        let output = receive(&live, first, "first-marker");
+        assert!(output.contains("aarch64"), "{output}");
+        assert!(app.request(json!({"action":"delete","id":id})).is_err());
+        let second = app.open(id).unwrap()["terminal"].as_u64().unwrap();
+        assert_ne!(first, second);
+        app.request(json!({"action":"resize","id":id,"terminal":second,"rows":31,"columns":97}))
+            .unwrap();
+        let command = b"cat /root/retained; stty size; printf '\\nsecond-%s\\n' marker\n";
+        live.input(second, command);
+        let output = receive(&live, second, "second-marker");
+        assert!(output.contains("durable-android"), "{output}");
+        assert!(output.contains("31 97"), "{output}");
+        app.request(json!({"action":"close","id":id,"terminal":first}))
+            .unwrap();
+        let third = app.open(id).unwrap()["terminal"].as_u64().unwrap();
+        assert!(third > second);
+        app.request(json!({"action":"lifecycle","paused":true}))
+            .unwrap();
+        app.request(json!({"action":"lifecycle","paused":false}))
+            .unwrap();
+        app.request(json!({"action":"stop","id":id})).unwrap();
+        assert!(!live.active());
+        app.request(json!({"action":"update","id":id,"name":"Renamed","cpus":1,"memory_mib":256,"shell":"","cwd":"/root"})).unwrap();
+        let fourth = app.open(id).unwrap()["terminal"].as_u64().unwrap();
+        let restarted = app.live(id).unwrap();
+        restarted.input(
+            fourth,
+            b"cat /root/retained; printf '\\nreopened-%s\\n' marker\n",
+        );
+        let output = receive(&restarted, fourth, "reopened-marker");
+        assert!(output.contains("durable-android"), "{output}");
+        app.request(json!({"action":"stop","id":id})).unwrap();
+        app.request(json!({"action":"delete","id":id})).unwrap();
+        assert_eq!(
+            app.list().unwrap()["environments"]
+                .as_array()
+                .unwrap()
+                .len(),
+            0
+        );
+        assert!(app
+            .create(
+                &json!({"name":"bad","distribution":"alpine","archive":source,"sha256":"wrong"})
+            )
+            .is_err());
+        assert_eq!(
+            fs::read_dir(app.root.join("environments")).unwrap().count(),
+            0
+        );
+        assert_eq!(fs::read_dir(&app.cache).unwrap().count(), 0);
+    }
+}

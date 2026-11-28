@@ -42,8 +42,8 @@ Guest SVC is decoded during compilation and terminates its block. After dirty
 registers are published, the backend advances guest PC once and returns
 `SliceOutcome::Syscall` directly; no guest SVC opcode is emitted into the host
 code cache. The shared Session dispatcher reads x8/x0-x5 and owns syscall policy,
-blocking/retry behavior and return values. Android currently validates this exit
-with its CPU probe; full Session/terminal integration is still pending. Probe
+blocking/retry behavior and return values. Android connects this exit to the shared full Session and Linux syscall
+dispatcher. Its explicit CPU probe remains a separate acceptance surface. Probe
 flag bit 3 proves a direct compiled exit without interpreter fallback.
 
 Same-page fixed-target blocks now use stable worker-private RW jump slots.
@@ -84,10 +84,11 @@ filesystem/network, JNI and Android lifecycle costs.
 
 Next milestones:
 
-1. Run the non-debuggable APK on a normal device app UID (4/16 KiB hosts),
-   validate executable-memory policy and coexistence with ART signal handling.
-2. Connect the shared session/Linux runtime through Android app-private storage,
-   terminal I/O, lifecycle and network adapters. Guest ELF remains data.
+1. Extend physical app-UID acceptance to 16 KiB Android hosts; do not infer it
+   from ELF alignment or the current 4 KiB device.
+2. Expand app lifecycle, Android integration and distro workload acceptance.
+   Full Session, app-private storage, PTYs and network adapters are connected.
+   Guest ELF remains data.
 3. Expand JIT blocks using the same memory and fault model, differential tests,
    exact stepping, self-modification and syscall/native-call boundary checks.
 4. Add Vulkan/ANativeWindow/AHardwareBuffer, audio and MediaCodec adapters after
@@ -377,3 +378,19 @@ entry. Core default 1 / JIT 6 tests and scoped strict lint pass on Linux/Apple.
 JNI schema 1 / 40 bytes and flags remain unchanged. Real Android app-UID/ART,
 large-page devices and positive unavailable-extension hardware remain separate
 acceptance work; Android tools remain on Windows.
+
+
+The Android application control surface owns profile discovery, lifecycle and
+bounded terminal byte queues. `env.toml` uses Runtime's shared manifest; a small
+`profile.json` is the publication marker. Rootfs installation uses an explicit
+private cache directory, never a process-wide TMPDIR mutation. Runtime and its
+CPU Engine are constructed on their owning Rust thread, not ART's JNI thread.
+JNI transfers UTF-8 control messages and bounded byte buffers. The local xterm
+WebView is offline; network browser tabs have no terminal JavaScript interface.
+
+Android AArch64 heap pointers carry a top-byte tag. The anonymous Frame cache's
+compile-time discriminator uses bit 55 on that target, preserving all eight tag
+bits when decoding retained pointers. Apple/Linux encoding is unchanged. This
+adds no runtime capability probe, per-access branch, tag stripping or allocator
+opt-out. The explicit CPU acceptance now also reaches a lazy anonymous mapping
+through multiple shared views and repeated cache hits.

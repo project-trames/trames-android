@@ -14,8 +14,12 @@ if (-not (Test-Path $clang)) { throw "Install NDK $ndkVersion on Windows first (
 $env:CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER = $clang
 $env:CC_aarch64_linux_android = $clang
 $env:AR_aarch64_linux_android = Join-Path $bin "llvm-ar.exe"
+$env:RANLIB_aarch64_linux_android = Join-Path $bin "llvm-ranlib.exe"
 $env:CARGO_INCREMENTAL = "0"
+if (-not $env:CARGO_BUILD_JOBS) { $env:CARGO_BUILD_JOBS = "4" }
 $env:CARGO_TARGET_DIR = Join-Path $root "target"
+python runtime/scripts/build-guest-cli.py
+if ($LASTEXITCODE -ne 0) { throw "Guest CLI build failed" }
 rustup show
 if ($LASTEXITCODE -ne 0) { throw "Rust toolchain installation failed" }
 rustup target add aarch64-linux-android
@@ -26,6 +30,6 @@ cargo @arguments
 if ($LASTEXITCODE -ne 0) { throw "Rust Android build failed" }
 if (-not $NativeOnly) {
     if ($InterpreterOnly) { throw "Interpreter-only mode validates the native core; use -NativeOnly. APK acceptance requires JIT." }
-    ./gradlew.bat --no-daemon :app:assembleValidation :app:assembleValidationAndroidTest
+    ./gradlew.bat --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation
     if ($LASTEXITCODE -ne 0) { throw "Android APK build failed" }
 }

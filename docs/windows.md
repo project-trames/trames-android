@@ -1,7 +1,7 @@
 # Windows development
 
 Use Git for Windows, Rustup, Python 3, JDK 17 and Android Studio/command-line
-tools. Android tools are deliberately not provisioned on the Mac.
+tools. The Unix build path is documented separately in [macOS setup](macos.md).
 
 Set `ANDROID_HOME` to the Windows SDK path. Install these pinned packages with
 the SDK manager (Android Studio can also install them):
@@ -24,12 +24,13 @@ is no x86 JIT backend yet. Native code uses actual host page sizes; guest pages
 remain 4096 bytes. Native shared libraries request 16 KiB ELF segment alignment.
 Build compatibility does not prove execution on a 16 KiB device.
 
-For app-UID CPU acceptance on a connected ARM64 Android device:
+For app-UID CPU and full workspace acceptance on a connected ARM64 Android device:
 
 ```powershell
 adb install -r app/build/outputs/apk/validation/app-validation.apk
 adb install -r app/build/outputs/apk/androidTest/validation/app-validation-androidTest.apk
-adb shell am instrument -w org.trames.android.validation.test/org.trames.android.CpuAcceptance
+adb shell am instrument -w -r org.trames.android.validation.test/org.trames.android.CpuAcceptance
+adb shell am instrument -w -r -e suite workspace org.trames.android.validation.test/org.trames.android.CpuAcceptance
 ```
 
 The validation app is non-debuggable and uses a separate application ID with
@@ -43,3 +44,13 @@ Repeat on both 4 KiB and 16 KiB Android hosts before claiming device acceptance.
 
 Tool versions follow the [AGP 9.2 compatibility table](https://developer.android.com/build/releases/agp-9-2-0-release-notes)
 and [Android page-size guidance](https://developer.android.com/guide/practices/page-sizes).
+
+The workspace suite downloads a real pinned Alpine through the creation UI,
+checks UTF-8 metadata, terminal rendering/input, shared files between PTYs,
+direct key events, Chinese/emoji composition, keyboard resize, background/resume, configuration drafts across rotation and
+persistence after stop/reopen. It creates and deletes only its own environment;
+`-e keep true` retains that environment instead. It may bring the app to the
+foreground and open the soft keyboard. The phone must be unlocked. Success is
+`INSTRUMENTATION_CODE: -1` (`Activity.RESULT_OK`), with no `failure` result.
+Screenshots are written to the target application's external files `acceptance/`
+directory. CPU-only success does not establish that a distro can boot.

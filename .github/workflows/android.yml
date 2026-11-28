@@ -39,9 +39,16 @@ jobs:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
       - run: rustup show
+      - run: python3 runtime/scripts/build-guest-cli.py
       - run: cargo fmt --all --check
       - run: python3 scripts/check-features.py
+      - run: python3 scripts/check-terminal-assets.py
       - run: python3 scripts/prepare-third-party-notices.py --check
       - run: cargo test --locked -p trames-android-core
       - run: cargo test --locked -p trames-android-core --features jit
       - run: cargo test --manifest-path runtime/Cargo.toml --locked -p trames-jit --features native-aarch64
+      - run: python3 scripts/prepare-application-fixture.py
+      - name: Real Linux application lifecycle over the selected software CPU
+        env:
+          TRAMES_ANDROID_TEST_ROOTFS: ${{ github.workspace }}/target/fixtures/alpine.tar.gz
+        run: cargo test --locked -p trames-android-core --features jit alpine_application_sessions -- --ignored --nocapture

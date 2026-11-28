@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Android owns application lifecycle and JNI; CPU and Linux semantics belong
 //! to shared Runtime. There is no JNI crossing per guest instruction/syscall.
+// Shared Session resources form the same recursive Send graph as other products.
+#![recursion_limit = "512"]
+
+mod application;
+
 use trames_engine::{Cpu as Backend, SliceOutcome};
 use trames_execution::Registers;
 use trames_memory::{Memory, Permissions, PAGE_SIZE};
@@ -42,6 +47,7 @@ const _: () = assert!(std::mem::align_of::<Probe>() == 8);
 
 /// A real translated guest CPU probe, not full distro/session acceptance.
 pub fn probe() -> Result<Probe, String> {
+    parallel_anonymous_probe()?;
     let mut memory = Memory::default();
     memory
         .map(0x1000, PAGE_SIZE, Permissions::RW)
@@ -171,6 +177,39 @@ pub fn probe() -> Result<Probe, String> {
         guest_page_size: PAGE_SIZE,
         native_instructions: native,
     })
+}
+
+// Exercise the lazy anonymous Frame pointer, including repeated TLB hits and
+// a shared view. Android app heaps carry tags absent from Linux CLI fixtures.
+fn parallel_anonymous_probe() -> Result<(), String> {
+    use trames_memory::CpuMemory;
+    let mut memory = Memory::default();
+    let mut registry = trames_memory::parallel::Registry::default();
+    let mut view = memory.parallel_view(&mut registry).ok_or("parallel view")?;
+    memory
+        .map_anonymous_live(0x200000, PAGE_SIZE)
+        .map_err(|e| e.to_string())?;
+    view.write_array(0x200000, 73u64.to_le_bytes())
+        .map_err(|e| e.to_string())?;
+    let peer = view.clone();
+    for _ in 0..2 {
+        if view.read_array::<8>(0x200000).map_err(|e| e.to_string())? != 73u64.to_le_bytes()
+            || peer.read_array::<8>(0x200000).map_err(|e| e.to_string())? != 73u64.to_le_bytes()
+        {
+            return Err("anonymous view lost tagged frame identity".into());
+        }
+    }
+    drop(peer);
+    drop(view);
+    memory.commit_parallel().map_err(|e| e.to_string())?;
+    if memory
+        .read_array::<8>(0x200000)
+        .map_err(|e| e.to_string())?
+        != 73u64.to_le_bytes()
+    {
+        return Err("anonymous view lost committed bytes".into());
+    }
+    Ok(())
 }
 
 #[cfg(feature = "jit")]

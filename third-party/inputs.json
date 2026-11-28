@@ -1,5 +1,11 @@
 {
-  "Cargo.lock": "c25c64a18d05b18ffb567ee7b771e7ee139625ca341f54771dd709e0b8fb2ef5",
+  "Cargo.lock": "9293a6db885aa890fa12d651f9786ef3ce650338fd3047fd065930cb0b5d8d62",
+  "app/src/main/assets/terminal/vendor/addon-fit-LICENSE.txt": "e256f01188af527e4d06d21d06fbf785ae9c50d4b328bf03cbe0ba7f0aa4228f",
+  "app/src/main/assets/terminal/vendor/addon-fit.js": "ba3ea256ce0620a0992a197d6c9baea64823fc93d8da07a9e366ca9943c18527",
+  "app/src/main/assets/terminal/vendor/xterm-LICENSE.txt": "b569f629d00f2626a8100df2a1798210535621e42164dfd426a6fe5aac7b0ccd",
+  "app/src/main/assets/terminal/vendor/xterm.css": "854a7c0fb70e8b1a083c16797ab827299fb18744f5ad34f227b48337e33293c6",
+  "app/src/main/assets/terminal/vendor/xterm.js": "14903579ff54664cd72f8e8699e6961a6272c21863ec1c3b118cdc8af5d4a972",
   "gradle/wrapper/gradle-wrapper.jar": "55243ef57851f12b070ad14f7f5bb8302daceeebc5bce5ece5fa6edb23e1145c",
-  "gradle/wrapper/gradle-wrapper.properties": "519280ee807cb83ee0f7be30bb3aa51b71d0e14905cb3ecc285a4243b2ce4ac8"
+  "gradle/wrapper/gradle-wrapper.properties": "519280ee807cb83ee0f7be30bb3aa51b71d0e14905cb3ecc285a4243b2ce4ac8",
+  "third-party/terminal-assets.json": "f4cbf472de3b20d28b7d7a3ada48b5e343d838e1f6f474458ad875e95ba03fc6"
 }

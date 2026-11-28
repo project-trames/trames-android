@@ -54,8 +54,11 @@
 
 ## Android execution and development host
 
-- Android tools, SDK/NDK/JDK, emulator and device work run on Windows. Do not
-  provision them on the Mac; keep local builds small and reuse existing caches.
+- Android SDK/NDK/JDK and APK builds may run on Windows or the Mac (owner
+  authorization, 2026-11-28). Use a minimal SDK and bounded build concurrency;
+  keep caches outside source control and remove batch-owned intermediates.
+  The owner also authorized connected physical-device acceptance from this Mac.
+  Do not provision an emulator without a separate need or authorization.
 - JIT is opt-in at compile time. Interpreter/iPad dependency graphs must not
   depend on the JIT crate or executable memory allocator.
 - Never modify loaded guest executable bytes. Native code uses a separate
