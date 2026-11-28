@@ -1,0 +1,2 @@
+Compile-time CPU selection verified: default interpreter, explicit optional JIT
+Android and Runtime cargo fmt --all -- --check: passed

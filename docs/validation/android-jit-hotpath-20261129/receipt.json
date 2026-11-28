@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-29",
+  "runtime_base": "95851b771c241797f4c4ed591fe342631251a9a0",
+  "runtime_source_sha256": {
+    "crates/trames-jit/src/native.rs": "95be563e8adf2add3e51a75de37dad0c7870a5e28445ea10c179953a539fff6f",
+    "crates/trames-jit/tests/differential.rs": "a590623be63c26f9a56f2a5f1a9765feaaba4a5deecba4a815807879068628b4",
+    "crates/trames-memory/src/cgroup_memory.rs": "8e79b5b91cfcf3a0e039a8ece7efb9651af7d058f7c3a734d9fa29eaa1e022cb",
+    "crates/trames-memory/src/lib.rs": "00fa8b23f5ee5883816507d86c6a70fac7359b2e80f33e617475c8d542006bfc"
+  },
+  "tests": {
+    "linux_jit_unit": {
+      "passed": 53,
+      "ignored": 3
+    },
+    "linux_jit_differential": {
+      "passed": 157
+    },
+    "linux_memory_native": {
+      "passed": 294,
+      "ignored": 3,
+      "integration_passed": 6
+    },
+    "apple_memory_native": {
+      "passed": 290,
+      "ignored": 3,
+      "integration_passed": 6
+    },
+    "apple_memory_default": {
+      "passed": 281,
+      "ignored": 3,
+      "integration_passed": 6
+    },
+    "strict_clippy": [
+      "linux-jit-native",
+      "linux-memory-native",
+      "apple-memory-native"
+    ]
+  },
+  "negative_control": "Native linked partial-budget NO_SLOT return reproduces index 32768 panic without ABI guard; corrected regression passes.",
+  "android_base": "06d5f73a1d90df94cd1c3a88caa7e8ffa2837f5e",
+  "runtime_commit": "ccfc5d66152fdd2bc9a653f89033f5de32d12250",
+  "version": "0.2.2",
+  "version_code": 4,
+  "android_source_sha256": {
+    "app/build.gradle.kts": "9e9c71ce45d75bf3bea251ada3ac813d28f232c7a885ae63b2b3a92975598e17"
+  },
+  "artifacts": {
+    "validation_apk_sha256": "87e4d104d48cddef66a53f1cabb442ac07087d13c43282acf90807597f8adbea",
+    "jni_so_sha256": "d1fdc1899b395b8c14d516e4cf96e25b6c1ff3826de06333ff628ad41a9ccfdb",
+    "test_apk_sha256": "0c4a3762725852bc016d146374c6b7e65da45eb8f17a02c1ca325003f4af609a"
+  },
+  "device": {
+    "model": "moto X40",
+    "api": 36,
+    "app_uid": 10226,
+    "debuggable": false,
+    "host_page_size": 4096,
+    "guest_page_size": 4096,
+    "cpu_probe_flags": 127,
+    "native_instructions": 2,
+    "retired_instructions": 3,
+    "environment_count": 2,
+    "final_resources": {
+      "cpus": 2,
+      "memory_mib": 512,
+      "phase": "stopped"
+    }
+  },
+  "profiling": {
+    "event": "task-clock:u",
+    "frequency_hz": 199,
+    "seconds_each": 20,
+    "samples": [
+      3655,
+      3761
+    ],
+    "lost_samples": [
+      0,
+      0
+    ],
+    "raw_sha256": {
+      "hotpath-early.perf.data": "15278c787aad81485c4d2a3e3e00ab363c0321223ded2c310e7498f7fd4301d4",
+      "hotpath-warm.perf.data": "3867a3ec0b711dc3d6d390f145325af0b1a539cd9380ba7f7a0ae3e02156193a"
+    },
+    "raw_storage": "Local acceptance output only; not redistributed."
+  },
+  "gzip": [
+    2.744,
+    2.581
+  ],
+  "limitations": [
+    "Three exploratory gzip samples per build; heterogeneous CPU placement and thermal state not controlled.",
+    "Interrupted Geekbench File Compression windows; no completed Geekbench score or native/KVM ratio.",
+    "User CPU samples only; unresolved mappings and incomplete unwind chains remain."
+  ],
+  "evidence_sha256": {
+    "feature-format.log": "a0b55f3784939ee5eddfad37d2fb9364f0af3e50b5f6c01f2f8155a213e0e909",
+    "gzip-baseline.log": "b4783fb6ec06f8cf1109ba995bcbd6e0d7bb9c4c8fd23e76f2f2367954885dd4",
+    "gzip-final.log": "aed88e82c0e584dadb0662543ed7a60f40ee7460a0807a8c4adc97be019a83ef",
+    "hotpath-apk-verification.log": "a979d1912ab31e6803479c7d707f7b2965b346ddc7a931b9681cf549283f1d49",
+    "hotpath-comparison.json": "157c608cba2f4e297795cfc5066a9c4b9a34685cea82e52f7e436ccb7cda194e",
+    "hotpath-corrected-build.log": "3793ff7be02c608204dcd240242f8572ed877ace58f94b635b71b4603d561e6f",
+    "hotpath-device-cleanup.json": "1be615ba7e5cae6b8de9da4998855109b590cd8dcc677f6b4b284a924bf9002c",
+    "hotpath-early-record.log": "574b7dddfd295a1707b7b840ec2209700fc4b262fb9fe79f1076c9605021417d",
+    "hotpath-early-self.txt": "f5efae202e5287be7abdedad54f4eb402fa69ff786931f536d0c010c0892d394",
+    "hotpath-final-catalog.log": "a289a1d130a4f79b17cf19b7cbb8afac8616a4c92e8418c30bbb04cf1b5113b4",
+    "hotpath-host-cleanup.json": "9a6e54221e8ec2eb8a2d9cec2d4aa70cb05182efb1ee14e16566b393edba1a88",
+    "hotpath-profile-workload.log": "ad7382723ad8a7bbd33b4fa5e7e47bb1751c7079ae5ee5258003181802262467",
+    "hotpath-warm-children.txt": "b9c1bfbc55845cd3353618aabed3d393dedd56208009af549dbdbfdb22ca9351",
+    "hotpath-warm-record.log": "78c6afc925a9b8defb4a11279a098c2c53bf7fd7fa1c14e02f127ffce39eb1aa",
+    "hotpath-warm-self.txt": "49febbb9cec55a3a3c5e77065b203a34301a2f5f6bda8aa179f117886ac4edd3"
+  },
+  "evidence_normalization": "Workspace paths abbreviated; console trailing whitespace and blank EOF lines removed."
+}

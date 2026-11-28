@@ -1,0 +1,37 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Verifying alignment of app/build/outputs/apk/validation/app-validation.apk (4)...
+      87 META-INF/com/android/build/gradle/app-metadata.properties (OK - compressed)
+     208 META-INF/version-control-info.textproto (OK - compressed)
+     300 classes.dex (OK)
+ 2179072 lib/arm64-v8a/libtrames_android.so (OK)
+30439282 assets/notices/Rust-dependencies-NOTICES.txt (OK - compressed)
+30526352 assets/notices/Trames-GPL3.txt (OK - compressed)
+30538527 assets/notices/bionic-LICENSE.txt (OK - compressed)
+30543396 assets/notices/glibc-LICENSE.txt (OK - compressed)
+30552807 assets/notices/musl-LICENSE.txt (OK - compressed)
+30555795 assets/terminal/index.html (OK - compressed)
+30556252 assets/terminal/terminal.js (OK - compressed)
+30557380 assets/terminal/vendor/addon-fit-LICENSE.txt (OK - compressed)
+30558097 assets/terminal/vendor/addon-fit.js (OK - compressed)
+30558793 assets/terminal/vendor/xterm-LICENSE.txt (OK - compressed)
+30559583 assets/terminal/vendor/xterm.css (OK - compressed)
+30562135 assets/terminal/vendor/xterm.js (OK - compressed)
+30683277 kotlin/annotation/annotation.kotlin_builtins (OK - compressed)
+30683886 kotlin/collections/collections.kotlin_builtins (OK - compressed)
+30685799 kotlin/concurrent/atomics/atomics.kotlin_builtins (OK - compressed)
+30686955 kotlin/coroutines/coroutines.kotlin_builtins (OK - compressed)
+30687141 kotlin/internal/internal.kotlin_builtins (OK - compressed)
+30687557 kotlin/kotlin.kotlin_builtins (OK - compressed)
+30692965 kotlin/ranges/ranges.kotlin_builtins (OK - compressed)
+30694387 kotlin/reflect/reflect.kotlin_builtins (OK - compressed)
+30695871 AndroidManifest.xml (OK - compressed)
+30696908 res/Cy.png (OK)
+31295840 resources.arsc (OK)
+Verification successful

@@ -1,0 +1,66 @@
+INSTRUMENTATION_STATUS: guest_output=ls -l /usr/bin/bash; for n in 1 2 3; do time gzip -n -c /usr/bin/bash >/dev/null || break; done; result=$?; printf '\ntrames-net-82769573358267-0:%s\n' "$result"
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=[?2004h
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=root@trames:~# ls -l /usr/bin/bash; for n in 1 2 3; do time gzip -n -c /usr/bin/bash >/dev/null || break; done; result=$?; printf '\ntrames-net-82769573358267-0:%s\n' "$result"
+[?2004l
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=-rwxr-xr-x 1 root root 1412096 Jul 12 16:58 /usr/bin/bash
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+real	0m2.886s
+user	0m2.853s
+sys	0m0.000s
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+real	0m2.744s
+user	0m2.703s
+sys	0m0.000s
+
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: guest_output=
+real	0m2.614s
+user	0m2.581s
+sys	0m0.000s
+
+trames-net-82769573358267-0:0
+[?2004hroot@trames:~#
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: exit=0
+INSTRUMENTATION_STATUS: guest_command=ls -l /usr/bin/bash; for n in 1 2 3; do time gzip -n -c /usr/bin/bash >/dev/null || break; done
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: benchmark_profiles=[{"cpus":2,"cwd":"","distribution":"alpine","id":"5f4f193b-1c89-4e7f-ba10-9bd9989c7ab5","memory_mib":512,"name":"Alpine","phase":"stopped","sha256":"821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe","shell":""},{"cpus":8,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":4096,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}]
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments_after=2
+INSTRUMENTATION_RESULT: environments_before=2
+INSTRUMENTATION_RESULT: environments_initial=2
+INSTRUMENTATION_RESULT: guest_exit_codes=["0"]
+INSTRUMENTATION_RESULT: guest_status={"error":null,"paused":false,"phase":"running","terminals":[{"error":null,"id":1,"phase":"running"}]}
+INSTRUMENTATION_RESULT: guest_transcript=ls -l /usr/bin/bash; for n in 1 2 3; do time gzip -n -c /usr/bin/bash >/dev/null || break; done; result=$?; printf '\ntrames-net-82769573358267-0:%s\n' "$result"
+[?2004hroot@trames:~# ls -l /usr/bin/bash; for n in 1 2 3; do time gzip -n -c /usr/bin/bash >/dev/null || break; done; result=$?; printf '\ntrames-net-82769573358267-0:%s\n' "$result"
+[?2004l
+-rwxr-xr-x 1 root root 1412096 Jul 12 16:58 /usr/bin/bash
+
+real	0m2.886s
+user	0m2.853s
+sys	0m0.000s
+
+real	0m2.744s
+user	0m2.703s
+sys	0m0.000s
+
+real	0m2.614s
+user	0m2.581s
+sys	0m0.000s
+
+trames-net-82769573358267-0:0
+[?2004hroot@trames:~#
+INSTRUMENTATION_RESULT: original_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: restored_profile={"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}
+INSTRUMENTATION_RESULT: selected_environment=8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0
+INSTRUMENTATION_CODE: -1

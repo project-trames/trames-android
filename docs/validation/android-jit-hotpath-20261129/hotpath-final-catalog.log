@@ -1,0 +1,11 @@
+INSTRUMENTATION_STATUS: step=activity visible
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: step=application initialized
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_RESULT: app_uid=10226
+INSTRUMENTATION_RESULT: application_checks=["activity visible","application initialized"]
+INSTRUMENTATION_RESULT: artifacts=/storage/emulated/0/Android/data/org.trames.android.validation/files/acceptance
+INSTRUMENTATION_RESULT: cpu_report={"status":0,"schema":1,"flags":127,"instructions":3,"host_page_size":4096,"guest_page_size":4096,"native_instructions":2}
+INSTRUMENTATION_RESULT: debuggable=false
+INSTRUMENTATION_RESULT: environments=[{"cpus":2,"cwd":"","distribution":"alpine","id":"5f4f193b-1c89-4e7f-ba10-9bd9989c7ab5","memory_mib":512,"name":"Alpine","phase":"stopped","sha256":"821565fa8f3953eefd12497b166b4b50add2f7c57fb312e75862f5867e06fefe","shell":""},{"cpus":2,"cwd":"","distribution":"debian","id":"8f7c96ee-39dc-48e7-a3b7-f8703c2f06b0","memory_mib":512,"name":"Debian Geekbench","phase":"stopped","sha256":"2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36","shell":""}]
+INSTRUMENTATION_CODE: -1

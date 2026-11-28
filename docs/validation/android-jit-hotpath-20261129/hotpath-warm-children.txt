@@ -1,0 +1,556 @@
+Cmdline: /system/bin/simpleperf record --app org.trames.android.validation --add-meta-info app_type=profileable --in-app --tracepoint-events /data/local/tmp/tracepoint_events --out-fd 3 --stop-signal-fd 4 -e task-clock:u -f 199 -g --duration 20 --symfs /data/local/tmp/native_libs/ --add-meta-info app_versioncode=4
+Arch: arm64
+Event: task-clock:u (type 1, config 1)
+Samples: 3761
+Event count: 18899495125
+
+Children  Self    Symbol
+49.83%    4.17%   trames_jit::native::memory_access::<trames_memory::parallel::View, true, false>
+36.40%    2.82%   <trames_jit::memory_ops::Operation>::execute::<trames_memory::parallel::View>
+24.14%    0.00%   __pthread_start(void*) (.__uniq.67847048707805468364044055584648682506)
+24.14%    0.00%   __start_thread
+23.40%    0.21%   <trames_session::workers::Starter<trames_jit::Cpu>>::ensure::{closure#0}::{closure#6}
+23.40%    0.00%   <std::sys::thread::unix::Thread>::new::thread_start
+23.40%    0.00%   <std::thread::lifecycle::spawn_unchecked<<trames_session::workers::Starter<trames_jit::Cpu>>::ensure::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0}
+23.40%    0.00%   std::sys::backtrace::__rust_begin_short_backtrace::<<trames_session::workers::Starter<trames_jit::Cpu>>::ensure::{closure#0}, ()>
+22.55%    0.16%   <trames_jit::Cpu as trames_engine::Cpu>::run_parallel
+22.36%    0.48%   <trames_jit::native::Cache>::execute_blocks::<trames_memory::parallel::View>
+21.19%    2.26%   <trames_memory::parallel::View>::reached
+19.62%    1.12%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_read_chunk::<u64, <trames_jit::memory_ops::Operation>::execute<trames_memory::parallel::View>::{closure#15}>
+16.22%    0.37%   <trames_jit::native::Cache>::execute_memory_block::<trames_memory::parallel::View>
+15.55%    13.37%  <trames_jit::native::Cache>::run_memory_frame::<trames_memory::parallel::View>
+14.12%    6.04%   <trames_memory::parallel::View>::frame_slow
+12.31%    0.64%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_store_chunk::<(), <trames_jit::memory_ops::Operation>::execute<trames_memory::parallel::View>::{closure#16}>
+11.51%    2.15%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_native_page
+8.08%     5.13%   <trames_memory::parallel::anonymous::Anonymous>::get_inner
+7.71%     6.91%   <std::thread::local::LocalKey<core::cell::RefCell<core::option::Option<trames_memory::cgroup_memory::Binding>>>>::with::<<trames_memory::cgroup_memory::CgroupMemoryTarget>::active::{closure#0}, bool>
+6.51%     0.74%   trames_jit::native::memory_access::<trames_memory::parallel::View, true, true>
+4.17%     0.61%   <trames_memory::parallel::page::Guard>::read
+4.15%     1.75%   <trames_memory::parallel::View>::load_frame
+3.62%     3.62%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::instruction_identity
+3.59%     3.59%   unknown[+74fa3ac008]
+3.51%     3.51%   <trames_memory::parallel::page::Bytes>::as_ptr
+3.51%     0.19%   <trames_jit::native::Cache>::lookup_exact::<trames_memory::parallel::View>
+2.90%     1.52%   <trames_memory::parallel::anonymous::Anonymous>::range
+2.69%     0.21%   trames_jit::native::compile_body::<trames_memory::parallel::View>
+2.42%     2.42%   <trames_memory::parallel::ConcurrentPage>::load
+1.97%     1.04%   <trames_memory::parallel::ConcurrentPage>::changed
+1.78%     0.21%   <trames_memory::parallel::page::Guard>::write
+1.75%     1.75%   <trames_jit::memory_ops::Operation>::operand
+1.65%     1.65%   <alloc::collections::btree::map::BTreeMap<u64, alloc::collections::btree::set_val::SetValZST>>::get::<u64>
+1.65%     1.65%   @plt
+1.52%     0.88%   <trames_memory::parallel::page::Guard>::invalidate
+1.33%     1.33%   <trames_memory::parallel::page::Bytes>::write_ptr
+1.28%     0.43%   <trames_jit::native::Cache>::execute_mixed_block::<trames_memory::parallel::View>
+1.22%     0.11%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_native_available
+1.09%     1.09%   <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, u64, trames_memory::parallel::anonymous::Range, alloc::collections::btree::node::marker::LeafOrInternal>>::find_leaf_edges_spanning_range::<u64, core::ops::range::RangeToInclusive<u64>>
+0.93%     0.93%   unknown[+74fa369008]
+0.88%     0.29%   <trames_memory::parallel::View>::changed
+0.85%     0.85%   <trames_memory::parallel::page::Guard>::covers
+0.80%     0.35%   <trames_memory::cgroup_memory::SOURCE::{closure#0} as core::ops::function::FnOnce<(core::option::Option<&mut core::option::Option<core::cell::RefCell<core::option::Option<trames_memory::cgroup_memory::Binding>>>>,)>>::call_once
+0.74%     0.03%   nterp_helper
+0.74%     0.03%   void art::interpreter::ExecuteSwitchImplCpp<false>(art::interpreter::SwitchImplContext*)
+0.74%     0.00%   ExecuteSwitchImplAsm
+0.74%     0.00%   android.app.Instrumentation$InstrumentationThread.run
+0.74%     0.00%   art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)
+0.74%     0.00%   art::Thread::CreateCallback(void*)
+0.74%     0.00%   art::Thread::CreateCallbackWithUffdGc(void*)
+0.74%     0.00%   art::interpreter::Execute(art::Thread*, art::CodeItemDataAccessor const&, art::ShadowFrame&, art::JValue, bool, bool) (.__uniq.112435418011751916792819755956732575238.llvm.12985447895906126191)
+0.74%     0.00%   artQuickToInterpreterBridge
+0.74%     0.00%   art_quick_invoke_stub
+0.74%     0.00%   art_quick_to_interpreter_bridge
+0.74%     0.00%   org.trames.android.CommandAcceptance.run
+0.74%     0.00%   org.trames.android.CpuAcceptance.onStart
+0.69%     0.69%   <trames_memory::parallel::View>::ensure_resident
+0.66%     0.16%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_read_chunk::<trames_jit::native::PairValues, <trames_jit::memory_ops::Operation>::execute<trames_memory::parallel::View>::{closure#13}>
+0.61%     0.61%   __memcpy_aarch64_simd
+0.56%     0.56%   <trames_memory::parallel::page::Guard as core::ops::drop::Drop>::drop
+0.56%     0.19%   <trames_jit::native::Assembler>::hardware_memory
+0.53%     0.53%   <trames_memory::parallel::page::MutablePage>::unlocked
+0.51%     0.05%   bool art::interpreter::DoCall<false>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)
+0.51%     0.03%   <alloc::raw_vec::RawVecInner>::finish_grow
+0.48%     0.24%   scudo::Allocator<scudo::AndroidNormalConfig, &scudo_malloc_postinit>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+0.43%     0.43%   <trames_jit::native::DirectRegion>::admit
+0.40%     0.40%   unknown[+74fa3b4008]
+0.40%     0.03%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::fetch_u32
+0.37%     0.03%   realloc
+0.35%     0.35%   unknown[+7255c65758]
+0.35%     0.00%   art_jni_trampoline
+0.35%     0.00%   scudo::Allocator<scudo::AndroidNormalConfig, &scudo_malloc_postinit>::reallocate(void*, unsigned long, unsigned long)
+0.35%     0.00%   scudo_realloc
+0.32%     0.32%   pthread_getspecific
+0.32%     0.11%   scudo::Allocator<scudo::AndroidNormalConfig, &scudo_malloc_postinit>::quarantineOrDeallocateChunk(scudo::Options const&, void*, scudo::Chunk::UnpackedHeader*, unsigned long)
+0.32%     0.08%   malloc
+0.29%     0.29%   <trames_jit::native::Cache>::connect
+0.29%     0.05%   trames_jit::native::render
+0.29%     0.00%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_store_chunk::<(), <trames_jit::memory_ops::Operation>::execute<trames_memory::parallel::View>::{closure#12}>
+0.27%     0.27%   scudo::HybridMutex::unlock()
+0.27%     0.27%   unknown[+7255c612cc]
+0.27%     0.05%   trames_jit::features::permits
+0.27%     0.03%   java.io.ByteArrayOutputStream.toString
+0.27%     0.00%   <trames_jit::memory_ops::Operation>::compile_for_features::<trames_memory::parallel::View>
+0.24%     0.24%   unknown[+7255c654fc]
+0.24%     0.24%   unknown[+7255c942cc]
+0.24%     0.19%   art::StringFactory_newStringFromUtf8Bytes(_JNIEnv*, _jclass*, _jbyteArray*, int, int) (.__uniq.69738951954755148529605360874931303746)
+0.24%     0.16%   <trames_jit::native::Code>::publish_fixups
+0.24%     0.08%   <trames_memory::parallel::View>::read_fragment
+0.24%     0.03%   scudo::Allocator<scudo::AndroidNormalConfig, &scudo_malloc_postinit>::deallocate(void*, scudo::Chunk::Origin, unsigned long, unsigned long)
+0.24%     0.00%   java.lang.StringFactory.newStringFromBytes
+0.24%     0.00%   scudo_malloc
+0.21%     0.21%   <alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, u64, alloc::rcs::arc::Arc<trames_memory::parallel::anonymous::Range>, alloc::collections::btree::node::marker::LeafOrInternal>>::find_leaf_edges_spanning_range::<u64, core::ops::range::RangeToInclusive<u64>>
+0.21%     0.21%   <trames_memory::Memory>::end
+0.21%     0.21%   unknown[+7255c7e0c0]
+0.21%     0.21%   unknown[+7255c7e0e0]
+0.21%     0.03%   art_quick_invoke_static_stub
+0.21%     0.00%   <alloc::raw_vec::RawVec<u32>>::grow_one
+0.21%     0.00%   core::ptr::drop_glue::<alloc::boxed::Box<trames_jit::native::Node>>
+0.19%     0.19%   <trames_memory::parallel::ConcurrentPage>::mutable
+0.19%     0.19%   scudo::HybridMutex::tryLock()
+0.19%     0.19%   trames_jit::vector_ops::decode
+0.19%     0.19%   unknown[+7255c650dc]
+0.19%     0.19%   unknown[+7255c970e0]
+0.19%     0.05%   trames_jit::native::scalar::emit
+0.19%     0.03%   <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+0.19%     0.00%   bool art::interpreter::DoCall<true>(art::ArtMethod*, art::Thread*, art::ShadowFrame&, art::Instruction const*, unsigned short, bool, art::JValue*)
+0.19%     0.00%   java.lang.Thread.sleep
+0.19%     0.00%   java.lang.Thread.sleep0
+0.16%     0.16%   <trames_memory::parallel::View>::page_guard
+0.16%     0.16%   <trames_memory::residency::Charge>::note_zero_read
+0.16%     0.16%   unknown[+7255c7b0dc]
+0.16%     0.16%   unknown[+7255c7b2cc]
+0.13%     0.13%   unknown[+7255c63140]
+0.13%     0.00%   <alloc::raw_vec::RawVec<alloc::rcs::arc::Weak<trames_memory::cgroup_memory::reclaim::Request>>>::grow_one
+0.13%     0.00%   <trames_jit::native::mops::Plan>::compile::<trames_memory::parallel::View>
+0.11%     0.11%   <trames_vfs::cgroup::CgroupTask>::memory_controlled
+0.11%     0.11%   core::ptr::drop_glue::<core::option::Option<alloc::boxed::Box<trames_jit::native::MemoryOps>>>
+0.11%     0.11%   java.lang.String.indexOf
+0.11%     0.11%   trames_jit::system_ops::register
+0.11%     0.11%   unknown[+7255c490c0]
+0.11%     0.11%   unknown[+7255c490e0]
+0.11%     0.11%   unknown[+7255c65314]
+0.11%     0.11%   unknown[+7255c7b2ac]
+0.11%     0.11%   unknown[+7255c941cc]
+0.11%     0.11%   unknown[+7255c970c0]
+0.11%     0.08%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::instruction_page_identity
+0.11%     0.05%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::cpu_read_chunk::<(), <trames_jit::memory_ops::Operation>::execute<trames_memory::parallel::View>::{closure#11}>
+0.11%     0.03%   <trames_jit::native::Assembler>::memory
+0.11%     0.00%   <trames_jit::native::Assembler>::bind
+0.11%     0.00%   art::Monitor::Wait(art::Thread*, art::ObjPtr<art::mirror::Object>, long, int, bool, art::ThreadState)
+0.08%     0.08%   <trames_jit::native::Assembler>::flush
+0.08%     0.08%   <trames_linux::direct::DirectSyscalls>::uring_background
+0.08%     0.08%   unknown[+7255c49084]
+0.08%     0.08%   unknown[+7255c650bc]
+0.08%     0.08%   unknown[+7255c6552c]
+0.08%     0.08%   unknown[+7255c7b0bc]
+0.08%     0.08%   unknown[+7255c7b1cc]
+0.08%     0.08%   unknown[+7255c7e168]
+0.08%     0.08%   unknown[+7255c80140]
+0.08%     0.08%   unknown[+7255c920dc]
+0.08%     0.08%   unknown[+7255c942ac]
+0.08%     0.08%   unknown[+7255c99148]
+0.08%     0.05%   <trames_jit::native::Cache>::remove
+0.08%     0.03%   <trames_jit::memory_ops::Operation>::publish
+0.05%     0.05%   <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, u64, trames_memory::parallel::anonymous::Range, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::perform_next_back_unchecked::<<alloc::collections::btree::navigate::LeafRange<alloc::collections::btree::node::marker::Immut, u64, trames_memory::parallel::anonymous::Range>>::next_back_checked::{closure#0}, (&u64, &trames_memory::parallel::anonymous::Range)>
+0.05%     0.05%   art::mirror::Object* art::gc::Heap::AllocObjectWithAllocator<true, true, art::mirror::String::AllocFromUtf16(art::Thread*, int, unsigned short const*)::$_0>(art::Thread*, art::ObjPtr<art::mirror::Class>, unsigned long, art::gc::AllocatorType, art::mirror::String::AllocFromUtf16(art::Thread*, int, unsigned short const*)::$_0 const&) (.__uniq.300758697700900032661301770954074801573.llvm.13839155088736080709)
+0.05%     0.05%   art_quick_unlock_object_no_inline
+0.05%     0.05%   trames_jit::vector_ops::arithmetic::decode
+0.05%     0.05%   unknown[+7255c470dc]
+0.05%     0.05%   unknown[+7255c49004]
+0.05%     0.05%   unknown[+7255c4915c]
+0.05%     0.05%   unknown[+7255c4a030]
+0.05%     0.05%   unknown[+7255c5f0dc]
+0.05%     0.05%   unknown[+7255c610bc]
+0.05%     0.05%   unknown[+7255c612e0]
+0.05%     0.05%   unknown[+7255c613ac]
+0.05%     0.05%   unknown[+7255c651d0]
+0.05%     0.05%   unknown[+7255c652f4]
+0.05%     0.05%   unknown[+7255c65848]
+0.05%     0.05%   unknown[+7255c65854]
+0.05%     0.05%   unknown[+7255c6590c]
+0.05%     0.05%   unknown[+7255c7b01c]
+0.05%     0.05%   unknown[+7255c7b198]
+0.05%     0.05%   unknown[+7255c7b2a0]
+0.05%     0.05%   unknown[+7255c7b380]
+0.05%     0.05%   unknown[+7255c7b3b0]
+0.05%     0.05%   unknown[+7255c7b3e8]
+0.05%     0.05%   unknown[+7255c7e084]
+0.05%     0.05%   unknown[+7255c7e0c8]
+0.05%     0.05%   unknown[+7255c80104]
+0.05%     0.05%   unknown[+7255c9404c]
+0.05%     0.05%   unknown[+7255c940a8]
+0.05%     0.05%   unknown[+7255c940bc]
+0.05%     0.05%   unknown[+7255c940c4]
+0.05%     0.05%   unknown[+7255c94380]
+0.05%     0.05%   unknown[+7255c97000]
+0.05%     0.05%   unknown[+7255c9715c]
+0.05%     0.05%   unknown[+7255c97180]
+0.05%     0.05%   unknown[+7255c971c0]
+0.05%     0.05%   unknown[+7255c99124]
+0.05%     0.05%   unknown[+7255c99140]
+0.05%     0.05%   unknown[+7255c99160]
+0.05%     0.05%   unknown[+7255c99208]
+0.05%     0.05%   unknown[+7255c9a0a8]
+0.05%     0.05%   unknown[+7255c9b278]
+0.05%     0.05%   unknown[+7255c9b5fc]
+0.05%     0.05%   unknown[+7255c9ba5c]
+0.05%     0.05%   unknown[+7255cb15c8]
+0.05%     0.05%   unknown[+7255cb4788]
+0.05%     0.05%   unknown[+74fa341008]
+0.05%     0.05%   unknown[+74fa392008]
+0.05%     0.05%   unknown[+7503c05008]
+0.05%     0.03%   <alloc::collections::btree::map::entry::VacantEntry<(u64, u64, u8), usize>>::insert_entry
+0.05%     0.03%   <alloc::vec::Vec<(usize, usize)> as alloc::vec::spec_from_iter::SpecFromIter<(usize, usize), core::iter::adapters::map::Map<core::iter::adapters::flatten::FlatMap<core::slice::iter::Iter<trames_jit::native::MemorySite>, core::iter::adapters::copied::Copied<core::slice::iter::Iter<(usize, usize)>>, trames_jit::native::compile_body<trames_memory::parallel::View>::{closure#4}>, trames_jit::native::compile_body<trames_memory::parallel::View>::{closure#5}>>>::from_iter
+0.05%     0.03%   <std::thread::local::LocalKey<core::cell::RefCell<std::collections::hash::map::HashMap<alloc::boxed::Box<[u32]>, alloc::rcs::rc::Weak<trames_jit::native::Code>>>>>::with::<<trames_jit::native::Code>::shared::{closure#0}, core::result::Result<alloc::rcs::rc::Rc<trames_jit::native::Code>, core::io::error::Error>>
+0.05%     0.03%   <trames_jit::memory_ops::Operation>::decode
+0.05%     0.03%   <trames_kernel::signal::io::IoTask>::check_cpu_timers
+0.05%     0.03%   <trames_session::run_queue::Epoch<trames_jit::Cpu>>::should_yield
+0.05%     0.03%   <trames_session::worker_syscalls::Snapshot>::resume_rseq::<trames_jit::Cpu, trames_memory::parallel::View>
+0.05%     0.03%   art::ConditionVariable::TimedWait(art::Thread*, long, int)
+0.05%     0.03%   trames_jit::features::fallback_permits
+0.05%     0.00%   nterp_op_monitor_exit
+0.03%     0.03%   <alloc::collections::btree::map::BTreeMap<(u64, u64, u8), usize>>::remove::<(u64, u64, u8)>
+0.03%     0.03%   <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Immut, u64, u64, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::perform_next_back_unchecked::<<alloc::collections::btree::navigate::LeafRange<alloc::collections::btree::node::marker::Immut, u64, u64>>::next_back_checked::{closure#0}, (&u64, &u64)>
+0.03%     0.03%   <alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Mut, (u64, u64, u8), usize, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::insert_recursing::<alloc::alloc::Global, <alloc::collections::btree::map::entry::VacantEntry<(u64, u64, u8), usize>>::insert_entry::{closure#0}>
+0.03%     0.03%   <alloc::raw_vec::RawVec<trames_jit::native::MemorySite>>::grow_one
+0.03%     0.03%   <core::iter::adapters::map::Map<core::iter::adapters::filter::Filter<core::iter::adapters::enumerate::Enumerate<core::slice::iter::Iter<core::option::Option<trames_jit::native::Binding>>>, <trames_jit::native::Assembler>::bind::{closure#1}::{closure#0}>, core::iter::traits::iterator::Iterator::min_by_key::key<(usize, &core::option::Option<trames_jit::native::Binding>), u32, <trames_jit::native::Assembler>::bind::{closure#1}::{closure#1}>::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<core::cmp::KeyAndValue<u32, (usize, &core::option::Option<trames_jit::native::Binding>)>, <core::cmp::KeyAndValue<u32, (usize, &core::option::Option<trames_jit::native::Binding>)> as core::cmp::Ord>::min>
+0.03%     0.03%   <trames_kernel::limits::Limits>::cpu_signal::<<trames_kernel::signal::io::IoTask>::check_cpu_timers::{closure#0}>
+0.03%     0.03%   <trames_memory::cgroup_memory::CgroupMemoryTarget>::controlled
+0.03%     0.03%   <trames_memory::native_code::NativeCodeFixups as core::ops::drop::Drop>::drop
+0.03%     0.03%   <trames_memory::native_code::NativeCodeFixups>::register_impl
+0.03%     0.03%   <trames_session::run_queue::Job<trames_jit::Cpu>>::restart_sleep_after_stop
+0.03%     0.03%   <trames_session::worker_syscalls::Snapshot>::finish_wait_mask
+0.03%     0.03%   <trames_session::worker_syscalls::Snapshot>::next_io_signal
+0.03%     0.03%   <trames_shared::host_protocol::HostProtocols>::due
+0.03%     0.03%   <trames_shared::readiness::IoSignal>::ready
+0.03%     0.03%   PaletteTraceEnabled
+0.03%     0.03%   __memcmp_aarch64
+0.03%     0.03%   art::jit::Jit::PrepareForOsr(art::ArtMethod*, unsigned int, unsigned int*)
+0.03%     0.03%   syscall
+0.03%     0.03%   trames_jit::features::half_instruction
+0.03%     0.03%   trames_jit::native::compatibility::register
+0.03%     0.03%   unknown[+70f32410c0]
+0.03%     0.03%   unknown[+70f324310c]
+0.03%     0.03%   unknown[+70f3243260]
+0.03%     0.03%   unknown[+70f32433dc]
+0.03%     0.03%   unknown[+70f3243680]
+0.03%     0.03%   unknown[+70f3244650]
+0.03%     0.03%   unknown[+70f3244a68]
+0.03%     0.03%   unknown[+70f3244ab4]
+0.03%     0.03%   unknown[+70f3244b38]
+0.03%     0.03%   unknown[+70f3299010]
+0.03%     0.03%   unknown[+70f32a80ec]
+0.03%     0.03%   unknown[+70f32aa0d0]
+0.03%     0.03%   unknown[+70f33040e4]
+0.03%     0.03%   unknown[+70f33a9008]
+0.03%     0.03%   unknown[+7250f331d4]
+0.03%     0.03%   unknown[+7250f5f040]
+0.03%     0.03%   unknown[+7255c291e8]
+0.03%     0.03%   unknown[+7255c2d1d0]
+0.03%     0.03%   unknown[+7255c410dc]
+0.03%     0.03%   unknown[+7255c411b0]
+0.03%     0.03%   unknown[+7255c43058]
+0.03%     0.03%   unknown[+7255c46060]
+0.03%     0.03%   unknown[+7255c49020]
+0.03%     0.03%   unknown[+7255c49058]
+0.03%     0.03%   unknown[+7255c490a8]
+0.03%     0.03%   unknown[+7255c490c8]
+0.03%     0.03%   unknown[+7255c490cc]
+0.03%     0.03%   unknown[+7255c49194]
+0.03%     0.03%   unknown[+7255c491c0]
+0.03%     0.03%   unknown[+7255c4a00c]
+0.03%     0.03%   unknown[+7255c4a060]
+0.03%     0.03%   unknown[+7255c4a068]
+0.03%     0.03%   unknown[+7255c4a080]
+0.03%     0.03%   unknown[+7255c4a0ac]
+0.03%     0.03%   unknown[+7255c4c048]
+0.03%     0.03%   unknown[+7255c4d4e0]
+0.03%     0.03%   unknown[+7255c4d5dc]
+0.03%     0.03%   unknown[+7255c4d6f0]
+0.03%     0.03%   unknown[+7255c4e000]
+0.03%     0.03%   unknown[+7255c51044]
+0.03%     0.03%   unknown[+7255c53000]
+0.03%     0.03%   unknown[+7255c5300c]
+0.03%     0.03%   unknown[+7255c53118]
+0.03%     0.03%   unknown[+7255c531a8]
+0.03%     0.03%   unknown[+7255c54008]
+0.03%     0.03%   unknown[+7255c560d4]
+0.03%     0.03%   unknown[+7255c56248]
+0.03%     0.03%   unknown[+7255c56280]
+0.03%     0.03%   unknown[+7255c563f4]
+0.03%     0.03%   unknown[+7255c56684]
+0.03%     0.03%   unknown[+7255c583a8]
+0.03%     0.03%   unknown[+7255c5a020]
+0.03%     0.03%   unknown[+7255c5b034]
+0.03%     0.03%   unknown[+7255c5b04c]
+0.03%     0.03%   unknown[+7255c5b064]
+0.03%     0.03%   unknown[+7255c5b078]
+0.03%     0.03%   unknown[+7255c5b080]
+0.03%     0.03%   unknown[+7255c5d028]
+0.03%     0.03%   unknown[+7255c5f2b4]
+0.03%     0.03%   unknown[+7255c61040]
+0.03%     0.03%   unknown[+7255c610cc]
+0.03%     0.03%   unknown[+7255c610dc]
+0.03%     0.03%   unknown[+7255c611b4]
+0.03%     0.03%   unknown[+7255c611c4]
+0.03%     0.03%   unknown[+7255c611d4]
+0.03%     0.03%   unknown[+7255c61270]
+0.03%     0.03%   unknown[+7255c612ac]
+0.03%     0.03%   unknown[+7255c612b4]
+0.03%     0.03%   unknown[+7255c612c8]
+0.03%     0.03%   unknown[+7255c61368]
+0.03%     0.03%   unknown[+7255c61380]
+0.03%     0.03%   unknown[+7255c63004]
+0.03%     0.03%   unknown[+7255c63064]
+0.03%     0.03%   unknown[+7255c6308c]
+0.03%     0.03%   unknown[+7255c630b8]
+0.03%     0.03%   unknown[+7255c630f0]
+0.03%     0.03%   unknown[+7255c6323c]
+0.03%     0.03%   unknown[+7255c63244]
+0.03%     0.03%   unknown[+7255c65038]
+0.03%     0.03%   unknown[+7255c65084]
+0.03%     0.03%   unknown[+7255c650c4]
+0.03%     0.03%   unknown[+7255c65158]
+0.03%     0.03%   unknown[+7255c651a4]
+0.03%     0.03%   unknown[+7255c651dc]
+0.03%     0.03%   unknown[+7255c65204]
+0.03%     0.03%   unknown[+7255c6520c]
+0.03%     0.03%   unknown[+7255c65248]
+0.03%     0.03%   unknown[+7255c652d8]
+0.03%     0.03%   unknown[+7255c652e0]
+0.03%     0.03%   unknown[+7255c65300]
+0.03%     0.03%   unknown[+7255c65310]
+0.03%     0.03%   unknown[+7255c65404]
+0.03%     0.03%   unknown[+7255c654ac]
+0.03%     0.03%   unknown[+7255c654c0]
+0.03%     0.03%   unknown[+7255c654d0]
+0.03%     0.03%   unknown[+7255c654ec]
+0.03%     0.03%   unknown[+7255c654f8]
+0.03%     0.03%   unknown[+7255c65540]
+0.03%     0.03%   unknown[+7255c65610]
+0.03%     0.03%   unknown[+7255c65620]
+0.03%     0.03%   unknown[+7255c65694]
+0.03%     0.03%   unknown[+7255c656fc]
+0.03%     0.03%   unknown[+7255c6575c]
+0.03%     0.03%   unknown[+7255c65808]
+0.03%     0.03%   unknown[+7255c65874]
+0.03%     0.03%   unknown[+7255c65884]
+0.03%     0.03%   unknown[+7255c658e8]
+0.03%     0.03%   unknown[+7255c65920]
+0.03%     0.03%   unknown[+7255c682f8]
+0.03%     0.03%   unknown[+7255c69178]
+0.03%     0.03%   unknown[+7255c6d10c]
+0.03%     0.03%   unknown[+7255c6d238]
+0.03%     0.03%   unknown[+7255c6d2e4]
+0.03%     0.03%   unknown[+7255c6d2f4]
+0.03%     0.03%   unknown[+7255c6d380]
+0.03%     0.03%   unknown[+7255c6d398]
+0.03%     0.03%   unknown[+7255c6e0dc]
+0.03%     0.03%   unknown[+7255c6e1c4]
+0.03%     0.03%   unknown[+7255c6e1dc]
+0.03%     0.03%   unknown[+7255c6e2c4]
+0.03%     0.03%   unknown[+7255c700c4]
+0.03%     0.03%   unknown[+7255c72000]
+0.03%     0.03%   unknown[+7255c72014]
+0.03%     0.03%   unknown[+7255c72030]
+0.03%     0.03%   unknown[+7255c72088]
+0.03%     0.03%   unknown[+7255c73078]
+0.03%     0.03%   unknown[+7255c771a8]
+0.03%     0.03%   unknown[+7255c771d0]
+0.03%     0.03%   unknown[+7255c77288]
+0.03%     0.03%   unknown[+7255c78080]
+0.03%     0.03%   unknown[+7255c7906c]
+0.03%     0.03%   unknown[+7255c790bc]
+0.03%     0.03%   unknown[+7255c790c4]
+0.03%     0.03%   unknown[+7255c790dc]
+0.03%     0.03%   unknown[+7255c79164]
+0.03%     0.03%   unknown[+7255c79188]
+0.03%     0.03%   unknown[+7255c7b04c]
+0.03%     0.03%   unknown[+7255c7b080]
+0.03%     0.03%   unknown[+7255c7b084]
+0.03%     0.03%   unknown[+7255c7b0a0]
+0.03%     0.03%   unknown[+7255c7b0c4]
+0.03%     0.03%   unknown[+7255c7b0d4]
+0.03%     0.03%   unknown[+7255c7b1a8]
+0.03%     0.03%   unknown[+7255c7b1d0]
+0.03%     0.03%   unknown[+7255c7b208]
+0.03%     0.03%   unknown[+7255c7b228]
+0.03%     0.03%   unknown[+7255c7b258]
+0.03%     0.03%   unknown[+7255c7b270]
+0.03%     0.03%   unknown[+7255c7b2b4]
+0.03%     0.03%   unknown[+7255c7b2b8]
+0.03%     0.03%   unknown[+7255c7b378]
+0.03%     0.03%   unknown[+7255c7e010]
+0.03%     0.03%   unknown[+7255c7e044]
+0.03%     0.03%   unknown[+7255c7e058]
+0.03%     0.03%   unknown[+7255c7e060]
+0.03%     0.03%   unknown[+7255c7e0a4]
+0.03%     0.03%   unknown[+7255c7e0f8]
+0.03%     0.03%   unknown[+7255c7e15c]
+0.03%     0.03%   unknown[+7255c7e1d0]
+0.03%     0.03%   unknown[+7255c7f0a0]
+0.03%     0.03%   unknown[+7255c8001c]
+0.03%     0.03%   unknown[+7255c80024]
+0.03%     0.03%   unknown[+7255c80058]
+0.03%     0.03%   unknown[+7255c80064]
+0.03%     0.03%   unknown[+7255c800a0]
+0.03%     0.03%   unknown[+7255c800b8]
+0.03%     0.03%   unknown[+7255c800bc]
+0.03%     0.03%   unknown[+7255c800c4]
+0.03%     0.03%   unknown[+7255c800c8]
+0.03%     0.03%   unknown[+7255c80160]
+0.03%     0.03%   unknown[+7255c801dc]
+0.03%     0.03%   unknown[+7255c80200]
+0.03%     0.03%   unknown[+7255c8022c]
+0.03%     0.03%   unknown[+7255c81000]
+0.03%     0.03%   unknown[+7255c82110]
+0.03%     0.03%   unknown[+7255c82214]
+0.03%     0.03%   unknown[+7255c822cc]
+0.03%     0.03%   unknown[+7255c823a8]
+0.03%     0.03%   unknown[+7255c823c0]
+0.03%     0.03%   unknown[+7255c82520]
+0.03%     0.03%   unknown[+7255c82524]
+0.03%     0.03%   unknown[+7255c825f8]
+0.03%     0.03%   unknown[+7255c82950]
+0.03%     0.03%   unknown[+7255c834e8]
+0.03%     0.03%   unknown[+7255c83624]
+0.03%     0.03%   unknown[+7255c83858]
+0.03%     0.03%   unknown[+7255c8901c]
+0.03%     0.03%   unknown[+7255c8908c]
+0.03%     0.03%   unknown[+7255c8b014]
+0.03%     0.03%   unknown[+7255c8b030]
+0.03%     0.03%   unknown[+7255c8b040]
+0.03%     0.03%   unknown[+7255c8b054]
+0.03%     0.03%   unknown[+7255c8e000]
+0.03%     0.03%   unknown[+7255c90008]
+0.03%     0.03%   unknown[+7255c9016c]
+0.03%     0.03%   unknown[+7255c901b8]
+0.03%     0.03%   unknown[+7255c901d0]
+0.03%     0.03%   unknown[+7255c920bc]
+0.03%     0.03%   unknown[+7255c920e0]
+0.03%     0.03%   unknown[+7255c921c4]
+0.03%     0.03%   unknown[+7255c92258]
+0.03%     0.03%   unknown[+7255c92264]
+0.03%     0.03%   unknown[+7255c92270]
+0.03%     0.03%   unknown[+7255c94008]
+0.03%     0.03%   unknown[+7255c94018]
+0.03%     0.03%   unknown[+7255c94020]
+0.03%     0.03%   unknown[+7255c94038]
+0.03%     0.03%   unknown[+7255c940c8]
+0.03%     0.03%   unknown[+7255c940cc]
+0.03%     0.03%   unknown[+7255c940e0]
+0.03%     0.03%   unknown[+7255c94150]
+0.03%     0.03%   unknown[+7255c94170]
+0.03%     0.03%   unknown[+7255c941a8]
+0.03%     0.03%   unknown[+7255c941ac]
+0.03%     0.03%   unknown[+7255c941b8]
+0.03%     0.03%   unknown[+7255c941bc]
+0.03%     0.03%   unknown[+7255c94258]
+0.03%     0.03%   unknown[+7255c94268]
+0.03%     0.03%   unknown[+7255c94270]
+0.03%     0.03%   unknown[+7255c94280]
+0.03%     0.03%   unknown[+7255c942b4]
+0.03%     0.03%   unknown[+7255c94320]
+0.03%     0.03%   unknown[+7255c94370]
+0.03%     0.03%   unknown[+7255c943ac]
+0.03%     0.03%   unknown[+7255c943b0]
+0.03%     0.03%   unknown[+7255c943cc]
+0.03%     0.03%   unknown[+7255c943d8]
+0.03%     0.03%   unknown[+7255c96000]
+0.03%     0.03%   unknown[+7255c9618c]
+0.03%     0.03%   unknown[+7255c9676c]
+0.03%     0.03%   unknown[+7255c97040]
+0.03%     0.03%   unknown[+7255c97080]
+0.03%     0.03%   unknown[+7255c97084]
+0.03%     0.03%   unknown[+7255c970cc]
+0.03%     0.03%   unknown[+7255c97198]
+0.03%     0.03%   unknown[+7255c980ac]
+0.03%     0.03%   unknown[+7255c980b0]
+0.03%     0.03%   unknown[+7255c99010]
+0.03%     0.03%   unknown[+7255c99024]
+0.03%     0.03%   unknown[+7255c99038]
+0.03%     0.03%   unknown[+7255c99058]
+0.03%     0.03%   unknown[+7255c9905c]
+0.03%     0.03%   unknown[+7255c99064]
+0.03%     0.03%   unknown[+7255c99078]
+0.03%     0.03%   unknown[+7255c9908c]
+0.03%     0.03%   unknown[+7255c99090]
+0.03%     0.03%   unknown[+7255c99098]
+0.03%     0.03%   unknown[+7255c990bc]
+0.03%     0.03%   unknown[+7255c990c4]
+0.03%     0.03%   unknown[+7255c990c8]
+0.03%     0.03%   unknown[+7255c990e0]
+0.03%     0.03%   unknown[+7255c99104]
+0.03%     0.03%   unknown[+7255c99108]
+0.03%     0.03%   unknown[+7255c9912c]
+0.03%     0.03%   unknown[+7255c99138]
+0.03%     0.03%   unknown[+7255c99228]
+0.03%     0.03%   unknown[+7255c99234]
+0.03%     0.03%   unknown[+7255c99238]
+0.03%     0.03%   unknown[+7255c9a0cc]
+0.03%     0.03%   unknown[+7255c9a0e4]
+0.03%     0.03%   unknown[+7255c9a148]
+0.03%     0.03%   unknown[+7255c9a1fc]
+0.03%     0.03%   unknown[+7255c9b110]
+0.03%     0.03%   unknown[+7255c9b244]
+0.03%     0.03%   unknown[+7255c9b260]
+0.03%     0.03%   unknown[+7255c9b2e0]
+0.03%     0.03%   unknown[+7255c9b3c0]
+0.03%     0.03%   unknown[+7255c9b474]
+0.03%     0.03%   unknown[+7255c9b514]
+0.03%     0.03%   unknown[+7255c9b578]
+0.03%     0.03%   unknown[+7255c9b594]
+0.03%     0.03%   unknown[+7255c9b604]
+0.03%     0.03%   unknown[+7255c9b8a0]
+0.03%     0.03%   unknown[+7255c9b9a4]
+0.03%     0.03%   unknown[+7255c9c12c]
+0.03%     0.03%   unknown[+7255c9c358]
+0.03%     0.03%   unknown[+7255c9c3b0]
+0.03%     0.03%   unknown[+7255c9c480]
+0.03%     0.03%   unknown[+7255c9c4e8]
+0.03%     0.03%   unknown[+7255c9c748]
+0.03%     0.03%   unknown[+7255ca3264]
+0.03%     0.03%   unknown[+7255ca35f8]
+0.03%     0.03%   unknown[+7255ca40d8]
+0.03%     0.03%   unknown[+7255ca4108]
+0.03%     0.03%   unknown[+7255ca4128]
+0.03%     0.03%   unknown[+7255ca6000]
+0.03%     0.03%   unknown[+7255cac48c]
+0.03%     0.03%   unknown[+7255cac4dc]
+0.03%     0.03%   unknown[+7255cac920]
+0.03%     0.03%   unknown[+7255caf008]
+0.03%     0.03%   unknown[+7255caf09c]
+0.03%     0.03%   unknown[+7255caf280]
+0.03%     0.03%   unknown[+7255caf3c0]
+0.03%     0.03%   unknown[+7255caf5f8]
+0.03%     0.03%   unknown[+7255cb1144]
+0.03%     0.03%   unknown[+7255cb121c]
+0.03%     0.03%   unknown[+7255cb1284]
+0.03%     0.03%   unknown[+7255cb13d4]
+0.03%     0.03%   unknown[+7255cb13d8]
+0.03%     0.03%   unknown[+7255cb1460]
+0.03%     0.03%   unknown[+7255cb155c]
+0.03%     0.03%   unknown[+7255cb170c]
+0.03%     0.03%   unknown[+7255cb1a14]
+0.03%     0.03%   unknown[+7255cb1b38]
+0.03%     0.03%   unknown[+7255cb4340]
+0.03%     0.03%   unknown[+7255cb4344]
+0.03%     0.03%   unknown[+7255cb452c]
+0.03%     0.03%   unknown[+7255cb4620]
+0.03%     0.03%   unknown[+7255cb4924]
+0.03%     0.03%   unknown[+7255cb53ac]
+0.03%     0.03%   unknown[+7255cb585c]
+0.03%     0.03%   unknown[+7255cb8240]
+0.03%     0.03%   unknown[+7255cb8250]
+0.03%     0.03%   unknown[+7255cb82d0]
+0.03%     0.03%   unknown[+7255cb8378]
+0.03%     0.03%   unknown[+7255cb9144]
+0.03%     0.03%   unknown[+74f6273008]
+0.03%     0.03%   unknown[+74fa35f008]
+0.03%     0.03%   unknown[+74fa3ac000]
+0.03%     0.00%   <alloc::vec::Vec<(usize, usize)> as alloc::vec::spec_from_iter_nested::SpecFromIterNested<(usize, usize), core::iter::adapters::map::Map<core::slice::iter::Iter<(usize, usize)>, <trames_jit::native::Code>::publish_fixups::{closure#0}>>>::from_iter
+0.03%     0.00%   <alloc::vec::Vec<trames_jit::native::MemorySite> as core::ops::drop::Drop>::drop
+0.03%     0.00%   <trames_jit::native::exclusive::Window>::compile::<trames_memory::parallel::View>
+0.03%     0.00%   <trames_memory::parallel::View as trames_memory::cpu_memory::CpuMemory>::read
+0.03%     0.00%   alloc::boxed::box_new_uninit
+0.03%     0.00%   art::jit::Jit::MaybeDoOnStackReplacement(art::Thread*, art::ArtMethod*, unsigned int, int, art::JValue*)
+0.03%     0.00%   operator new(unsigned long)

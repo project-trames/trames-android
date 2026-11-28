@@ -1,0 +1,11 @@
+{
+  "installed_apk_matches_sha256": "87e4d104d48cddef66a53f1cabb442ac07087d13c43282acf90807597f8adbea",
+  "profile_backup_absent": true,
+  "owned_device_profiler_files_removed": [
+    "/data/local/tmp/simpleperf",
+    "/data/local/tmp/native_libs/libtrames_android.so",
+    "/data/local/tmp/native_libs/build_id_list",
+    "/data/local/tmp/perf.data",
+    "/sdcard/Android/data/org.trames.android.validation/files/acceptance/command-stop"
+  ]
+}
