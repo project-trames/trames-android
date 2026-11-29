@@ -1,0 +1,26 @@
+{
+  "records": [
+    {
+      "lane": "native-before",
+      "host_wall_ns": 755483958
+    },
+    {
+      "lane": "baseline-jit",
+      "host_wall_ns": 13143246834
+    },
+    {
+      "lane": "candidate-jit",
+      "host_wall_ns": 12964969375
+    },
+    {
+      "lane": "interpreter",
+      "host_wall_ns": 28518477708
+    },
+    {
+      "lane": "native-after",
+      "host_wall_ns": 733449625
+    }
+  ],
+  "candidate_binary_sha256": "d339d028181e19554a2a9b7de0be2f3bba5af6a38488c9d65562b2e2dfade7a2",
+  "baseline_binary_sha256": "757e2057d062c5389060e78903485a2420aafe386adc1796a3f48937e9e0c236"
+}

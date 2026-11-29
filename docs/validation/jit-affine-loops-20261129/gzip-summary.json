@@ -1,0 +1,140 @@
+[
+  {
+    "copies": 1,
+    "native_pooled_median_ns": 35486454.0,
+    "native_before": {
+      "copies": 1,
+      "input_bytes": 919304,
+      "input_sha256": "da988cc7d4ab9d83f1798f6e92cf4aa0ba5b0b8fd2bae5f1c7bd3f882a569c81",
+      "output_bytes": 517581,
+      "output_sha256": "cd0171216d1797c63d08de4b2890b9a8a26ed8f57175c8ecf31d74cab22dfca1",
+      "samples_ns": [
+        40722398,
+        35176418,
+        35298460,
+        34854055
+      ]
+    },
+    "native_after": {
+      "copies": 1,
+      "input_bytes": 919304,
+      "input_sha256": "da988cc7d4ab9d83f1798f6e92cf4aa0ba5b0b8fd2bae5f1c7bd3f882a569c81",
+      "output_bytes": 517581,
+      "output_sha256": "cd0171216d1797c63d08de4b2890b9a8a26ed8f57175c8ecf31d74cab22dfca1",
+      "samples_ns": [
+        37437910,
+        36009210,
+        36726123,
+        35674448
+      ]
+    },
+    "lanes": {
+      "baseline-jit": {
+        "median_ns": 591273042,
+        "samples_ns": [
+          609052458,
+          590769500,
+          591273042,
+          599174417
+        ],
+        "ratio_to_native": 16.66193646736301,
+        "output_sha256": "cd0171216d1797c63d08de4b2890b9a8a26ed8f57175c8ecf31d74cab22dfca1",
+        "output_bytes": 517581
+      },
+      "candidate-jit": {
+        "median_ns": 594563417,
+        "samples_ns": [
+          581768417,
+          594563417,
+          582178333,
+          623744667
+        ],
+        "ratio_to_native": 16.75465846770714,
+        "output_sha256": "cd0171216d1797c63d08de4b2890b9a8a26ed8f57175c8ecf31d74cab22dfca1",
+        "output_bytes": 517581
+      },
+      "interpreter": {
+        "median_ns": 1323484375,
+        "samples_ns": [
+          1332641333,
+          1322127417,
+          1326257625,
+          1323484375
+        ],
+        "ratio_to_native": 37.29548111513199,
+        "output_sha256": "cd0171216d1797c63d08de4b2890b9a8a26ed8f57175c8ecf31d74cab22dfca1",
+        "output_bytes": 517581
+      }
+    },
+    "candidate_vs_baseline_speedup": 0.9944658973190744
+  },
+  {
+    "copies": 4,
+    "native_pooled_median_ns": 135936540.5,
+    "native_before": {
+      "copies": 4,
+      "input_bytes": 3677216,
+      "input_sha256": "c10f440008c913046f3827ebf3f0c25f80c8fd300fc423dfc9b34ed277147aee",
+      "output_bytes": 2070447,
+      "output_sha256": "c75e9c8d27eff840f5a063e8b3b08af917c3053e0242e2317c9377c8afd3e004",
+      "samples_ns": [
+        140060447,
+        133930722,
+        133594104,
+        136208767
+      ]
+    },
+    "native_after": {
+      "copies": 4,
+      "input_bytes": 3677216,
+      "input_sha256": "c10f440008c913046f3827ebf3f0c25f80c8fd300fc423dfc9b34ed277147aee",
+      "output_bytes": 2070447,
+      "output_sha256": "c75e9c8d27eff840f5a063e8b3b08af917c3053e0242e2317c9377c8afd3e004",
+      "samples_ns": [
+        136786101,
+        136709120,
+        136112955,
+        135760126
+      ]
+    },
+    "lanes": {
+      "baseline-jit": {
+        "median_ns": 2296790000,
+        "samples_ns": [
+          2300445291,
+          2287524709,
+          2308826750,
+          2296790000
+        ],
+        "ratio_to_native": 16.89604569567518,
+        "output_sha256": "c75e9c8d27eff840f5a063e8b3b08af917c3053e0242e2317c9377c8afd3e004",
+        "output_bytes": 2070447
+      },
+      "candidate-jit": {
+        "median_ns": 2260594875,
+        "samples_ns": [
+          2313919333,
+          2248036375,
+          2260594875,
+          2295173375
+        ],
+        "ratio_to_native": 16.629780827767938,
+        "output_sha256": "c75e9c8d27eff840f5a063e8b3b08af917c3053e0242e2317c9377c8afd3e004",
+        "output_bytes": 2070447
+      },
+      "interpreter": {
+        "median_ns": 5293456959,
+        "samples_ns": [
+          5315955791,
+          5301049709,
+          5271508875,
+          5293456959
+        ],
+        "ratio_to_native": 38.94064789003513,
+        "output_sha256": "c75e9c8d27eff840f5a063e8b3b08af917c3053e0242e2317c9377c8afd3e004",
+        "output_bytes": 2070447
+      }
+    },
+    "candidate_vs_baseline_speedup": 1.016011327549347
+  }
+]
