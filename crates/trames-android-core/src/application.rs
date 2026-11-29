@@ -518,6 +518,10 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         .set_execution_options(trames_engine::ExecutionOptions {
             statistics: profile.config.flags.jit_stats,
             cooperative: profile.config.flags.jit_cooperative,
+            regions: profile.config.flags.jit_regions,
+            memory_groups: profile.config.flags.jit_memory_groups,
+            loop_alignment: profile.config.flags.jit_loop_alignment,
+            index_spans: profile.config.flags.jit_index_spans,
         });
     runtime.cpu_count = profile.cpus;
     runtime.enable_terminal(Default::default())?;

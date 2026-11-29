@@ -75,6 +75,20 @@ fn main() {
     );
     let id=request(json!({"action":"create","name":"Host cost fixture","distribution":"custom","archive":args[1],"sha256":args[2]}))["id"].as_str().unwrap().to_owned();
     let fixture = Fixture { id, path };
+    // Cold benchmark-only ablation through the product's real manifest flags.
+    // No environment override or extra branch is added to guest execution.
+    if let Ok(flags) = std::env::var("TRAMES_HOST_COST_FLAGS") {
+        let path = fixture
+            .path
+            .join("environments/environments")
+            .join(&fixture.id)
+            .join("env.toml");
+        let mut config =
+            trames_distro::environment::Manifest::parse(&fs::read_to_string(&path).unwrap())
+                .unwrap();
+        config.flags = serde_json::from_str(&flags).unwrap();
+        fs::write(path, trames_distro::environment::encode(&config).unwrap()).unwrap();
+    }
     let terminal = request(json!({"action":"open","id":fixture.id}))["terminal"]
         .as_u64()
         .unwrap();
