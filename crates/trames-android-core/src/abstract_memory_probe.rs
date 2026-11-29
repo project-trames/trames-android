@@ -118,7 +118,7 @@ pub(super) fn run() -> Result<(), String> {
             let mut reference = trames_interpreter::Cpu::new(0, 0);
             actual.restore_architectural_state(&state);
             reference.restore_architectural_state(&state);
-            let mut engine = <Cpu as Backend>::Engine::default();
+            let mut engine = super::probe_engine();
             let mut finished = false;
             for _ in 0..8 {
                 let exit = actual.run_slice(&mut engine, &mut a, budget);

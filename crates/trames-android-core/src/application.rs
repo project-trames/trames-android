@@ -18,6 +18,7 @@ use trames_distro::{
     environment,
     terminals::{Channel, NativeTerminals, QUEUE_LIMIT},
 };
+use trames_engine::Cpu as _;
 use trames_linux::{GuestOutput, HostState, OutputFd};
 use trames_shared::Readiness;
 use trames_vfs::{ConsoleCallbacks, ConsoleIo, Errno, Vfs, AT_FDCWD};
@@ -512,6 +513,12 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     };
     let mut runtime =
         trames_session::Runtime::<Cpu>::load_with_options(&bytes, &argv, &envp, vfs, options)?;
+    runtime
+        .cpu
+        .set_execution_options(trames_engine::ExecutionOptions {
+            statistics: profile.config.flags.jit_stats,
+            cooperative: profile.config.flags.jit_cooperative,
+        });
     runtime.cpu_count = profile.cpus;
     runtime.enable_terminal(Default::default())?;
     *live.phase.lock().unwrap() = ("running".into(), None);

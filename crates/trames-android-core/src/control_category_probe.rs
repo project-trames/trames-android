@@ -264,7 +264,7 @@ pub(super) fn run() -> Result<(), String> {
         } else {
             true
         };
-        let mut e = <Cpu as Backend>::Engine::default();
+        let mut e = super::probe_engine();
         for trial in 0..16 {
             let mut state = trames_execution::Aarch64State {
                 pc: 0x1000,

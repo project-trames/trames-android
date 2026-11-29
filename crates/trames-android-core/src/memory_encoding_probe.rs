@@ -54,7 +54,7 @@ pub(super) fn run() -> Result<(), String> {
             state.registers[1] = 0x10800;
             let mut c = Cpu::new(0, 0);
             let mut r = trames_interpreter::Cpu::new(0, 0);
-            let mut e = <Cpu as Backend>::Engine::default();
+            let mut e = super::probe_engine();
             for _ in 0..3 {
                 c.restore_architectural_state(&state);
                 r.restore_architectural_state(&state);

@@ -73,7 +73,7 @@ pub(super) fn run() -> Result<(), String> {
             let state = state();
             c.restore_architectural_state(&state);
             r.restore_architectural_state(&state);
-            let mut e = <Cpu as Backend>::Engine::default();
+            let mut e = super::probe_engine();
             let mut finished = false;
             for _ in 0..8 {
                 let actual = c.run(&mut e, &mut a, budget);
@@ -113,7 +113,7 @@ pub(super) fn run() -> Result<(), String> {
         let state = state();
         c.restore_architectural_state(&state);
         r.restore_architectural_state(&state);
-        let mut e = <Cpu as Backend>::Engine::default();
+        let mut e = super::probe_engine();
         for _ in 0..3 {
             let actual = c.run(&mut e, &mut a, 64);
             let expected = r.run_slice(&mut b, 64);

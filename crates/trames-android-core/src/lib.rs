@@ -32,6 +32,19 @@ type Cpu = trames_jit::Cpu;
 #[cfg(not(feature = "jit"))]
 type Cpu = trames_interpreter::Cpu;
 
+// Diagnostic probes explicitly opt into counters. Product Session engines keep
+// the environment's default-off setting and do not emit these hot updates.
+fn probe_engine() -> <Cpu as Backend>::Engine {
+    let engine = <Cpu as Backend>::Engine::default();
+    #[cfg(feature = "jit")]
+    let engine = {
+        let mut engine = engine;
+        engine.set_statistics(true);
+        engine
+    };
+    engine
+}
+
 #[repr(C)]
 #[derive(Default, Debug)]
 pub struct Probe {
@@ -63,7 +76,7 @@ pub fn probe() -> Result<Probe, String> {
         .protect(0x1000, PAGE_SIZE, Permissions::RX)
         .map_err(|e| e.to_string())?;
     let mut cpu = Cpu::new(0x1000, 0x2000);
-    let mut engine = <Cpu as Backend>::Engine::default();
+    let mut engine = probe_engine();
     let outcome = cpu.run(&mut engine, &mut memory, 64);
     if !matches!(outcome, SliceOutcome::Syscall { instructions: 3 })
         || cpu.x(0) != 42
@@ -234,7 +247,7 @@ fn branch_probe() -> Result<(), String> {
         .protect(0x1000, PAGE_SIZE, Permissions::RX)
         .map_err(|e| e.to_string())?;
     let mut cpu = Cpu::new(0x1000, 0);
-    let mut engine = <Cpu as Backend>::Engine::default();
+    let mut engine = probe_engine();
     let outcome = cpu.run(&mut engine, &mut memory, 64);
     if !matches!(outcome, SliceOutcome::Syscall { instructions: 53 })
         || cpu.x(0) != 17
@@ -330,7 +343,7 @@ fn memory_probe() -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     let mut cpu = Cpu::new(0x1000, 0);
     cpu.set_x(1, 0x10000);
-    let mut engine = <Cpu as Backend>::Engine::default();
+    let mut engine = probe_engine();
     let outcome = cpu.run(&mut engine, &mut memory, 64);
     if !matches!(outcome, SliceOutcome::Syscall { instructions } if instructions == words.len() as u64)
         || cpu.x(0) != expected
@@ -393,7 +406,7 @@ fn vector_probe() -> Result<(), String> {
     m.protect(0x1000, PAGE_SIZE, Permissions::RX)
         .map_err(|e| e.to_string())?;
     let mut c = Cpu::new(0x1000, 0);
-    let mut e = <Cpu as Backend>::Engine::default();
+    let mut e = probe_engine();
     let out = c.run(&mut e, &mut m, 64);
     let state = c.architectural_state();
     if !matches!(out,SliceOutcome::Syscall{instructions} if instructions==words.len() as u64)
@@ -453,7 +466,7 @@ fn vector_memory_probe() -> Result<(), String> {
         let mut state = c.architectural_state();
         state.vectors[1] = 0x00000001000000010000000100000001;
         c.restore_architectural_state(&state);
-        let mut e = <Cpu as Backend>::Engine::default();
+        let mut e = probe_engine();
         let out = c.run(&mut e, &mut m, 256);
         let stats = e.memory_stats();
         let mut actual = [0; 32];
@@ -517,7 +530,7 @@ fn structure_memory_probe() -> Result<(), String> {
         let mut state = c.architectural_state();
         state.vectors[3] = 0x00000001000000010000000100000001;
         c.restore_architectural_state(&state);
-        let mut e = <Cpu as Backend>::Engine::default();
+        let mut e = probe_engine();
         let out = c.run(&mut e, &mut m, 512);
         let mut bytes = [0; 64];
         m.read(0x10000, &mut bytes[..width])
@@ -624,7 +637,7 @@ fn movement_crypto_probe() -> Result<(), String> {
     c.restore_architectural_state(&state);
     let mut reference = trames_interpreter::Cpu::new(0x1000, 0);
     reference.restore_architectural_state(&state);
-    let mut e = <Cpu as Backend>::Engine::default();
+    let mut e = probe_engine();
     let out = c.run(&mut e, &mut m, 128);
     let expected = reference.run_slice(&mut rm, 128);
     if !matches!(out,SliceOutcome::Syscall{instructions} if instructions==words.len() as u64)
@@ -679,7 +692,7 @@ fn system_category_probe() -> Result<(), String> {
     c.restore_architectural_state(&state);
     let mut r = trames_interpreter::Cpu::new(0x1000, 0);
     r.restore_architectural_state(&state);
-    let mut e = <Cpu as Backend>::Engine::default();
+    let mut e = probe_engine();
     let out = c.run(&mut e, &mut m, 128);
     let reference = r.run_slice(&mut rm, 128);
     if !matches!(out,SliceOutcome::Syscall{instructions} if instructions==words.len() as u64)
@@ -825,7 +838,7 @@ fn arithmetic_category_probe() -> Result<(), String> {
     }
     c.restore_architectural_state(&state);
     r.restore_architectural_state(&state);
-    let mut e = <Cpu as Backend>::Engine::default();
+    let mut e = probe_engine();
     let out = c.run(&mut e, &mut m, 256);
     let reference = r.run_slice(&mut rm, 256);
     if !matches!(out,SliceOutcome::Syscall{instructions} if instructions==words.len() as u64)
@@ -879,7 +892,7 @@ fn exclusive_category_probe() -> Result<(), String> {
         let mut c = Cpu::new(0x1000, 0);
         c.set_x(1, 0x10000);
         c.set_x(4, 0x55);
-        let mut e = <Cpu as Backend>::Engine::default();
+        let mut e = probe_engine();
         let out = c.run(&mut e, &mut m, 4096);
         let retired = match out {
             SliceOutcome::Syscall { instructions } => instructions,
@@ -915,7 +928,7 @@ fn exclusive_category_probe() -> Result<(), String> {
         c.set_pc(0x1010);
         c.run(&mut e, &mut m, 1);
         c.set_pc(0x1008);
-        let mut fresh = <Cpu as Backend>::Engine::default();
+        let mut fresh = probe_engine();
         c.run(&mut fresh, &mut m, 1);
         if c.x(3) != 1 || fresh.stats.fallback_instructions != 0 {
             return Err("exclusive probe CLREX handoff".into());
@@ -967,7 +980,7 @@ fn special_memory_category_probe() -> Result<(), String> {
                 cpu.set_x(18, 0x20003);
                 cpu.set_x(17, if set { 0x91 } else { 0x10005 });
                 cpu.set_x(29, 8197);
-                let mut engine = <Cpu as Backend>::Engine::default();
+                let mut engine = probe_engine();
                 if caps.hwcap2 & (1 << 43) == 0 {
                     let out = cpu.run(&mut engine, &mut memory, budget);
                     if !matches!(
@@ -1051,7 +1064,7 @@ fn special_memory_category_probe() -> Result<(), String> {
             cpu.set_x(17, 0x10000);
             cpu.set_x(18, input as u64);
             cpu.set_x(30, (input >> 64) as u64);
-            let mut engine = <Cpu as Backend>::Engine::default();
+            let mut engine = probe_engine();
             let out = cpu.run(&mut engine, &mut memory, 64);
             if caps.hwcap2 & (1 << 47) == 0 {
                 if !matches!(
@@ -1177,7 +1190,7 @@ fn compatibility_category_probe() -> Result<(), String> {
             let mut reference = trames_interpreter::Cpu::new(0, 0);
             cpu.restore_architectural_state(&state);
             reference.restore_architectural_state(&state);
-            let mut engine = <Cpu as Backend>::Engine::default();
+            let mut engine = probe_engine();
             let mut total = 0;
             let mut exited = false;
             for _ in 0..8 {
@@ -1284,7 +1297,7 @@ fn execution_boundary_probe() -> Result<(), String> {
             reference.restore_architectural_state(&state);
             cpu.set_native_calls(true);
             reference.set_native_calls(true);
-            let mut engine = <Cpu as Backend>::Engine::default();
+            let mut engine = probe_engine();
             let mut exited = false;
             for _ in 0..16 {
                 let actual = cpu.run(&mut engine, &mut m, budget);

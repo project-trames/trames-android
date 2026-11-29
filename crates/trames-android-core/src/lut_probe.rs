@@ -42,7 +42,7 @@ pub(super) fn run() -> Result<(), String> {
                     let mut r = trames_interpreter::Cpu::new(0, 0);
                     c.restore_architectural_state(&state);
                     r.restore_architectural_state(&state);
-                    let mut e = <Cpu as Backend>::Engine::default();
+                    let mut e = super::probe_engine();
                     let mut ended = false;
                     let mut prefix = 0;
                     if !available
