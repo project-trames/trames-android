@@ -112,3 +112,5 @@ CI additionally found a stale Runtime lockfile input digest from the preceding
 native-build change. Runtime `d608ab26` refreshes that generated hash only; no
 package, license text or production source changed. Its notices check passes
 locally. The running code CI at `5ecd5514` remains applicable to this pair.
+
+The STXR follow-up subsequently passed all jobs of [Runtime CI](https://github.com/project-trames/trames-runtime/actions/runs/46230561124), [Runtime notices](https://github.com/project-trames/trames-runtime/actions/runs/46230760869) and [Android CI](https://github.com/project-trames/trames-android/actions/runs/46230604366). These results refer to their recorded test-only/code-pair commits. The separate 0.2.3 native memory-block link change is recorded in [its acceptance](jit-memory-chain-20261129.md).

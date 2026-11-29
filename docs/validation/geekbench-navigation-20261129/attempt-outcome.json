@@ -1,0 +1,23 @@
+{
+  "owner_requested_stop": true,
+  "stop_confirmed": true,
+  "completed_score": false,
+  "last_stage": "Single-Core Photo Library",
+  "earlier_completed_stages": [
+    "File Compression",
+    "Navigation",
+    "HTML5 Browser",
+    "PDF Renderer"
+  ],
+  "debian_profile_restored": {
+    "cpus": 2,
+    "memory_mib": 512,
+    "phase": "stopped"
+  },
+  "brightness_restored": {
+    "screen_brightness": 98,
+    "screen_brightness_mode": 1
+  },
+  "phone_disconnected_after_stop": true,
+  "raw_log_sha256": "12480d6a44a397a88ff062edd0311af069306d3aae5c8ec72206aeb131088907"
+}

@@ -1,0 +1,21 @@
+{
+  "apk_sha256": "2791d5237f91851c0a34d8b4bfff2e2204c16495bbea59972ca783ac48f173c5",
+  "packaged_jni_sha256": "d077e21d6e87b34481308f01624bc5f15b3014e869f368a676c3bec6e33e27d5",
+  "unstripped_jni_sha256": "9424dca75cff8a519dbf8e561499d74c0a33aab8874d3125b7b2c89651855759",
+  "native_source_sha256": "5e097ef21345e6139a8b5329ab336383c54de2a1ce26676f24b21d8681775b6b",
+  "version": "0.2.3",
+  "version_code": 5,
+  "device_execution": false,
+  "jni_build_id": "3430df8531f6de6d156df32c3c84bdded72664fb",
+  "runtime_commit": "9c30800573ec96c605b7456e86622d7ca68738fa",
+  "android_base": "1708c3c8893a3dd3bddc14dfbf62a5d6ad28e0b5",
+  "linux_application_acceptance": "passed: real shell, multiple terminals, persistent files and stop/reopen with the selected JIT CPU",
+  "compile_time_selection": "default interpreter / explicit optional JIT verified",
+  "signature_and_zip_alignment": "passed",
+  "phone_execution": "not run; owner requested the phone rest and disconnected it",
+  "evidence_sha256": {
+    "apk-verification.log.gz": "c0fc4e73b1b081de63e28aaa70f142eece5a105e2c1468b41f9d2f19d15804d4",
+    "application-linux.log.gz": "3f30805230f0bedb7cdee20c91ba8417f970026d21c869c2e93b4a5583f4d0f7",
+    "android-build.log.gz": "e094bc42ba35915684331580e182ce6b675c603050e208cfd4f6c616074f956d"
+  }
+}
