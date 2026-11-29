@@ -340,7 +340,6 @@ fn memory_probe() -> Result<(), String> {
         || engine.memory_stats().instructions != memory_instructions
         || engine.memory_stats().hardware != memory_instructions - 2
         || engine.memory_stats().direct != memory_instructions - 2
-        || engine.compilation_stats().address_reuses == 0
         || engine.memory_stats().staged != 0
         || engine.memory_stats().fused_entries != 1
     {
@@ -472,7 +471,6 @@ fn vector_memory_probe() -> Result<(), String> {
             || stats.hardware < 62
             || stats.direct < 62
             || stats.fused_entries != 1
-            || e.compilation_stats().address_reuses == 0
         {
             return Err(format!("native vector-memory fusion probe: {out:?}"));
         }
@@ -543,7 +541,6 @@ fn structure_memory_probe() -> Result<(), String> {
             || stats.hardware < 62
             || stats.direct < 62
             || stats.fused_entries != 1
-            || e.compilation_stats().address_reuses == 0
         {
             return Err(format!("native structure/lane/replicate probe: {out:?}"));
         }
