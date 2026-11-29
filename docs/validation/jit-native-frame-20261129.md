@@ -1,6 +1,6 @@
 # Native memory performance checkpoint — 2026-11-29
 
-Runtime pin: `9796a1d764096847738df66f7242ec3a32d49716`. **The owner's 1.30x native memory budget is not met for
+Runtime pin: `f7ca50c8b7f0e4632a408f68681d3a4bf7d43ae9`. **The owner's 1.30x native memory budget is not met for
 JIT as a whole.** The offline acceptance report keeps `overall_goal_met=false`.
 
 This pin shares guarded GPR/memory frames, caches target shape entries, permits
@@ -39,3 +39,7 @@ and the [receipt](jit-native-frame-20261129/receipt.json) preserve the failed
 budget, raw samples, binary/source hashes and compressed check/profile records.
 General/indexed address lowering and repeated register/NZCV publication still
 need a native trace path; reducing Rust entries alone did not solve them.
+
+The integration retains tested commit `9796a1d7` and adds an independent native
+SO_REUSEPORT change already merged on Runtime main. Every recorded CPU/Memory
+source hash is unchanged; no CPU checks are repeated for that network-only merge.

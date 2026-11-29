@@ -70,5 +70,6 @@
     "pre-packing-profile-instrumentation.patch.gz": "1657df92437b5de583f9c6c13194952488dc3465d3a509f96b2b1e757e8a9c67",
     "pre-packing-profile-source.tar.gz": "bce04c7940ae820534eaff787e1080c3c33c829c19b9817132165a2425dabb5a"
   },
-  "integration_runtime_commit": "9796a1d764096847738df66f7242ec3a32d49716"
+  "integration_runtime_commit": "f7ca50c8b7f0e4632a408f68681d3a4bf7d43ae9",
+  "tested_runtime_commit": "9796a1d7"
 }
