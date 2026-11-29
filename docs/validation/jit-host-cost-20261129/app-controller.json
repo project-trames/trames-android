@@ -1,0 +1,18 @@
+[
+  {
+    "lane": "native-before",
+    "host_wall_ns": 800249750
+  },
+  {
+    "lane": "jit",
+    "host_wall_ns": 14744125375
+  },
+  {
+    "lane": "interpreter",
+    "host_wall_ns": 32540529541
+  },
+  {
+    "lane": "native-after",
+    "host_wall_ns": 918545584
+  }
+]
