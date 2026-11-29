@@ -107,3 +107,8 @@ Local AArch64 Linux validation passes 53 unit and 158 differential tests; Apple
 passes 153 differential tests. The original failing case also passes 12 runs
 across four concurrent Linux processes. The historical workflow above remains
 failed; its Windows artifact and device-production evidence are unchanged.
+
+CI additionally found a stale Runtime lockfile input digest from the preceding
+native-build change. Runtime `d608ab26` refreshes that generated hash only; no
+package, license text or production source changed. Its notices check passes
+locally. The running code CI at `5ecd5514` remains applicable to this pair.
