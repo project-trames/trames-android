@@ -94,3 +94,16 @@ This is a separate CPU test follow-up; Windows build success must not be read as
 resolution of that differential result or as an all-workflow green claim.
 
 The final workflow also records the same separate failure with hint `d503271f`: [Linux job](https://github.com/project-trames/trames-android/actions/runs/46188850393/job/141114806403). Windows and Mac jobs passed; the full workflow result is **failure**, not an all-platform green result.
+
+## STXR follow-up
+
+Runtime `5ecd5514` corrects the test expectation for one native STXR attempt,
+without changing production CPU or memory code. It compares both permitted
+hardware outcomes against the corresponding full-state/byte reference, adds
+deterministic CLREX failure cases and separately verifies the original guest
+reservation survives HINTs and slice boundaries. See the paired
+[Runtime validation](../../runtime/docs/validation/jit-exclusive-outcomes-20261129.md).
+Local AArch64 Linux validation passes 53 unit and 158 differential tests; Apple
+passes 153 differential tests. The original failing case also passes 12 runs
+across four concurrent Linux processes. The historical workflow above remains
+failed; its Windows artifact and device-production evidence are unchanged.
