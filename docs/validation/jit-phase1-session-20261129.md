@@ -25,3 +25,10 @@ about 60%, but the **1.30x hard gate is still NOT met**. Whole memory matrix:
 [Runtime validation and raw receipts](https://github.com/project-trames/trames-runtime/blob/336f85dd529a9d04df3b7d702f28cb5f6700a53f/docs/validation/jit-phase1-session-20261129.md).
 Phases 2–4 remain on the implementation ledger. No phone, APK, emulator or
 Geekbench score was used or produced; this change only pairs the tested Runtime.
+
+Follow-up: Runtime `75934d25` aligns the page-tail proof with the owner's updated
+AND/ADD sequence (code commit `42adfc8f`). It retains two flag-preserving
+instructions for wide operands and no extras for bytes, without a second live
+delta. Linux 91 unit / 158 differential checks and Android AArch64 all-target
+check pass; wide operands also cover all NZCV values and short budgets.
+[Validation](../../runtime/docs/validation/jit-bias-mask-20261129.md).
