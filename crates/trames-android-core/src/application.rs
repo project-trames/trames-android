@@ -528,6 +528,7 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
             interpreter_cooperative: profile.config.flags.interpreter_cooperative,
             interpreter_cached_extensions: profile.config.flags.interpreter_cached_extensions,
             interpreter_fusion: profile.config.flags.interpreter_fusion,
+            native_stub_fusion: profile.config.flags.native_stub_fusion,
         });
     runtime.cpu_count = profile.cpus;
     runtime.enable_terminal(Default::default())?;
