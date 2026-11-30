@@ -525,6 +525,7 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
             shared_memory: profile.config.flags.jit_shared_memory,
             shared_batches: profile.config.flags.jit_shared_batches,
             interpreter_data_tlb: profile.config.flags.interpreter_data_tlb,
+            interpreter_cooperative: profile.config.flags.interpreter_cooperative,
         });
     runtime.cpu_count = profile.cpus;
     runtime.enable_terminal(Default::default())?;
