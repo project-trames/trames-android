@@ -29,6 +29,11 @@ final class TerminalPane extends LinearLayout {
     final TextView state;
     final TextView inputMode;
     boolean directInput;
+    private final LinearLayout extendedPanel;
+    private final ImageButton extendedToggle;
+    private boolean restoreIme;
+    private boolean imeWasVisible;
+
     TextView control;
     boolean ready, writing;
     volatile boolean disposed, ended;
@@ -218,17 +223,18 @@ final class TerminalPane extends LinearLayout {
         addKey(keys, "↓", "\u001b[B");
         addKey(keys, "↑", "\u001b[A");
         addKey(keys, "→", "\u001b[C");
-        TextView mouse = key(keys, "◉", () -> {});
-        mouse.setContentDescription(Ui.t("终端鼠标模式", "Terminal mouse mode"));
+        ImageButton mouse = toolbarIcon(keys, Ui.t("终端鼠标模式", "Terminal mouse mode"));
         mouse.setSelected(true);
+        updateMouseIcon(mouse);
         mouse.setOnClickListener(
                 v -> {
                     mouse.setSelected(!mouse.isSelected());
-                    mouse.setAlpha(mouse.isSelected() ? 1f : .55f);
+                    updateMouseIcon(mouse);
                     web.evaluateJavascript("trames.mouse(" + mouse.isSelected() + ")", null);
                 });
-        TextView more = key(keys, "⌨⋯", () -> showExtended(keys));
-        more.setContentDescription(Ui.t("扩展功能键", "Extended keys"));
+        extendedToggle = toolbarIcon(keys, Ui.t("扩展功能键", "Extended keys"));
+        extendedToggle.setImageResource(R.drawable.terminal_keyboard_expand);
+        extendedToggle.setOnClickListener(v -> toggleExtended());
         scroll.addView(keys);
         LinearLayout row = Ui.row(activity);
         row.setTag("keyboard-accessory");
@@ -251,33 +257,109 @@ final class TerminalPane extends LinearLayout {
         row.addView(scroll, new LayoutParams(0, -1, 1));
         row.addView(keyboardToggle, new LayoutParams(Ui.dp(activity, 44), -1));
         addView(row, new LayoutParams(-1, Ui.dp(activity, 44)));
+        extendedPanel = buildExtendedPanel(functionCodes);
+        extendedPanel.setVisibility(GONE);
+        addView(extendedPanel, new LayoutParams(-1, -2));
         web.loadUrl("file:///android_asset/terminal/index.html");
         main.post(poll);
     }
 
-    private void showExtended(View anchor) {
-        PopupMenu menu = new PopupMenu(getContext(), anchor);
-        String[] labels = {
-            "Home", "End", "Insert", "Delete", "PgUp", "PgDn", "F1", "F2", "F3", "F4", "F5", "F6",
-            "F7", "F8", "F9", "F10", "F11", "F12"
+    private ImageButton toolbarIcon(LinearLayout row, String description) {
+        ImageButton button = new ImageButton(getContext());
+        button.setContentDescription(description);
+        button.setFocusable(false);
+        button.setScaleType(ImageView.ScaleType.CENTER);
+        button.setPadding(0, 0, 0, 0);
+        button.setBackground(Ui.shape(getContext(), Color.rgb(35, 40, 49), 0, 5));
+        LayoutParams size = new LayoutParams(Ui.dp(getContext(), 44), Ui.dp(getContext(), 34));
+        size.setMargins(
+                Ui.dp(getContext(), 3),
+                Ui.dp(getContext(), 5),
+                Ui.dp(getContext(), 3),
+                Ui.dp(getContext(), 5));
+        row.addView(button, size);
+        return button;
+    }
+
+    private void updateMouseIcon(ImageButton mouse) {
+        boolean on = mouse.isSelected();
+        mouse.setImageResource(on ? R.drawable.terminal_mouse_on : R.drawable.terminal_mouse_off);
+        mouse.setBackground(
+                Ui.shape(
+                        getContext(),
+                        on ? new Ui.Palette(getContext()).accent : Color.rgb(35, 40, 49),
+                        0,
+                        5));
+        mouse.setStateDescription(on ? Ui.t("已开启", "On") : Ui.t("已关闭", "Off"));
+    }
+
+    private LinearLayout buildExtendedPanel(String[] functionCodes) {
+        LinearLayout panel = Ui.column(getContext());
+        String[][] labels = {
+            {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10"},
+            {"[", "]", "{", "}", "<", ">", "&", "ins", "home", "pgup"},
+            {"+", "-", "*", "=", "%", "`", "\\", "⌦", "end", "pgdn"}
         };
-        String[] codes = {
-            "[H", "[F", "[2~", "[3~", "[5~", "[6~", "OP", "OQ", "OR", "OS", "[15~", "[17~", "[18~",
-            "[19~", "[20~", "[21~", "[23~", "[24~"
-        };
-        for (int i = 0; i < labels.length; i++) {
-            String sequence = "\u001b" + codes[i];
-            menu.getMenu()
-                    .add(labels[i])
-                    .setOnMenuItemClickListener(
-                            item -> {
-                                web.evaluateJavascript(
-                                        "trames.key(" + JSONObject.quote(sequence) + ")", null);
-                                focusTerminal();
-                                return true;
-                            });
+        for (int r = 0; r < labels.length; r++) {
+            LinearLayout row = Ui.row(getContext());
+            panel.addView(row, new LayoutParams(-1, -2));
+            for (int col = 0; col < labels[r].length; col++) {
+                String label = labels[r][col];
+                final String data = r == 0 ? "\u001b" + functionCodes[col] : label;
+                TextView button =
+                        key(
+                                row,
+                                label,
+                                () ->
+                                        web.evaluateJavascript(
+                                                "trames.extended(" + JSONObject.quote(data) + ")",
+                                                null));
+                button.setFocusable(false);
+                button.setMinWidth(0);
+                button.setSingleLine(true);
+                button.setPadding(0, 0, 0, 0);
+                button.setTextSize(13);
+                LayoutParams cell = new LayoutParams(0, Ui.dp(getContext(), 44), 1);
+                int gap = Ui.dp(getContext(), 2);
+                cell.setMargins(gap, gap, gap, gap);
+                button.setLayoutParams(cell);
+            }
         }
-        menu.show();
+        return panel;
+    }
+
+    private void toggleExtended() {
+        if (extendedPanel.getVisibility() == VISIBLE) {
+            setExtended(false);
+            if (restoreIme) keyboard();
+        } else {
+            WindowInsets insets = getRootWindowInsets();
+            restoreIme = insets != null && insets.isVisible(WindowInsets.Type.ime());
+            getContext()
+                    .getSystemService(InputMethodManager.class)
+                    .hideSoftInputFromWindow(web.getWindowToken(), 0);
+            setExtended(true);
+        }
+    }
+
+    private void setExtended(boolean open) {
+        extendedPanel.setVisibility(open ? VISIBLE : GONE);
+        extendedToggle.setSelected(open);
+        extendedToggle.setImageResource(
+                open ? R.drawable.terminal_keyboard_collapse : R.drawable.terminal_keyboard_expand);
+        extendedToggle.setStateDescription(
+                open ? Ui.t("已展开", "Expanded") : Ui.t("已收起", "Collapsed"));
+    }
+
+    @Override
+    public WindowInsets onApplyWindowInsets(WindowInsets insets) {
+        boolean visible = insets.isVisible(WindowInsets.Type.ime());
+        if (visible
+                && !imeWasVisible
+                && extendedPanel != null
+                && extendedPanel.getVisibility() == VISIBLE) setExtended(false);
+        imeWasVisible = visible;
+        return super.onApplyWindowInsets(insets);
     }
 
     private TextView key(LinearLayout parent, String text, Runnable action) {
@@ -314,6 +396,10 @@ final class TerminalPane extends LinearLayout {
     }
 
     private void toggleKeyboard() {
+        if (extendedPanel.getVisibility() == VISIBLE) {
+            keyboard();
+            return;
+        }
         WindowInsets insets = getRootWindowInsets();
         if (insets != null && insets.isVisible(WindowInsets.Type.ime())) {
             getContext()
@@ -325,6 +411,7 @@ final class TerminalPane extends LinearLayout {
     }
 
     void keyboard() {
+        setExtended(false);
         focusTerminal();
         web.postDelayed(
                 () ->
@@ -357,6 +444,7 @@ final class TerminalPane extends LinearLayout {
                 getContext().getSharedPreferences("appearance", 0).getBoolean("extraKeys", true)
                         ? VISIBLE
                         : GONE);
+        if (keys.getVisibility() == GONE) setExtended(false);
     }
 
     private boolean clipboardAllowed() {

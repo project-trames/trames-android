@@ -29,6 +29,12 @@
   new ResizeObserver(()=>{if(document.body.clientWidth>0&&document.body.clientHeight>0)fit.fit();}).observe(document.body);
   window.trames={
     write(data){terminal.write(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),()=>Android.drained());},
+    extended(key) {
+      const app = terminal.modes.applicationCursorKeysMode;
+      const sequence = {ins:'\x1b[2~', home:app?'\x1bOH':'\x1b[H', pgup:'\x1b[5~',
+        '⌦':'\x1b[3~', end:app?'\x1bOF':'\x1b[F', pgdn:'\x1b[6~'};
+      input(sequence[key] || key);
+    },
     mouse(enabled){reportMouse=enabled;},key:input,paste:text=>terminal.paste(text),selection:()=>terminal.getSelection(),
     text(){const buffer=terminal.buffer.active;const lines=[];for(let row=buffer.viewportY;row<buffer.viewportY+terminal.rows;row++)lines.push(buffer.getLine(row)?.translateToString(true)||'');return lines.join('\n');},
     size(){return {rows:terminal.rows,columns:terminal.cols};},

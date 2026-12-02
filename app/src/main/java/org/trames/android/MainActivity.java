@@ -595,12 +595,6 @@ public final class MainActivity extends Activity {
             button.setTag("empty-open");
             button.setEnabled(workspace.ready);
             empty.addView(button);
-            gap(empty, 14);
-            TextView manage =
-                    Ui.text(this, Ui.t("环境与设置", "Environments & Settings"), 14, palette.accent);
-            manage.setPadding(16, 16, 16, 16);
-            manage.setOnClickListener(v -> showManager(false));
-            empty.addView(manage);
             body.addView(empty, new LinearLayout.LayoutParams(-1, -1));
             return;
         }
