@@ -47,6 +47,7 @@ struct Live {
     channels: Mutex<BTreeMap<u64, Channel>>,
     phase: Mutex<(String, Option<String>)>,
     readiness: Arc<Readiness>,
+    network: OnceLock<trames_net::Network>,
     wake: OnceLock<Arc<trames_linux::HostWake>>,
     thread: Mutex<Option<std::thread::JoinHandle<()>>>,
 }
@@ -60,6 +61,7 @@ impl Live {
             channels: Mutex::new(BTreeMap::new()),
             phase: Mutex::new(("starting".into(), None)),
             readiness: Arc::default(),
+            network: OnceLock::new(),
             wake: OnceLock::new(),
             thread: Mutex::new(None),
         }
@@ -146,8 +148,20 @@ impl App {
             name: config.environment.name.clone(),
             distribution: config.image.distribution.clone(),
             sha256: config.image.sha256.clone(),
-            cpus: config.resources.cpus.resolve(32)?,
-            memory_mib: environment::memory_mib(&config.resources.memory)?.unwrap_or(512) as usize,
+            cpus: config.resources.cpus.resolve(
+                std::thread::available_parallelism()
+                    .map(usize::from)
+                    .unwrap_or(1)
+                    .min(32),
+            )?,
+            memory_mib: environment::memory_mib(
+                config
+                    .resources
+                    .memory_limit
+                    .as_deref()
+                    .unwrap_or(&config.resources.memory),
+            )?
+            .unwrap_or_else(auto_memory) as usize,
             shell: config.session.shell.first().cloned().unwrap_or_default(),
             cwd: config.session.cwd.clone(),
             config,
@@ -212,13 +226,38 @@ impl App {
             vec![profile.shell.clone(), "-l".into()]
         };
         config.session.cwd = profile.cwd.clone();
+        Self::persist(directory, &config)
+    }
+    fn persist(directory: &Path, config: &environment::Manifest) -> Result<()> {
         config.validate()?;
+        let android = config.image.distribution == "android";
+        if android != (config.environment.kind == trames_distro::boot::Target::Android)
+            || android != (config.boot.mode == environment::Init::Android)
+        {
+            return Err("Boot type does not match the environment".into());
+        }
+        if config.network.mode == environment::NetworkMode::Bridge {
+            return Err("Bridge networking is unavailable on Android".into());
+        }
+        let mib = environment::memory_mib(
+            config
+                .resources
+                .memory_limit
+                .as_deref()
+                .unwrap_or(&config.resources.memory),
+        )?;
+        if mib.is_some_and(|value| !(128..=8192).contains(&value)) {
+            return Err("Memory must be auto or 128–8192 MiB".into());
+        }
+        if config.resources.cpus.resolve(32)? > 32 {
+            return Err("CPU count must be all or 1–32".into());
+        }
         let pending = directory.join("env.pending");
         fs::write(&pending, environment::encode(&config)?)?;
         fs::File::open(&pending)?.sync_all()?;
         fs::rename(pending, directory.join("env.toml"))?;
         let pending = directory.join("profile.pending");
-        fs::write(&pending, json!({"id":profile.id}).to_string())?;
+        fs::write(&pending, json!({"id":config.environment.uuid}).to_string())?;
         fs::File::open(&pending)?.sync_all()?;
         fs::rename(pending, directory.join("profile.json"))?;
         fs::File::open(directory)?.sync_all()?;
@@ -232,7 +271,7 @@ impl App {
             return Err("Enter an environment name (1–80 characters)".into());
         }
         let distribution = field(request, "distribution")?;
-        if !matches!(distribution, "alpine" | "debian" | "custom") {
+        if !matches!(distribution, "alpine" | "debian" | "custom" | "android") {
             return Err("Unknown distribution".into());
         }
         let id = environment::uuid()?;
@@ -246,26 +285,60 @@ impl App {
                 .filter(|s| !s.is_empty());
             let source = Path::new(field(request, "archive")?);
             let sha256 = vfs.populate_staged(|vfs| {
+                if distribution == "android"
+                    && trames_distro::android_package::plan(source)?.is_some()
+                {
+                    return trames_distro::android_package::install(
+                        source,
+                        &self.cache.join("android-images"),
+                        vfs,
+                        expected,
+                    );
+                }
                 trames_distro::rootfs::install_in(source, vfs, expected, &self.cache)
             })?;
-            trames_distro::rootfs::validate_command(&mut vfs, &["/bin/sh".into()])?;
+            if distribution == "android" {
+                trames_distro::android::validate_image(&mut vfs)?;
+            } else {
+                trames_distro::rootfs::validate_command(&mut vfs, &["/bin/sh".into()])?;
+            }
             vfs.sync()?;
             let mut config = environment::Manifest::new(distribution);
             config.components.vulkan = environment::Switch::Enabled(false);
             config.components.vaapi = environment::Switch::Enabled(false);
             config.components.thunking = environment::Switch::Enabled(false);
-            let profile = Profile {
-                id: id.clone(),
-                name: name.into(),
-                distribution: distribution.into(),
-                cpus: 2,
-                memory_mib: 512,
-                shell: String::new(),
-                cwd: String::new(),
-                sha256,
-                config,
+            if let Some(text) = request["toml"].as_str().filter(|s| !s.is_empty()) {
+                config = parse_manifest(text)?;
+                if config.image.distribution != distribution {
+                    return Err("Distribution mismatch".into());
+                }
+            }
+            config.environment.uuid = id.clone();
+            config.environment.name = name.into();
+            config.image.sha256 = sha256;
+            config.boot.mode = if distribution == "android" {
+                environment::Init::Android
+            } else if request["boot"] == "systemd" {
+                environment::Init::Systemd
+            } else {
+                environment::Init::Shell
             };
-            self.save(&directory, &profile)?;
+            let systemd = config.boot.mode == environment::Init::Systemd;
+            if distribution == "debian" {
+                let setup = trames_distro::packages::debian_script(
+                    request["packages"].as_str().unwrap_or("minimal"),
+                    systemd,
+                )?;
+                if systemd || request["packages"].as_str().is_some_and(|p| p != "minimal") {
+                    provision(vfs, setup)?;
+                }
+            } else if systemd {
+                trames_distro::rootfs::validate_command(
+                    &mut vfs,
+                    &["/usr/lib/systemd/systemd".into()],
+                )?;
+            }
+            Self::persist(&directory, &config)?;
             Ok(json!({"id":id}))
         })();
         if result.is_err() {
@@ -447,6 +520,78 @@ impl App {
                 {"distribution":"alpine","name":"Alpine Linux","version":trames_distro::ALPINE_VERSION,"url":trames_distro::ALPINE_URL,"sha256":trames_distro::ALPINE_SHA256},
                 {"distribution":"debian","name":"Debian","version":trames_distro::DEBIAN_VERSION,"url":trames_distro::DEBIAN_URL,"sha256":trames_distro::DEBIAN_SHA256}
             ]})),
+            "ports" => {
+                let mut ports = std::collections::BTreeSet::new();
+                for live in self
+                    .sessions
+                    .lock()
+                    .unwrap()
+                    .values()
+                    .filter(|l| l.active())
+                {
+                    if let Some(net) = live.network.get() {
+                        for (_, socket) in net.inet_inodes() {
+                            if let Some(info) =
+                                socket.info().filter(|i| i.kind == 1 && i.state == 10)
+                            {
+                                if let Some(addr) = info.local {
+                                    if addr.port() != 0
+                                        && (addr.ip().is_unspecified() || addr.ip().is_loopback())
+                                    {
+                                        ports.insert(addr.port());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(json!({"ports":ports}))
+            }
+            "android_plan" => Ok(
+                json!({"images":trames_distro::android_package::plan(Path::new(field(&request,"archive")?))?.map(|p|p.images).unwrap_or_default()}),
+            ),
+            "parse_config" => Ok(serde_json::to_value(parse_manifest(field(
+                &request, "toml",
+            )?)?)?),
+            "config" => {
+                let p = self.profile(field(&request, "id")?)?;
+                Ok(json!({"toml":environment::encode(&p.config)?,"document":p.config}))
+            }
+            "configure" => {
+                let _guard = self.catalog.lock().unwrap();
+                let id = field(&request, "id")?;
+                self.idle(id)?;
+                let original = self.profile(id)?;
+                let mut config = if let Some(text) = request["toml"].as_str() {
+                    parse_manifest(text)?
+                } else {
+                    serde_json::from_value(request["document"].clone())?
+                };
+                if config.image.distribution != original.distribution {
+                    return Err("Distribution cannot change".into());
+                }
+                config.environment.uuid = id.into();
+                config.image = original.config.image;
+                if config.boot.mode == environment::Init::Systemd
+                    && original.config.boot.mode != config.boot.mode
+                {
+                    let mut vfs =
+                        Vfs::open_disk(self.directory(id)?.join("fs"), Default::default())?;
+                    if original.distribution == "debian" {
+                        provision(
+                            vfs,
+                            trames_distro::packages::debian_script("minimal", true)?,
+                        )?;
+                    } else {
+                        trames_distro::rootfs::validate_command(
+                            &mut vfs,
+                            &["/usr/lib/systemd/systemd".into()],
+                        )?;
+                    }
+                }
+                Self::persist(&self.directory(id)?, &config)?;
+                Ok(json!({}))
+            }
             "create" => self.create(&request),
             "open" => self.open(field(&request, "id")?),
             action @ ("shared_files" | "import_file" | "export_file") => {
@@ -462,7 +607,7 @@ impl App {
                     "none" => environment::NetworkMode::None,
                     _ => return Err("Unknown network mode".into()),
                 };
-                self.save(&self.directory(id)?, &profile)?;
+                Self::persist(&self.directory(id)?, &profile.config)?;
                 Ok(json!({}))
             }
             "update" => {
@@ -606,9 +751,79 @@ fn prepare_resolver(vfs: &mut Vfs) -> Result<()> {
     Ok(())
 }
 
+fn auto_memory() -> u64 {
+    let kib = fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|m| {
+            m.lines()
+                .find(|l| l.starts_with("MemAvailable:"))
+                .and_then(|l| l.split_whitespace().nth(1)?.parse::<u64>().ok())
+        })
+        .unwrap_or(1048576);
+    (kib / 2048).clamp(128, 8192)
+}
+fn parse_manifest(text: &str) -> Result<environment::Manifest> {
+    if text.len() > 65536 {
+        return Err("Configuration exceeds 64 KiB".into());
+    }
+    let config = environment::Manifest::parse(text)?;
+    if !matches!(
+        config.image.distribution.as_str(),
+        "alpine" | "debian" | "custom" | "android"
+    ) || (config.image.distribution == "android")
+        != (config.environment.kind == trames_distro::boot::Target::Android)
+    {
+        return Err("Invalid ARM64 environment type".into());
+    }
+    Ok(config)
+}
+fn provision(mut vfs: Vfs, script: String) -> Result<()> {
+    struct Setup;
+    impl GuestOutput for Setup {
+        fn source_console(&mut self) -> Arc<dyn ConsoleIo> {
+            Arc::new(ConsoleCallbacks::new(
+                |_| Ok(Vec::new()),
+                |_, bytes| Ok(bytes.len()),
+                |_, events| (events, [0, 0]),
+            ))
+        }
+        fn write(&mut self, _: OutputFd, bytes: &[u8]) -> io::Result<usize> {
+            Ok(bytes.len())
+        }
+    }
+    trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
+    vfs.configure_network(trames_net::NetworkMode::Full)?;
+    prepare_resolver(&mut vfs)?;
+    let bytes = vfs.executable_file_at(AT_FDCWD, b"/bin/sh", 0)?.bytes()?;
+    let argv = vec!["/bin/sh".into(), "-ec".into(), script];
+    let env = [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "HOME=/root",
+        "LANG=C",
+    ]
+    .map(String::from);
+    let mut guest = trames_session::Runtime::<Cpu>::load_with_options(
+        &bytes,
+        &argv,
+        &env,
+        vfs,
+        Default::default(),
+    )?;
+    let exit = guest.run(&mut Setup, u64::MAX)?;
+    guest.linux.vfs.sync()?;
+    if exit.code != 0 {
+        return Err(format!("Debian package setup exited with {}", exit.code).into());
+    }
+    Ok(())
+}
 fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     let mut vfs = Vfs::open_disk(store, Default::default())?;
-    trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
+    let android = profile.distribution == "android";
+    if android {
+        trames_distro::android::prepare(&mut vfs)?;
+    } else {
+        trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
+    }
     let network = match profile.config.network.mode {
         environment::NetworkMode::Host => trames_net::NetworkMode::Full,
         environment::NetworkMode::None => trames_net::NetworkMode::Off,
@@ -617,14 +832,37 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         }
     };
     vfs.configure_network(network)?;
-    prepare_resolver(&mut vfs)?;
-    if profile.config.boot.mode != environment::Init::Shell {
-        return Err("This Android application supports shell boot".into());
+    if !android {
+        prepare_resolver(&mut vfs)?;
     }
+    live.network.set(vfs.root_network()).ok();
     let launcher = trames_distro::terminals::launcher_for_session(&profile.config.session);
-    let argv = vec!["/bin/sh".into(), "-c".into(), launcher];
-    let bytes = vfs.executable_file_at(AT_FDCWD, b"/bin/sh", 0)?.bytes()?;
-    let envp = [
+    let systemd = profile.config.boot.mode == environment::Init::Systemd;
+    let monitor = if systemd {
+        Some(trames_distro::systemd::prepare(&mut vfs)?)
+    } else {
+        None
+    };
+    let terminals = if systemd {
+        Some(NativeTerminals::for_systemd_launcher(&mut vfs, &launcher)?)
+    } else {
+        None
+    };
+    let argv = if android {
+        trames_distro::android::command()
+    } else if systemd {
+        vec![
+            "/usr/lib/systemd/systemd".into(),
+            "--system".into(),
+            "--unit=multi-user.target".into(),
+        ]
+    } else {
+        vec!["/bin/sh".into(), "-c".into(), launcher]
+    };
+    let bytes = vfs
+        .executable_file_at(AT_FDCWD, argv[0].as_bytes(), 0)?
+        .bytes()?;
+    let mut envp = vec![
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "HOME=/root",
         "USER=root",
@@ -633,7 +871,18 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         "TERM=xterm-256color",
         "LANG=C.UTF-8",
     ]
-    .map(String::from);
+    .into_iter()
+    .map(String::from)
+    .collect::<Vec<_>>();
+    if android {
+        envp = trames_distro::android::environment();
+    }
+    if systemd {
+        envp.extend([
+            "container=trames".into(),
+            "NOTIFY_SOCKET=/run/host/notify".into(),
+        ]);
+    }
     let options = trames_session::RuntimeOptions {
         memory_limits: trames_session::MemoryLimits {
             per_process: profile.memory_mib * 1024 * 1024,
@@ -661,11 +910,17 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
             native_stub_fusion: profile.config.flags.native_stub_fusion,
         });
     runtime.cpu_count = profile.cpus;
-    runtime.enable_terminal(Default::default())?;
+    if android {
+        runtime.linux.task_limit = trames_distro::android::TASK_LIMIT;
+    } else {
+        runtime.enable_terminal(Default::default())?;
+    }
     *live.phase.lock().unwrap() = ("running".into(), None);
     let mut output = Output {
+        android,
         live,
-        terminals: None,
+        monitor,
+        terminals,
     };
     let result = runtime.run(&mut output, u64::MAX);
     // Source teardown has joined workers before releasing the original store lease.
@@ -674,6 +929,8 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     Ok(())
 }
 struct Output {
+    android: bool,
+    monitor: Option<trames_distro::systemd::Monitor>,
     live: Arc<Live>,
     terminals: Option<NativeTerminals>,
 }
@@ -696,7 +953,9 @@ impl Output {
 }
 impl GuestOutput for Output {
     fn initialize(&mut self, vfs: &mut Vfs) -> io::Result<()> {
-        self.terminals = Some(NativeTerminals::new(vfs).map_err(io::Error::other)?);
+        if !self.android && self.terminals.is_none() {
+            self.terminals = Some(NativeTerminals::new(vfs).map_err(io::Error::other)?);
+        }
         Ok(())
     }
     fn source_console(&mut self) -> Arc<dyn ConsoleIo> {
@@ -735,6 +994,9 @@ impl GuestOutput for Output {
         self.live.wake.get_or_init(|| wake);
     }
     fn host_interest(&mut self, wait: &mut trames_linux::HostWait) -> io::Result<()> {
+        if let Some(monitor) = &self.monitor {
+            wait.retain([monitor.subscribe(wait.signal())]);
+        }
         wait.retain([self.live.readiness.subscribe(wait.signal())]);
         if let Some(terminals) = &self.terminals {
             wait.retain(terminals.subscribe(wait.signal()));
@@ -744,6 +1006,11 @@ impl GuestOutput for Output {
     fn poll_host(&mut self, _: &Vfs) -> io::Result<HostState> {
         if self.cancellation_requested() {
             return Ok(HostState::Cancelled);
+        }
+        if let Some(monitor) = &mut self.monitor {
+            monitor
+                .control(false)
+                .map_err(|e| io::Error::other(e.to_string()))?;
         }
         if let Some(terminals) = &mut self.terminals {
             let changed = terminals.pump(&mut self.live.channels.lock().unwrap());
@@ -921,6 +1188,8 @@ mod tests {
         assert_eq!(live.read(1, &mut output), 0);
         assert_eq!(live.output_revision.load(Ordering::Relaxed), 2);
         let mut provider = Output {
+            android: false,
+            monitor: None,
             live: Arc::new(live),
             terminals: None,
         };

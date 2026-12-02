@@ -272,6 +272,8 @@ final class WorkspaceAcceptance {
             manager();
             // Narrow displays initially show the list; wider displays keep it alongside detail.
             clickTag("create-environment");
+            click("Debian 13");
+            click("Alpine");
             until(
                     "create dialog",
                     5000,

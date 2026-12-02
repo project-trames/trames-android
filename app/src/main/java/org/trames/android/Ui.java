@@ -69,6 +69,7 @@ final class Ui {
                         primary ? (p.dark ? Color.rgb(34, 27, 24) : Color.WHITE) : p.accent);
         v.setTypeface(null, Typeface.BOLD);
         v.setGravity(Gravity.CENTER);
+        v.setLayoutParams(new LinearLayout.LayoutParams(-2, -2));
         v.setMinHeight(dp(c, 44));
         v.setPadding(dp(c, 18), dp(c, 8), dp(c, 18), dp(c, 8));
         v.setBackground(shape(c, primary ? p.accent : p.soft, 0, 9));

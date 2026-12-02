@@ -19,12 +19,17 @@
     if(control) {control=false;Android.controlReleased();if(text.length===1)text=String.fromCharCode(text.toUpperCase().charCodeAt(0)&31);}
     pending.push({bytes:encoder.encode(text),offset:0});flush();
   }
-  terminal.onData(input);
+  let reportMouse = true;
+  terminal.onData(data => {
+    if (!reportMouse && (/^\x1b\[<\d+;\d+;\d+[Mm]$/.test(data) || /^\x1b\[M...$/s.test(data))) return;
+    input(data);
+  });
+  terminal.onBinary(data => { if (reportMouse) Android.input(base64(Uint8Array.from(data,c=>c.charCodeAt(0)))); });
   terminal.onResize(size=>Android.resize(size.rows,size.cols));
   new ResizeObserver(()=>{if(document.body.clientWidth>0&&document.body.clientHeight>0)fit.fit();}).observe(document.body);
   window.trames={
     write(data){terminal.write(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),()=>Android.drained());},
-    key:input,paste:text=>terminal.paste(text),selection:()=>terminal.getSelection(),
+    mouse(enabled){reportMouse=enabled;},key:input,paste:text=>terminal.paste(text),selection:()=>terminal.getSelection(),
     text(){const buffer=terminal.buffer.active;const lines=[];for(let row=buffer.viewportY;row<buffer.viewportY+terminal.rows;row++)lines.push(buffer.getLine(row)?.translateToString(true)||'');return lines.join('\n');},
     size(){return {rows:terminal.rows,columns:terminal.cols};},
     control(){control=!control;return control;},focus(){terminal.focus();},

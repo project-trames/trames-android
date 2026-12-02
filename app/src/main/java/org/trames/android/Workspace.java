@@ -141,7 +141,7 @@ final class Workspace {
                 });
     }
 
-    private void control(String id, Work work) {
+    void control(String id, Work work) {
         CompletableFuture<Void> previous =
                 controls.getOrDefault(id, CompletableFuture.completedFuture(null));
         CompletableFuture<Void> next =
@@ -331,6 +331,17 @@ final class Workspace {
     }
 
     void create(String name, JSONObject image, Uri custom) {
+        create(name, image, custom, "shell", "minimal", "", "");
+    }
+
+    void create(
+            String name,
+            JSONObject image,
+            Uri custom,
+            String boot,
+            String packages,
+            String digest,
+            String toml) {
         if (installing) return;
         installing = true;
         cancelDownload = false;
@@ -372,11 +383,14 @@ final class Workspace {
                         }
                         if (cancelDownload)
                             throw new InterruptedIOException(Ui.t("已取消下载", "Download cancelled"));
+                        if ("android".equals(boot)) downloadAndroidImages(archive);
                         downloading = false;
                         progress(Ui.t("正在安装环境…", "Installing environment…"));
                         String distribution =
-                                custom != null ? "custom" : image.getString("distribution");
-                        String sha = custom != null ? "" : image.getString("sha256");
+                                custom != null
+                                        ? ("android".equals(boot) ? "android" : "custom")
+                                        : image.getString("distribution");
+                        String sha = custom != null ? digest : image.getString("sha256");
                         String id =
                                 NativeBridge.request(
                                                 "create",
@@ -384,6 +398,12 @@ final class Workspace {
                                                 name,
                                                 "distribution",
                                                 distribution,
+                                                "boot",
+                                                boot,
+                                                "packages",
+                                                packages,
+                                                "toml",
+                                                toml,
                                                 "archive",
                                                 archive.getPath(),
                                                 "sha256",
@@ -405,6 +425,57 @@ final class Workspace {
                                 });
                     }
                 });
+    }
+
+    private void downloadAndroidImages(File archive) throws Exception {
+        JSONArray images =
+                NativeBridge.request("android_plan", "archive", archive.getPath())
+                        .getJSONArray("images");
+        File cache = new File(application.getCacheDir(), "rootfs/android-images");
+        if (!cache.mkdirs() && !cache.isDirectory())
+            throw new IOException("Cannot open image cache");
+        for (int i = 0; i < images.length(); i++) {
+            JSONObject image = images.getJSONObject(i);
+            File target = new File(cache, image.getString("filename"));
+            long expected = image.getLong("size");
+            if (target.isFile()
+                    && target.length() == expected
+                    && checksum(target).equals(image.getString("sha256"))) continue;
+            progress(
+                    Ui.t("下载 Android 镜像 · ", "Downloading Android image · ")
+                            + image.getString("image_name"));
+            File tmp = File.createTempFile("image-", ".part", cache);
+            HttpURLConnection conn =
+                    (HttpURLConnection) new URL(image.getString("url")).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            try {
+                try (InputStream in = conn.getInputStream();
+                        OutputStream out = new FileOutputStream(tmp)) {
+                    copy(in, out, expected);
+                }
+                if (tmp.length() != expected || !checksum(tmp).equals(image.getString("sha256")))
+                    throw new IOException("Android image checksum mismatch");
+                java.nio.file.Files.move(
+                        tmp.toPath(),
+                        target.toPath(),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                conn.disconnect();
+                tmp.delete();
+            }
+        }
+    }
+
+    private static String checksum(File file) throws Exception {
+        java.security.MessageDigest hash = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(file)) {
+            byte[] bytes = new byte[65536];
+            for (int n; (n = in.read(bytes)) != -1; ) hash.update(bytes, 0, n);
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte b : hash.digest()) hex.append(String.format(java.util.Locale.ROOT, "%02x", b));
+        return hex.toString();
     }
 
     private void copy(InputStream input, OutputStream output, long total) throws IOException {

@@ -22,26 +22,19 @@ public final class MainActivity extends Activity {
     private Ui.Palette palette;
     private LinearLayout root, header, body, progress;
     private final Map<String, View> pages = new HashMap<>();
-    private boolean manager, settings, dirty;
+    private boolean manager, settings;
     private String environment = "", detailTab = "overview";
     private TextView statusLabel;
-    private EditText name, cpus, memory, shell, cwd;
-    private String pendingName;
+    private ConfigForm configForm;
     private String transferEnvironment, exportName;
     private static final int IMPORT_FILE = 71, EXPORT_FILE = 72;
     private Workspace.Tab companion;
     private boolean floating;
     private float windowX = .85f, windowY = .12f;
-    private long editVersion;
-    private final Runnable autosave = () -> saveDraft(false);
 
     private boolean editingConfig() {
-        return manager && !settings && "configuration".equals(detailTab) && name != null;
+        return manager && !settings && "configuration".equals(detailTab) && configForm != null;
     }
-
-    private String[] editorDraft;
-    private String editorEnvironment = "";
-    private static final int IMPORT_ROOTFS = 70;
 
     @Override
     public void onCreate(Bundle state) {
@@ -54,7 +47,6 @@ public final class MainActivity extends Activity {
             detailTab = state.getString("detail", "overview");
             transferEnvironment = state.getString("transferEnvironment");
             exportName = state.getString("exportName");
-            pendingName = state.getString("pending-import-name");
         }
         workspace.listener = this::changed;
         getWindow().setDecorFitsSystemWindows(false);
@@ -79,7 +71,6 @@ public final class MainActivity extends Activity {
         out.putString("detail", detailTab);
         out.putString("transferEnvironment", transferEnvironment);
         out.putString("exportName", exportName);
-        out.putString("pending-import-name", pendingName);
     }
 
     @Override
@@ -100,7 +91,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
-        if (dirty) saveDraft(false);
+        if (configForm != null) configForm.flush();
         if (!isChangingConfigurations()) {
             workspace.lifecycle(true);
             for (View p : pages.values())
@@ -111,7 +102,6 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        workspace.main.removeCallbacks(autosave);
         workspace.listener = null;
         for (View p : pages.values()) dispose(p);
         pages.clear();
@@ -120,17 +110,7 @@ public final class MainActivity extends Activity {
 
     @Override
     public void onConfigurationChanged(Configuration config) {
-        if (dirty && name != null) {
-            editorEnvironment = environment;
-            editorDraft =
-                    new String[] {
-                        name.getText().toString(),
-                        cpus.getText().toString(),
-                        memory.getText().toString(),
-                        shell.getText().toString(),
-                        cwd.getText().toString()
-                    };
-        }
+        if (configForm != null) configForm.flush();
         super.onConfigurationChanged(config);
         build();
     }
@@ -150,20 +130,19 @@ public final class MainActivity extends Activity {
                 break;
             case "tabs":
                 manager = false;
-                dirty = false;
                 renderHeader();
                 renderWorkspace();
                 break;
             case "stopped":
                 if (!manager) renderWorkspace();
-                else if (!dirty) renderManager();
+                else renderManager();
                 renderHeader();
                 break;
             case "created":
                 environment = workspace.selectedEnvironment;
                 detailTab = "overview";
                 settings = false;
-                if (manager && !dirty) renderManager();
+                if (manager) renderManager();
                 else if (!manager) renderWorkspace();
                 renderHeader();
                 break;
@@ -176,7 +155,7 @@ public final class MainActivity extends Activity {
                                             ? workspace.profiles.optJSONObject(0).optString("id")
                                             : "")
                                     : workspace.selectedEnvironment;
-                if (manager && !dirty && !editingConfig()) renderManager();
+                if (manager && !editingConfig()) renderManager();
                 else if (!manager) renderWorkspace();
                 renderHeader();
                 break;
@@ -360,61 +339,88 @@ public final class MainActivity extends Activity {
                         .setView(scroll)
                         .setNegativeButton(Ui.t("完成", "Done"), null)
                         .create();
-        for (Workspace.Tab tab : workspace.tabs) {
-            LinearLayout row = Ui.row(this);
-            row.setBackground(
+        LinearLayout pair = null;
+        for (int n = 0; n < workspace.tabs.size(); n++) {
+            Workspace.Tab tab = workspace.tabs.get(n);
+            if (n % 2 == 0) {
+                pair = Ui.row(this);
+                list.addView(pair);
+            }
+            LinearLayout card = Ui.column(this);
+            Ui.pad(card, 9);
+            card.setBackground(
                     Ui.shape(
                             this,
-                            tab == workspace.selected ? palette.soft : palette.card,
-                            palette.line,
-                            10));
+                            palette.card,
+                            tab == workspace.selected ? palette.accent : palette.line,
+                            12));
+            LinearLayout.LayoutParams tile = new LinearLayout.LayoutParams(0, -2, 1);
+            tile.setMargins(4, 5, 4, 5);
+            pair.addView(card, tile);
+            LinearLayout top = Ui.row(this);
+            card.addView(top);
             TextView title =
-                    Ui.text(this, (tab.browser ? "◎  " : "›_  ") + tab.title, 15, palette.text);
-            Ui.pad(title, 12);
-            row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-            title.setOnClickListener(
+                    Ui.text(this, (tab.browser ? "◎  " : "›_  ") + tab.title, 14, palette.text);
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+            top.addView(
+                    Ui.iconButton(
+                            this,
+                            "close",
+                            Ui.t("关闭标签页", "Close tab"),
+                            palette,
+                            () -> {
+                                dialog.dismiss();
+                                workspace.close(tab);
+                                showOverview();
+                            }));
+            card.addView(Ui.line(this, palette));
+            View page = pages.get(tab.key);
+            String preview =
+                    page instanceof BrowserPane
+                            ? ((BrowserPane) page).preview()
+                            : page instanceof TerminalPane
+                                    ? ((TerminalPane) page).state.getText().toString()
+                                    : tab.title;
+            TextView info = Ui.text(this, preview, 13, palette.muted);
+            Ui.pad(info, 8);
+            card.addView(info, new LinearLayout.LayoutParams(-1, Ui.dp(this, 74)));
+            card.setOnClickListener(
                     v -> {
                         dialog.dismiss();
                         workspace.select(tab);
                     });
             if (canSplit() && tab != workspace.selected) {
-                row.addView(
+                LinearLayout placement = Ui.row(this);
+                card.addView(placement);
+                placement.addView(
                         Ui.button(
                                 this,
                                 Ui.t("并排", "Split"),
                                 palette,
                                 false,
                                 () -> {
-                                    floating = false;
                                     companion = tab;
+                                    floating = false;
                                     dialog.dismiss();
                                     renderWorkspace();
                                 }));
-                row.addView(
+                placement.addView(
                         Ui.button(
                                 this,
                                 Ui.t("浮窗", "Float"),
                                 palette,
                                 false,
                                 () -> {
-                                    floating = true;
                                     companion = tab;
+                                    floating = true;
                                     dialog.dismiss();
                                     renderWorkspace();
                                 }));
             }
-            row.addView(
-                    Ui.iconButton(
-                            this,
-                            "close",
-                            Ui.t("关闭", "Close"),
-                            palette,
-                            () -> {
-                                dialog.dismiss();
-                                workspace.close(tab);
-                            }));
-            list.addView(row);
-            gap(list, 6);
+            if (n == workspace.tabs.size() - 1 && n % 2 == 0)
+                pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         }
         if (companion != null)
             list.addView(
@@ -469,13 +475,6 @@ public final class MainActivity extends Activity {
                 .setOnMenuItemClickListener(
                         i -> {
                             workspace.browser();
-                            return true;
-                        });
-        menu.getMenu()
-                .add(Ui.t("新建环境", "New environment"))
-                .setOnMenuItemClickListener(
-                        i -> {
-                            create();
                             return true;
                         });
         menu.show();
@@ -701,16 +700,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showManager(boolean settings) {
-        if (dirty) {
-            discard(
-                    () -> {
-                        this.settings = settings;
-                        manager = true;
-                        renderHeader();
-                        renderManager();
-                    });
-            return;
-        }
+        if (configForm != null) configForm.flush();
         this.settings = settings;
         manager = true;
         if (workspace.profile(environment) == null) environment = workspace.selectedEnvironment;
@@ -729,62 +719,9 @@ public final class MainActivity extends Activity {
     }
 
     private void discard(Runnable action) {
-        if (dirty && !saveDraft(true)) return;
-        dirty = false;
-        editorDraft = null;
+        if (configForm != null && !configForm.flush()) return;
+        configForm = null;
         action.run();
-    }
-
-    private boolean saveDraft(boolean showError) {
-        workspace.main.removeCallbacks(autosave);
-        if (!dirty || !editingConfig()) return true;
-        String title = name.getText().toString().trim();
-        String path = shell.getText().toString().trim();
-        String directory = cwd.getText().toString().trim();
-        int cpu = number(cpus), mib = number(memory);
-        EditText invalid =
-                title.isEmpty() || title.codePointCount(0, title.length()) > 80
-                        ? name
-                        : cpu < 1 || cpu > 32
-                                ? cpus
-                                : mib < 128 || mib > 8192
-                                        ? memory
-                                        : !path.isEmpty() && !path.startsWith("/")
-                                                ? shell
-                                                : !directory.isEmpty() && !directory.startsWith("/")
-                                                        ? cwd
-                                                        : null;
-        if (invalid != null) {
-            if (showError) {
-                invalid.requestFocus();
-                invalid.setError(Ui.t("请检查此项", "Check this value"));
-            }
-            return false;
-        }
-        String id = environment;
-        long revision = editVersion;
-        workspace.update(
-                id,
-                title,
-                cpu,
-                mib,
-                path,
-                directory,
-                () -> {
-                    if (revision == editVersion && id.equals(environment)) {
-                        dirty = false;
-                        editorDraft = null;
-                    }
-                });
-        return true;
-    }
-
-    private int number(EditText field) {
-        try {
-            return Integer.parseInt(field.getText().toString());
-        } catch (NumberFormatException invalid) {
-            return -1;
-        }
     }
 
     private void renderManager() {
@@ -1131,50 +1068,8 @@ public final class MainActivity extends Activity {
                             palette.muted);
             content.addView(note);
         } else {
-            TextView note =
-                    Ui.text(
-                            this,
-                            Ui.t(
-                                    "停止环境后可修改资源和启动配置。",
-                                    "Stop the environment to edit resources and startup settings."),
-                            13,
-                            palette.muted);
-            content.addView(note);
-            gap(content, 20);
-            LinearLayout card = card(content, Ui.t("基本配置", "Configuration"));
-            name = field(card, Ui.t("名称", "Name"), draft(0, profile.optString("name")), false);
-            cpus =
-                    field(
-                            card,
-                            Ui.t("处理器数量 · 1–32", "Processors · 1–32"),
-                            draft(1, "" + profile.optInt("cpus")),
-                            true);
-            memory =
-                    field(
-                            card,
-                            Ui.t("内存上限 · MiB", "Memory limit · MiB"),
-                            draft(2, "" + profile.optInt("memory_mib")),
-                            true);
-            card = card(content, Ui.t("终端会话", "Terminal session"));
-            shell =
-                    field(
-                            card,
-                            Ui.t("Shell 路径 · 留空使用默认值", "Shell path · blank for default"),
-                            draft(3, profile.optString("shell")),
-                            false);
-            cwd =
-                    field(
-                            card,
-                            Ui.t("工作目录 · 留空使用主目录", "Working directory · blank for home"),
-                            draft(4, profile.optString("cwd")),
-                            false);
-            boolean editable =
-                    !Arrays.asList("running", "starting", "stopping")
-                            .contains(profile.optString("phase"));
-            for (EditText input : new EditText[] {name, cpus, memory, shell, cwd})
-                input.setEnabled(editable);
-
-            dirty = editorDraft != null && editorEnvironment.equals(environment);
+            configForm = new ConfigForm(this, workspace, palette, id, !active, content);
+            configForm.load();
         }
     }
 
@@ -1316,12 +1211,6 @@ public final class MainActivity extends Activity {
         for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
     }
 
-    private String draft(int index, String fallback) {
-        return editorDraft != null && editorEnvironment.equals(environment)
-                ? editorDraft[index]
-                : fallback;
-    }
-
     private void renderSettings(LinearLayout container) {
         TextView title = Ui.text(this, Ui.t("通用设置", "General"), 23, palette.text);
         title.setTypeface(null, Typeface.BOLD);
@@ -1459,93 +1348,27 @@ public final class MainActivity extends Activity {
         discard(this::showCreate);
     }
 
+    private CreateSheet creation;
+
     private void showCreate() {
-        LinearLayout fields = Ui.column(this);
-        Ui.pad(fields, 22);
-        EditText input = new EditText(this);
-        input.setSingleLine();
-        input.setHint(Ui.t("环境名称", "Environment name"));
-        input.setTextColor(palette.text);
-        input.setText("Alpine");
-        fields.addView(input);
-        TextView caption =
-                Ui.text(
-                        this,
-                        Ui.t("选择 ARM64 Linux 发行版", "Choose an ARM64 Linux distribution"),
-                        13,
-                        palette.muted);
-        gap(fields, 18);
-        fields.addView(caption);
-        Spinner spinner = new Spinner(this);
-        ArrayList<String> options = new ArrayList<>();
-        for (int i = 0; i < workspace.images.length(); i++) {
-            JSONObject image = workspace.images.optJSONObject(i);
-            options.add(image.optString("name") + " · " + image.optString("version"));
-        }
-        options.add(Ui.t("导入 rootfs 压缩包…", "Import a rootfs archive…"));
-        spinner.setAdapter(
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, options));
-        fields.addView(spinner);
-        TextView detail =
-                Ui.text(
-                        this,
-                        Ui.t(
-                                "文件保存在应用的私有存储中。发行版将在创建时下载。",
-                                "Files stay in the app’s private storage. The distribution is"
-                                        + " downloaded when created."),
-                        12,
-                        palette.muted);
-        gap(fields, 14);
-        fields.addView(detail);
-        AlertDialog dialog =
-                new AlertDialog.Builder(this)
-                        .setTitle(Ui.t("新建环境", "New environment"))
-                        .setView(fields)
-                        .setNegativeButton(Ui.t("取消", "Cancel"), null)
-                        .setPositiveButton(Ui.t("创建", "Create"), null)
-                        .create();
-        dialog.setOnShowListener(
-                d ->
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                                .setOnClickListener(
-                                        v -> {
-                                            String title = input.getText().toString().trim();
-                                            if (title.isEmpty()) {
-                                                input.setError(Ui.t("请输入环境名称", "Enter a name"));
-                                                return;
-                                            }
-                                            int index = spinner.getSelectedItemPosition();
-                                            dialog.dismiss();
-                                            if (index == workspace.images.length()) {
-                                                pendingName = title;
-                                                Intent pick =
-                                                        new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                                                pick.addCategory(Intent.CATEGORY_OPENABLE);
-                                                pick.setType("*/*");
-                                                startActivityForResult(pick, IMPORT_ROOTFS);
-                                            } else
-                                                workspace.create(
-                                                        title,
-                                                        workspace.images.optJSONObject(index),
-                                                        null);
-                                        }));
-        dialog.show();
+        creation = new CreateSheet(this, workspace, palette);
+        creation.show();
     }
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (creation != null && (request == CreateSheet.TOML || request == CreateSheet.ARCHIVE)) {
+            if (result == RESULT_OK && data != null && data.getData() != null)
+                creation.picked(request, data.getData());
+            return;
+        }
         if ((request == IMPORT_FILE || request == EXPORT_FILE)
                 && result == RESULT_OK
                 && data != null
                 && data.getData() != null) {
             transferFile(request, data.getData());
             return;
-        }
-        if (request == IMPORT_ROOTFS && result == RESULT_OK && data != null) {
-            Uri uri = data.getData();
-            if (uri != null && pendingName != null) workspace.create(pendingName, null, uri);
-            pendingName = null;
         }
     }
 
@@ -1631,36 +1454,6 @@ public final class MainActivity extends Activity {
         return v;
     }
 
-    private EditText field(LinearLayout card, String label, String value, boolean numeric) {
-        card.addView(Ui.text(this, label, 12, palette.muted));
-        EditText edit = new EditText(this);
-        edit.setTextColor(palette.text);
-        edit.setTextSize(15);
-        edit.setSingleLine(true);
-        if (numeric) edit.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
-        edit.setText(value);
-        edit.setTag(label);
-        edit.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 10), 0);
-        edit.setBackground(Ui.shape(this, palette.background, palette.line, 7));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 44));
-        lp.setMargins(0, Ui.dp(this, 6), 0, Ui.dp(this, 16));
-        card.addView(edit, lp);
-        edit.addTextChangedListener(
-                new TextWatcher() {
-                    public void beforeTextChanged(CharSequence s, int a, int c, int f) {}
-
-                    public void onTextChanged(CharSequence s, int a, int b, int c) {
-                        dirty = true;
-                        editVersion++;
-                        workspace.main.removeCallbacks(autosave);
-                        workspace.main.postDelayed(autosave, 400);
-                    }
-
-                    public void afterTextChanged(Editable e) {}
-                });
-        return edit;
-    }
-
     private void label(LinearLayout parent, String text) {
         TextView label = Ui.text(this, text, 11, palette.muted);
         label.setTypeface(null, Typeface.BOLD);
@@ -1679,6 +1472,8 @@ public final class MainActivity extends Activity {
                 return "Alpine Linux";
             case "debian":
                 return "Debian";
+            case "android":
+                return "Android";
             default:
                 return Ui.t("自定义 Linux", "Custom Linux");
         }

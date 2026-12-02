@@ -96,8 +96,6 @@ final class TerminalPane extends LinearLayout {
         keyboardToggle.setGravity(Gravity.CENTER);
         keyboardToggle.setContentDescription(Ui.t("切换软键盘", "Toggle software keyboard"));
         keyboardToggle.setOnClickListener(v -> toggleKeyboard());
-        statusBar.addView(
-                keyboardToggle, new LayoutParams(Ui.dp(activity, 48), Ui.dp(activity, 44)));
         addView(statusBar);
         web =
                 new WebView(activity) {
@@ -194,7 +192,7 @@ final class TerminalPane extends LinearLayout {
         LinearLayout keys = Ui.row(activity);
         keys.setPadding(Ui.dp(activity, 5), 0, Ui.dp(activity, 5), 0);
         addKey(keys, "Esc", "\u001b");
-        addKey(keys, "Tab", "\t");
+
         control =
                 key(
                         keys,
@@ -209,25 +207,84 @@ final class TerminalPane extends LinearLayout {
                                                             ? Color.rgb(228, 155, 119)
                                                             : Color.rgb(192, 199, 210));
                                         }));
-        addKey(keys, "↑", "\u001b[A");
-        addKey(keys, "↓", "\u001b[B");
+        addKey(keys, "⇥", "\t");
+        for (String symbol : new String[] {"~", "|", "/", "-"}) addKey(keys, symbol, symbol);
+        String[] functionCodes = {
+            "OP", "OQ", "OR", "OS", "[15~", "[17~", "[18~", "[19~", "[20~", "[21~"
+        };
+        for (int i = 0; i < functionCodes.length; i++)
+            addKey(keys, "F" + (i + 1), "\u001b" + functionCodes[i]);
         addKey(keys, "←", "\u001b[D");
+        addKey(keys, "↓", "\u001b[B");
+        addKey(keys, "↑", "\u001b[A");
         addKey(keys, "→", "\u001b[C");
-        addKey(keys, "Home", "\u001b[H");
-        addKey(keys, "End", "\u001b[F");
-        key(keys, Ui.t("粘贴", "Paste"), this::paste);
+        TextView mouse = key(keys, "◉", () -> {});
+        mouse.setContentDescription(Ui.t("终端鼠标模式", "Terminal mouse mode"));
+        mouse.setSelected(true);
+        mouse.setOnClickListener(
+                v -> {
+                    mouse.setSelected(!mouse.isSelected());
+                    mouse.setAlpha(mouse.isSelected() ? 1f : .55f);
+                    web.evaluateJavascript("trames.mouse(" + mouse.isSelected() + ")", null);
+                });
+        TextView more = key(keys, "⌨⋯", () -> showExtended(keys));
+        more.setContentDescription(Ui.t("扩展功能键", "Extended keys"));
         scroll.addView(keys);
-        scroll.setTag("keyboard-accessory");
-        addView(scroll, new LayoutParams(-1, Ui.dp(activity, 44)));
+        LinearLayout row = Ui.row(activity);
+        row.setTag("keyboard-accessory");
+        scroll.addOnLayoutChangeListener(
+                (v, l, t, r, b, ol, ot, or, ob) -> {
+                    int available = r - l - keys.getPaddingLeft() - keys.getPaddingRight();
+                    int width =
+                            Math.max(
+                                    Ui.dp(activity, 44),
+                                    available / keys.getChildCount() - 2 * Ui.dp(activity, 3));
+                    for (int i = 0; i < keys.getChildCount(); i++) {
+                        View k = keys.getChildAt(i);
+                        LayoutParams params = (LayoutParams) k.getLayoutParams();
+                        if (params.width != width) {
+                            params.width = width;
+                            k.setLayoutParams(params);
+                        }
+                    }
+                });
+        row.addView(scroll, new LayoutParams(0, -1, 1));
+        row.addView(keyboardToggle, new LayoutParams(Ui.dp(activity, 44), -1));
+        addView(row, new LayoutParams(-1, Ui.dp(activity, 44)));
         web.loadUrl("file:///android_asset/terminal/index.html");
         main.post(poll);
+    }
+
+    private void showExtended(View anchor) {
+        PopupMenu menu = new PopupMenu(getContext(), anchor);
+        String[] labels = {
+            "Home", "End", "Insert", "Delete", "PgUp", "PgDn", "F1", "F2", "F3", "F4", "F5", "F6",
+            "F7", "F8", "F9", "F10", "F11", "F12"
+        };
+        String[] codes = {
+            "[H", "[F", "[2~", "[3~", "[5~", "[6~", "OP", "OQ", "OR", "OS", "[15~", "[17~", "[18~",
+            "[19~", "[20~", "[21~", "[23~", "[24~"
+        };
+        for (int i = 0; i < labels.length; i++) {
+            String sequence = "\u001b" + codes[i];
+            menu.getMenu()
+                    .add(labels[i])
+                    .setOnMenuItemClickListener(
+                            item -> {
+                                web.evaluateJavascript(
+                                        "trames.key(" + JSONObject.quote(sequence) + ")", null);
+                                focusTerminal();
+                                return true;
+                            });
+        }
+        menu.show();
     }
 
     private TextView key(LinearLayout parent, String text, Runnable action) {
         TextView key = Ui.text(getContext(), text, 13, Color.rgb(192, 199, 210));
         key.setGravity(Gravity.CENTER);
         key.setMinWidth(Ui.dp(getContext(), 44));
-        key.setPadding(Ui.dp(getContext(), 12), 0, Ui.dp(getContext(), 12), 0);
+        key.setPadding(Ui.dp(getContext(), 4), 0, Ui.dp(getContext(), 4), 0);
         key.setContentDescription(text);
         key.setBackground(Ui.shape(getContext(), Color.rgb(35, 40, 49), 0, 5));
         LayoutParams params = new LayoutParams(-2, Ui.dp(getContext(), 34));

@@ -17,7 +17,10 @@ Android document picker and the guest directory `/mnt/Android/Shared`.
 Each terminal offers Direct keys (character events) and Text input (IME
 composition for Chinese/Unicode), with a persistent one-tap mode switch.
 Alpine and Debian images come from Runtime's pinned checksummed sources; custom
-rootfs archives can be imported with Android's document picker. The shared
+rootfs archives and TOML configurations can be imported with Android's document picker.
+Debian offers minimal, standard and development packages and shell or systemd boot.
+Selecting Android accepts an ARM64 adapter package, downloads its pinned Waydroid
+inputs and installs the image before the Android init boot path becomes available. The shared
 Session runs under the ordinary app UID with app-private persistent storage,
 PTYs and host networking. Backgrounding pauses guest execution; returning resumes
 it. Closing a terminal does not erase its environment.
@@ -28,8 +31,8 @@ required. See [Windows setup](docs/windows.md), [macOS setup](docs/macos.md),
 [execution design](docs/execution.md) and [workspace acceptance](docs/validation/android-workspace-20261128.md) and
 [Alpine networking](docs/validation/android-network-20261129.md).
 
-Guest graphical sessions, GPU/audio/video adapters, Android directory sharing,
-systemd and Docker are not part of this application milestone.
+Guest desktop display and host GPU/audio/video adapters are still pending on Android.
+The Android guest boot path and Debian systemd provisioning require runtime acceptance.
 
 ```powershell
 git clone --recurse-submodules https://github.com/project-trames/trames-android.git
