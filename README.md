@@ -8,7 +8,12 @@ executable bytes are never rewritten.
 
 The native Android workspace follows the iPad app: environment management,
 terminal and browser tabs, a narrow-screen manager and a wide-screen sidebar,
-resource/session configuration, light/dark themes and keyboard controls.
+autosaved resource/session configuration, light/dark themes and keyboard controls.
+The tab count opens the overview. On wide screens a terminal or browser can sit
+beside the active tab or open in a draggable floating window. Each environment
+has session activity, clipboard shortcut preferences and a host/isolated network
+mode. With an environment stopped, Files & sharing transfers files between the
+Android document picker and the guest directory `/mnt/Android/Shared`.
 Each terminal offers Direct keys (character events) and Text input (IME
 composition for Chinese/Unicode), with a persistent one-tap mode switch.
 Alpine and Debian images come from Runtime's pinned checksummed sources; custom

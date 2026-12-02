@@ -448,7 +448,7 @@ final class WorkspaceAcceptance {
                     () -> {
                         EditText input = nameField();
                         if (input == null) throw new IllegalStateException("No configuration form");
-                        input.setText("未保存的名称 😀");
+                        input.setText("自动保存的名称 😀");
                         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
                         return null;
                     });
@@ -461,7 +461,7 @@ final class WorkspaceAcceptance {
                                             activity.getResources().getConfiguration().orientation
                                                             == Configuration.ORIENTATION_LANDSCAPE
                                                     && nameField() != null
-                                                    && "未保存的名称 😀"
+                                                    && "自动保存的名称 😀"
                                                             .contentEquals(nameField().getText())));
             screenshot("environment-landscape");
             main(
@@ -478,12 +478,13 @@ final class WorkspaceAcceptance {
                                             activity.getResources().getConfiguration().orientation
                                                             == Configuration.ORIENTATION_PORTRAIT
                                                     && nameField() != null
-                                                    && "未保存的名称 😀"
+                                                    && "自动保存的名称 😀"
                                                             .contentEquals(nameField().getText())));
             click("完成", "Done");
-            click("放弃更改", "Discard");
-            if (profile(environmentName) == null)
-                throw new IllegalStateException("Discard changed durable configuration");
+            until("configuration autosaved", 10000, () -> {
+                JSONObject saved = profile("自动保存的名称 😀");
+                return saved != null && id.equals(saved.optString("id"));
+            });
             manager();
             clickTag("open-environment");
             Thread.sleep(800);

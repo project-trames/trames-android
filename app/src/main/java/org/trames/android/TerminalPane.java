@@ -92,6 +92,12 @@ final class TerminalPane extends LinearLayout {
                     focusTerminal();
                 });
         statusBar.addView(inputMode, new LayoutParams(-2, Ui.dp(activity, 32)));
+        TextView keyboardToggle = Ui.text(activity, "⌨", 20, Color.rgb(228, 155, 119));
+        keyboardToggle.setGravity(Gravity.CENTER);
+        keyboardToggle.setContentDescription(Ui.t("切换软键盘", "Toggle software keyboard"));
+        keyboardToggle.setOnClickListener(v -> toggleKeyboard());
+        statusBar.addView(
+                keyboardToggle, new LayoutParams(Ui.dp(activity, 48), Ui.dp(activity, 44)));
         addView(statusBar);
         web =
                 new WebView(activity) {
@@ -250,6 +256,17 @@ final class TerminalPane extends LinearLayout {
         if (ready) web.evaluateJavascript("trames.focus()", null);
     }
 
+    private void toggleKeyboard() {
+        WindowInsets insets = getRootWindowInsets();
+        if (insets != null && insets.isVisible(WindowInsets.Type.ime())) {
+            getContext()
+                    .getSystemService(InputMethodManager.class)
+                    .hideSoftInputFromWindow(web.getWindowToken(), 0);
+        } else {
+            keyboard();
+        }
+    }
+
     void keyboard() {
         focusTerminal();
         web.postDelayed(
@@ -285,7 +302,24 @@ final class TerminalPane extends LinearLayout {
                         : GONE);
     }
 
+    private boolean clipboardAllowed() {
+        boolean enabled =
+                getContext()
+                        .getSharedPreferences("interop", 0)
+                        .getBoolean("clipboard-" + tab.environment, true);
+        if (!enabled)
+            Toast.makeText(
+                            getContext(),
+                            Ui.t(
+                                    "此环境已关闭剪贴板快捷键",
+                                    "Clipboard shortcuts are disabled for this environment"),
+                            Toast.LENGTH_SHORT)
+                    .show();
+        return enabled;
+    }
+
     void copy() {
+        if (!clipboardAllowed()) return;
         if (!ready) return;
         web.evaluateJavascript(
                 "trames.selection()",
@@ -303,6 +337,7 @@ final class TerminalPane extends LinearLayout {
     }
 
     void copyScreen() {
+        if (!clipboardAllowed()) return;
         if (!ready) return;
         web.evaluateJavascript(
                 "trames.text()",
@@ -318,6 +353,7 @@ final class TerminalPane extends LinearLayout {
     }
 
     void paste() {
+        if (!clipboardAllowed()) return;
         ClipboardManager clipboard =
                 (ClipboardManager) getContext().getSystemService(Context.CLIPBOARD_SERVICE);
         if (ready && clipboard.hasPrimaryClip()) {

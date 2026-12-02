@@ -13,6 +13,7 @@ import android.widget.*;
 
 import org.json.*;
 
+import java.io.*;
 import java.util.*;
 
 /** The iPad workspace model, presented with Android views and Android IME/insets. */
@@ -26,6 +27,18 @@ public final class MainActivity extends Activity {
     private TextView statusLabel;
     private EditText name, cpus, memory, shell, cwd;
     private String pendingName;
+    private String transferEnvironment, exportName;
+    private static final int IMPORT_FILE = 71, EXPORT_FILE = 72;
+    private Workspace.Tab companion;
+    private boolean floating;
+    private float windowX = .85f, windowY = .12f;
+    private long editVersion;
+    private final Runnable autosave = () -> saveDraft(false);
+
+    private boolean editingConfig() {
+        return manager && !settings && "configuration".equals(detailTab) && name != null;
+    }
+
     private String[] editorDraft;
     private String editorEnvironment = "";
     private static final int IMPORT_ROOTFS = 70;
@@ -39,6 +52,8 @@ public final class MainActivity extends Activity {
             settings = state.getBoolean("settings");
             environment = state.getString("environment", "");
             detailTab = state.getString("detail", "overview");
+            transferEnvironment = state.getString("transferEnvironment");
+            exportName = state.getString("exportName");
             pendingName = state.getString("pending-import-name");
         }
         workspace.listener = this::changed;
@@ -62,6 +77,8 @@ public final class MainActivity extends Activity {
         out.putBoolean("settings", settings);
         out.putString("environment", environment);
         out.putString("detail", detailTab);
+        out.putString("transferEnvironment", transferEnvironment);
+        out.putString("exportName", exportName);
         out.putString("pending-import-name", pendingName);
     }
 
@@ -83,6 +100,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
+        if (dirty) saveDraft(false);
         if (!isChangingConfigurations()) {
             workspace.lifecycle(true);
             for (View p : pages.values())
@@ -93,6 +111,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        workspace.main.removeCallbacks(autosave);
         workspace.listener = null;
         for (View p : pages.values()) dispose(p);
         pages.clear();
@@ -157,7 +176,7 @@ public final class MainActivity extends Activity {
                                             ? workspace.profiles.optJSONObject(0).optString("id")
                                             : "")
                                     : workspace.selectedEnvironment;
-                if (manager && !dirty) renderManager();
+                if (manager && !dirty && !editingConfig()) renderManager();
                 else if (!manager) renderWorkspace();
                 renderHeader();
                 break;
@@ -231,49 +250,65 @@ public final class MainActivity extends Activity {
             header.addView(Ui.button(this, Ui.t("完成", "Done"), palette, false, this::leaveManager));
             return;
         }
-        HorizontalScrollView tabs = new HorizontalScrollView(this);
-        tabs.setHorizontalScrollBarEnabled(false);
-        LinearLayout strip = Ui.row(this);
-        if (workspace.tabs.isEmpty())
-            strip.addView(Ui.text(this, Ui.t("工作空间", "Workspace"), 13, palette.muted));
-        for (Workspace.Tab tab : workspace.tabs) {
-            LinearLayout item = Ui.row(this);
-            item.setTag("tab-" + tab.key);
-            item.setBackground(
-                    Ui.shape(
-                            this,
-                            workspace.selected == tab ? palette.soft : Color.TRANSPARENT,
-                            0,
-                            8));
-            TextView title =
-                    Ui.text(
-                            this,
-                            (tab.browser ? "◎  " : "›_  ") + tab.title,
-                            13,
-                            workspace.selected == tab ? palette.accent : palette.muted);
-            title.setSingleLine();
-            title.setMaxWidth(Ui.dp(this, 205));
-            title.setPadding(Ui.dp(this, 10), 0, 0, 0);
-            title.setOnClickListener(v -> workspace.select(tab));
-            title.setOnLongClickListener(
-                    v -> {
-                        tabMenu(v, tab);
-                        return true;
-                    });
-            item.addView(title, new LinearLayout.LayoutParams(-2, Ui.dp(this, 42)));
-            item.addView(
-                    Ui.iconButton(
-                            this,
-                            "close",
-                            Ui.t("关闭标签页", "Close tab"),
-                            palette,
-                            () -> workspace.close(tab)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-            lp.setMargins(0, 0, Ui.dp(this, 4), 0);
-            strip.addView(item, lp);
+        boolean compact = getResources().getConfiguration().screenWidthDp < 600;
+        brand.setText(compact ? "TRAMES ▾" : "TRAMES");
+        brand.setOnClickListener(v -> showTabList(v));
+        if (compact) {
+            header.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
+        } else {
+            HorizontalScrollView tabs = new HorizontalScrollView(this);
+            tabs.setHorizontalScrollBarEnabled(false);
+            LinearLayout strip = Ui.row(this);
+            if (workspace.tabs.isEmpty())
+                strip.addView(Ui.text(this, Ui.t("工作空间", "Workspace"), 13, palette.muted));
+            for (Workspace.Tab tab : workspace.tabs) {
+                LinearLayout item = Ui.row(this);
+                item.setTag("tab-" + tab.key);
+                item.setBackground(
+                        Ui.shape(
+                                this,
+                                workspace.selected == tab ? palette.soft : Color.TRANSPARENT,
+                                0,
+                                8));
+                TextView title =
+                        Ui.text(
+                                this,
+                                (tab.browser ? "◎  " : "›_  ") + tab.title,
+                                13,
+                                workspace.selected == tab ? palette.accent : palette.muted);
+                title.setSingleLine();
+                title.setMaxWidth(Ui.dp(this, 205));
+                title.setPadding(Ui.dp(this, 10), 0, 0, 0);
+                title.setOnClickListener(v -> workspace.select(tab));
+                title.setOnLongClickListener(
+                        v -> {
+                            tabMenu(v, tab);
+                            return true;
+                        });
+                item.addView(title, new LinearLayout.LayoutParams(-2, Ui.dp(this, 42)));
+                item.addView(
+                        Ui.iconButton(
+                                this,
+                                "close",
+                                Ui.t("关闭标签页", "Close tab"),
+                                palette,
+                                () -> workspace.close(tab)));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+                lp.setMargins(0, 0, Ui.dp(this, 4), 0);
+                strip.addView(item, lp);
+            }
+            tabs.addView(strip);
+            header.addView(tabs, new LinearLayout.LayoutParams(0, -1, 1));
         }
-        tabs.addView(strip);
-        header.addView(tabs, new LinearLayout.LayoutParams(0, -1, 1));
+        TextView count =
+                Ui.button(
+                        this,
+                        String.valueOf(workspace.tabs.size()),
+                        palette,
+                        false,
+                        this::showOverview);
+        count.setContentDescription(Ui.t("标签总览", "Tab overview"));
+        header.addView(count);
         View tools =
                 Ui.iconButton(
                         this,
@@ -292,6 +327,132 @@ public final class MainActivity extends Activity {
                         () -> newMenu(header.getChildAt(header.getChildCount() - 1)));
         add.setTag("session-actions");
         header.addView(add);
+    }
+
+    private void showTabList(View anchor) {
+        if (workspace.tabs.isEmpty()) {
+            newMenu(anchor);
+            return;
+        }
+        PopupMenu menu = new PopupMenu(this, anchor);
+        for (Workspace.Tab tab : workspace.tabs) {
+            menu.getMenu()
+                    .add(tab.title)
+                    .setCheckable(true)
+                    .setChecked(tab == workspace.selected)
+                    .setOnMenuItemClickListener(
+                            item -> {
+                                workspace.select(tab);
+                                return true;
+                            });
+        }
+        menu.show();
+    }
+
+    private void showOverview() {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout list = Ui.column(this);
+        Ui.pad(list, 16);
+        scroll.addView(list);
+        AlertDialog dialog =
+                new AlertDialog.Builder(this)
+                        .setTitle(Ui.t("标签总览", "Tab overview"))
+                        .setView(scroll)
+                        .setNegativeButton(Ui.t("完成", "Done"), null)
+                        .create();
+        for (Workspace.Tab tab : workspace.tabs) {
+            LinearLayout row = Ui.row(this);
+            row.setBackground(
+                    Ui.shape(
+                            this,
+                            tab == workspace.selected ? palette.soft : palette.card,
+                            palette.line,
+                            10));
+            TextView title =
+                    Ui.text(this, (tab.browser ? "◎  " : "›_  ") + tab.title, 15, palette.text);
+            Ui.pad(title, 12);
+            row.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+            title.setOnClickListener(
+                    v -> {
+                        dialog.dismiss();
+                        workspace.select(tab);
+                    });
+            if (canSplit() && tab != workspace.selected) {
+                row.addView(
+                        Ui.button(
+                                this,
+                                Ui.t("并排", "Split"),
+                                palette,
+                                false,
+                                () -> {
+                                    floating = false;
+                                    companion = tab;
+                                    dialog.dismiss();
+                                    renderWorkspace();
+                                }));
+                row.addView(
+                        Ui.button(
+                                this,
+                                Ui.t("浮窗", "Float"),
+                                palette,
+                                false,
+                                () -> {
+                                    floating = true;
+                                    companion = tab;
+                                    dialog.dismiss();
+                                    renderWorkspace();
+                                }));
+            }
+            row.addView(
+                    Ui.iconButton(
+                            this,
+                            "close",
+                            Ui.t("关闭", "Close"),
+                            palette,
+                            () -> {
+                                dialog.dismiss();
+                                workspace.close(tab);
+                            }));
+            list.addView(row);
+            gap(list, 6);
+        }
+        if (companion != null)
+            list.addView(
+                    Ui.button(
+                            this,
+                            Ui.t("单窗口", "Single window"),
+                            palette,
+                            false,
+                            () -> {
+                                companion = null;
+                                dialog.dismiss();
+                                renderWorkspace();
+                            }));
+        list.addView(
+                Ui.button(
+                        this,
+                        Ui.t("新建终端", "New terminal"),
+                        palette,
+                        true,
+                        () -> {
+                            dialog.dismiss();
+                            chooseTerminal();
+                        }));
+        list.addView(
+                Ui.button(
+                        this,
+                        Ui.t("新建浏览器", "New browser"),
+                        palette,
+                        false,
+                        () -> {
+                            dialog.dismiss();
+                            workspace.browser();
+                        }));
+        dialog.show();
+    }
+
+    private boolean canSplit() {
+        return getResources().getConfiguration().screenWidthDp >= 600;
     }
 
     private void newMenu(View anchor) {
@@ -444,7 +605,9 @@ public final class MainActivity extends Activity {
             body.addView(empty, new LinearLayout.LayoutParams(-1, -1));
             return;
         }
-        FrameLayout canvas = new FrameLayout(this);
+        if (!workspace.tabs.contains(companion) || companion == workspace.selected)
+            companion = null;
+        LinearLayout canvas = Ui.row(this);
         for (Workspace.Tab tab : workspace.tabs) {
             View page = pages.get(tab.key);
             if (page == null) {
@@ -455,15 +618,86 @@ public final class MainActivity extends Activity {
                 pages.put(tab.key, page);
             }
             Ui.detach(page);
-            canvas.addView(page, new FrameLayout.LayoutParams(-1, -1));
-            page.setVisibility(tab == workspace.selected ? View.VISIBLE : View.GONE);
+            boolean visible = tab == workspace.selected || (canSplit() && tab == companion);
+            page.setVisibility(visible ? View.VISIBLE : View.GONE);
+            if (visible) {
+                LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(0, -1, 1);
+                if (tab == companion) size.setMarginEnd(Ui.dp(this, 2));
+                canvas.addView(page, tab == companion ? 0 : canvas.getChildCount(), size);
+            }
         }
-        body.addView(canvas, new LinearLayout.LayoutParams(-1, -1));
+        FrameLayout stage = new FrameLayout(this);
+        stage.addView(canvas, new FrameLayout.LayoutParams(-1, -1));
+        if (canSplit() && floating && companion != null) {
+            View page = pages.get(companion.key);
+            Ui.detach(page);
+            addFloatingWindow(stage, page);
+        }
+        body.addView(stage, new LinearLayout.LayoutParams(-1, -1));
         View selectedPage = pages.get(workspace.selected.key);
         if (selectedPage instanceof TerminalPane) {
             ((TerminalPane) selectedPage).applyPreferences();
             ((TerminalPane) selectedPage).focusTerminal();
         }
+    }
+
+    private void addFloatingWindow(FrameLayout stage, View page) {
+        LinearLayout window = Ui.column(this);
+        window.setBackground(Ui.shape(this, palette.card, palette.line, 12));
+        window.setClipToOutline(true);
+        window.setElevation(Ui.dp(this, 6));
+        LinearLayout bar = Ui.row(this);
+        TextView grip = Ui.text(this, "⠿  " + companion.title, 14, palette.accent);
+        Ui.pad(grip, 8);
+        bar.addView(grip, new LinearLayout.LayoutParams(0, -1, 1));
+        bar.addView(
+                Ui.button(
+                        this,
+                        Ui.t("收起", "Minimize"),
+                        palette,
+                        false,
+                        () -> {
+                            companion = null;
+                            renderWorkspace();
+                        }));
+        window.addView(bar, new LinearLayout.LayoutParams(-1, Ui.dp(this, 44)));
+        window.addView(page, new LinearLayout.LayoutParams(-1, 0, 1));
+        stage.addView(window, new FrameLayout.LayoutParams(1, 1));
+        stage.addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldL, oldT, oldR, oldB) -> {
+                    int width = right - left, height = bottom - top;
+                    int w = Math.round(width * .56f), h = Math.round(height * .70f);
+                    FrameLayout.LayoutParams size =
+                            (FrameLayout.LayoutParams) window.getLayoutParams();
+                    if (size.width != w || size.height != h) {
+                        size.width = w;
+                        size.height = h;
+                        window.setLayoutParams(size);
+                    }
+                    window.setTranslationX(windowX * (width - w));
+                    window.setTranslationY(windowY * (height - h));
+                });
+        grip.setOnTouchListener(
+                new View.OnTouchListener() {
+                    float dx, dy;
+
+                    public boolean onTouch(View v, MotionEvent event) {
+                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                            dx = event.getRawX() - window.getTranslationX();
+                            dy = event.getRawY() - window.getTranslationY();
+                            return true;
+                        }
+                        if (event.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                            int xmax = Math.max(1, stage.getWidth() - window.getWidth());
+                            int ymax = Math.max(1, stage.getHeight() - window.getHeight());
+                            windowX = Math.max(0, Math.min(1, (event.getRawX() - dx) / xmax));
+                            windowY = Math.max(0, Math.min(1, (event.getRawY() - dy) / ymax));
+                            window.setTranslationX(windowX * xmax);
+                            window.setTranslationY(windowY * ymax);
+                        }
+                        return true;
+                    }
+                });
     }
 
     private void showManager(boolean settings) {
@@ -495,22 +729,62 @@ public final class MainActivity extends Activity {
     }
 
     private void discard(Runnable action) {
-        if (!dirty) {
-            action.run();
-            return;
+        if (dirty && !saveDraft(true)) return;
+        dirty = false;
+        editorDraft = null;
+        action.run();
+    }
+
+    private boolean saveDraft(boolean showError) {
+        workspace.main.removeCallbacks(autosave);
+        if (!dirty || !editingConfig()) return true;
+        String title = name.getText().toString().trim();
+        String path = shell.getText().toString().trim();
+        String directory = cwd.getText().toString().trim();
+        int cpu = number(cpus), mib = number(memory);
+        EditText invalid =
+                title.isEmpty() || title.codePointCount(0, title.length()) > 80
+                        ? name
+                        : cpu < 1 || cpu > 32
+                                ? cpus
+                                : mib < 128 || mib > 8192
+                                        ? memory
+                                        : !path.isEmpty() && !path.startsWith("/")
+                                                ? shell
+                                                : !directory.isEmpty() && !directory.startsWith("/")
+                                                        ? cwd
+                                                        : null;
+        if (invalid != null) {
+            if (showError) {
+                invalid.requestFocus();
+                invalid.setError(Ui.t("请检查此项", "Check this value"));
+            }
+            return false;
         }
-        new AlertDialog.Builder(this)
-                .setTitle(Ui.t("有未保存的更改", "Unsaved changes"))
-                .setMessage(Ui.t("放弃这些更改？", "Discard these changes?"))
-                .setNegativeButton(Ui.t("继续编辑", "Keep editing"), null)
-                .setPositiveButton(
-                        Ui.t("放弃更改", "Discard"),
-                        (d, w) -> {
-                            dirty = false;
-                            editorDraft = null;
-                            action.run();
-                        })
-                .show();
+        String id = environment;
+        long revision = editVersion;
+        workspace.update(
+                id,
+                title,
+                cpu,
+                mib,
+                path,
+                directory,
+                () -> {
+                    if (revision == editVersion && id.equals(environment)) {
+                        dirty = false;
+                        editorDraft = null;
+                    }
+                });
+        return true;
+    }
+
+    private int number(EditText field) {
+        try {
+            return Integer.parseInt(field.getText().toString());
+        } catch (NumberFormatException invalid) {
+            return -1;
+        }
     }
 
     private void renderManager() {
@@ -661,9 +935,24 @@ public final class MainActivity extends Activity {
         container.addView(title);
         LinearLayout tabs = Ui.row(this);
         tabs.setPadding(Ui.dp(this, 22), 0, Ui.dp(this, 22), Ui.dp(this, 14));
-        for (String key : new String[] {"overview", "configuration"}) {
-            String text =
-                    key.equals("overview") ? Ui.t("概览", "Overview") : Ui.t("配置", "Configuration");
+        for (String key : new String[] {"overview", "configuration", "files", "host", "activity"}) {
+            String text;
+            switch (key) {
+                case "overview":
+                    text = Ui.t("概览", "Overview");
+                    break;
+                case "configuration":
+                    text = Ui.t("配置", "Configuration");
+                    break;
+                case "files":
+                    text = Ui.t("文件与共享", "Files & sharing");
+                    break;
+                case "host":
+                    text = Ui.t("宿主互通", "Host access");
+                    break;
+                default:
+                    text = Ui.t("活动", "Activity");
+            }
             TextView item =
                     Ui.text(this, text, 14, detailTab.equals(key) ? palette.accent : palette.muted);
             item.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
@@ -678,14 +967,108 @@ public final class MainActivity extends Activity {
                                     }));
             tabs.addView(item);
         }
-        container.addView(tabs);
+        HorizontalScrollView sectionScroll = new HorizontalScrollView(this);
+        sectionScroll.setHorizontalScrollBarEnabled(false);
+        sectionScroll.addView(tabs);
+        container.addView(sectionScroll);
         container.addView(Ui.line(this, palette));
         LinearLayout content = scroll(container);
+        String id = profile.optString("id");
+        boolean active =
+                Arrays.asList("running", "starting", "stopping")
+                        .contains(profile.optString("phase"));
+        if ("files".equals(detailTab)) {
+            if (active) {
+                LinearLayout info = card(content, "/mnt/Android/Shared");
+                info.addView(
+                        Ui.text(
+                                this,
+                                Ui.t(
+                                        "请先停止环境，再导入或导出文件。",
+                                        "Stop the environment to import or export files."),
+                                14,
+                                palette.muted));
+            } else sharedFiles(content, id);
+            return;
+        }
+        if ("host".equals(detailTab)) {
+            LinearLayout network = card(content, Ui.t("网络", "Network"));
+            Switch toggle = new Switch(this);
+            toggle.setText(Ui.t("使用宿主网络", "Use host network"));
+            toggle.setChecked("host".equals(profile.optString("network")));
+            toggle.setEnabled(!active);
+            network.addView(toggle);
+            if (active)
+                network.addView(
+                        Ui.text(
+                                this,
+                                Ui.t(
+                                        "停止环境后可修改网络模式。",
+                                        "Stop the environment to change network mode."),
+                                13,
+                                palette.muted));
+            toggle.setOnCheckedChangeListener(
+                    (button, checked) -> {
+                        toggle.setEnabled(false);
+                        workspace.perform(
+                                () -> {
+                                    try {
+                                        NativeBridge.request(
+                                                "network",
+                                                "id",
+                                                id,
+                                                "mode",
+                                                checked ? "host" : "none");
+                                    } finally {
+                                        workspace.refresh();
+                                    }
+                                });
+                    });
+            LinearLayout clipboard = card(content, Ui.t("剪贴板", "Clipboard"));
+            Switch access = new Switch(this);
+            access.setText(Ui.t("允许终端快捷键复制和粘贴", "Allow terminal copy and paste shortcuts"));
+            access.setChecked(
+                    getSharedPreferences("interop", 0).getBoolean("clipboard-" + id, true));
+            access.setOnCheckedChangeListener(
+                    (view, on) ->
+                            getSharedPreferences("interop", 0)
+                                    .edit()
+                                    .putBoolean("clipboard-" + id, on)
+                                    .apply());
+            clipboard.addView(access);
+            return;
+        }
+        if ("activity".equals(detailTab)) {
+            LinearLayout sessions = card(content, Ui.t("终端会话", "Terminal sessions"));
+            value(
+                    sessions,
+                    Ui.t("环境状态", "Environment status"),
+                    Ui.phase(profile.optString("phase")));
+            int count = 0;
+            for (Workspace.Tab tab : workspace.tabs)
+                if (id.equals(tab.environment)) {
+                    count++;
+                    sessions.addView(
+                            Ui.button(
+                                    this, tab.title, palette, false, () -> workspace.select(tab)));
+                }
+            value(sessions, Ui.t("打开的终端", "Open terminals"), String.valueOf(count));
+            sessions.addView(
+                    Ui.button(this, Ui.t("刷新", "Refresh"), palette, false, workspace::refresh));
+            return;
+        }
         if (detailTab.equals("overview")) {
             LinearLayout card = card(content, Ui.t("环境状态", "Environment"));
             statusLabel = value(card, Ui.t("状态", "Status"), Ui.phase(profile.optString("phase")));
             value(card, Ui.t("发行版", "Distribution"), imageName(profile.optString("distribution")));
             value(card, Ui.t("架构", "Architecture"), "ARM64");
+            value(card, "UUID", id).setTextIsSelectable(true);
+            value(
+                    card,
+                    Ui.t("网络", "Network"),
+                    "host".equals(profile.optString("network"))
+                            ? Ui.t("宿主网络", "Host network")
+                            : Ui.t("已隔离", "Isolated"));
             card = card(content, Ui.t("资源与会话", "Resources & Session"));
             value(card, Ui.t("处理器", "Processors"), profile.optInt("cpus") + " vCPU");
             value(card, Ui.t("内存上限", "Memory limit"), profile.optInt("memory_mib") + " MiB");
@@ -785,54 +1168,152 @@ public final class MainActivity extends Activity {
                             Ui.t("工作目录 · 留空使用主目录", "Working directory · blank for home"),
                             draft(4, profile.optString("cwd")),
                             false);
-            TextView save =
-                    Ui.button(
-                            this,
-                            Ui.t("保存配置", "Save configuration"),
-                            palette,
-                            true,
-                            () -> {
-                                try {
-                                    workspace.update(
-                                            profile.optString("id"),
-                                            name.getText().toString(),
-                                            Integer.parseInt(cpus.getText().toString()),
-                                            Integer.parseInt(memory.getText().toString()),
-                                            shell.getText().toString().trim(),
-                                            cwd.getText().toString().trim(),
-                                            () -> {
-                                                dirty = false;
-                                                editorDraft = null;
-                                                Toast.makeText(
-                                                                this,
-                                                                Ui.t(
-                                                                        "配置已保存",
-                                                                        "Configuration saved"),
-                                                                Toast.LENGTH_SHORT)
-                                                        .show();
-                                            });
-                                } catch (NumberFormatException e) {
-                                    new AlertDialog.Builder(this)
-                                            .setMessage(
-                                                    Ui.t(
-                                                            "请输入有效的处理器数量和内存大小。",
-                                                            "Enter valid processor and memory"
-                                                                    + " values."))
-                                            .setPositiveButton(Ui.t("好", "OK"), null)
-                                            .show();
-                                }
-                            });
-            save.setTag("save-environment");
-            content.addView(save);
             boolean editable =
                     !Arrays.asList("running", "starting", "stopping")
                             .contains(profile.optString("phase"));
             for (EditText input : new EditText[] {name, cpus, memory, shell, cwd})
                 input.setEnabled(editable);
-            save.setEnabled(editable);
-            save.setAlpha(editable ? 1 : .4f);
+
             dirty = editorDraft != null && editorEnvironment.equals(environment);
         }
+    }
+
+    private void sharedFiles(LinearLayout content, String id) {
+        LinearLayout files = card(content, "/mnt/Android/Shared");
+        files.addView(
+                Ui.button(
+                        this,
+                        Ui.t("从 Android 导入文件", "Import from Android"),
+                        palette,
+                        true,
+                        () -> {
+                            transferEnvironment = id;
+                            Intent pick =
+                                    new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                                            .addCategory(Intent.CATEGORY_OPENABLE)
+                                            .setType("*/*");
+                            startActivityForResult(pick, IMPORT_FILE);
+                        }));
+        files.addView(Ui.button(this, Ui.t("刷新", "Refresh"), palette, false, this::renderManager));
+        workspace.perform(
+                () -> {
+                    JSONArray entries =
+                            NativeBridge.request("shared_files", "id", id).getJSONArray("files");
+                    runOnUiThread(
+                            () -> {
+                                if (!files.isAttachedToWindow()) return;
+                                if (entries.length() == 0)
+                                    files.addView(
+                                            Ui.text(
+                                                    this,
+                                                    Ui.t("共享目录为空", "Shared directory is empty"),
+                                                    14,
+                                                    palette.muted));
+                                for (int i = 0; i < entries.length(); i++) {
+                                    String filename = entries.optString(i);
+                                    files.addView(
+                                            Ui.button(
+                                                    this,
+                                                    filename,
+                                                    palette,
+                                                    false,
+                                                    () -> {
+                                                        transferEnvironment = id;
+                                                        exportName = filename;
+                                                        Intent target =
+                                                                new Intent(
+                                                                                Intent
+                                                                                        .ACTION_CREATE_DOCUMENT)
+                                                                        .addCategory(
+                                                                                Intent
+                                                                                        .CATEGORY_OPENABLE)
+                                                                        .setType(
+                                                                                "application/octet-stream");
+                                                        target.putExtra(
+                                                                Intent.EXTRA_TITLE, exportName);
+                                                        startActivityForResult(target, EXPORT_FILE);
+                                                    }));
+                                }
+                            });
+                });
+    }
+
+    private void transferFile(int request, Uri uri) {
+        final String id = transferEnvironment, export = exportName;
+        workspace.perform(
+                () -> {
+                    if (request == IMPORT_FILE) {
+                        String title = null;
+                        try (android.database.Cursor cursor =
+                                getContentResolver()
+                                        .query(
+                                                uri,
+                                                new String[] {
+                                                    android.provider.OpenableColumns.DISPLAY_NAME
+                                                },
+                                                null,
+                                                null,
+                                                null)) {
+                            if (cursor != null && cursor.moveToFirst()) title = cursor.getString(0);
+                        }
+                        if (title == null
+                                || title.isEmpty()
+                                || !new File(title).getName().equals(title)
+                                || title.equals("..")
+                                || title.equals(".")) throw new IOException("Invalid filename");
+                        File staged = File.createTempFile("transfer-", ".part", getCacheDir());
+                        try {
+                            try (InputStream in = getContentResolver().openInputStream(uri);
+                                    OutputStream out = new FileOutputStream(staged)) {
+                                copyFile(in, out);
+                            }
+                            NativeBridge.request(
+                                    "import_file",
+                                    "id",
+                                    id,
+                                    "name",
+                                    title,
+                                    "stage",
+                                    staged.getPath());
+                        } finally {
+                            staged.delete();
+                        }
+                    } else {
+                        if (export == null || !new File(export).getName().equals(export))
+                            throw new IOException("Invalid filename");
+                        File staged = File.createTempFile("transfer-", ".part", getCacheDir());
+                        try {
+                            NativeBridge.request(
+                                    "export_file",
+                                    "id",
+                                    id,
+                                    "name",
+                                    export,
+                                    "stage",
+                                    staged.getPath());
+                            try (InputStream in = new FileInputStream(staged);
+                                    OutputStream out =
+                                            getContentResolver().openOutputStream(uri, "wt")) {
+                                copyFile(in, out);
+                            }
+                        } finally {
+                            staged.delete();
+                        }
+                    }
+                    runOnUiThread(
+                            () -> {
+                                if (!isDestroyed()
+                                        && manager
+                                        && id.equals(environment)
+                                        && "files".equals(detailTab)) renderManager();
+                            });
+                });
+    }
+
+    private static void copyFile(InputStream in, OutputStream out) throws IOException {
+        if (in == null || out == null) throw new IOException("Cannot open document");
+        byte[] buffer = new byte[65536];
+        for (int n; (n = in.read(buffer)) != -1; ) out.write(buffer, 0, n);
     }
 
     private String draft(int index, String fallback) {
@@ -1054,6 +1535,13 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if ((request == IMPORT_FILE || request == EXPORT_FILE)
+                && result == RESULT_OK
+                && data != null
+                && data.getData() != null) {
+            transferFile(request, data.getData());
+            return;
+        }
         if (request == IMPORT_ROOTFS && result == RESULT_OK && data != null) {
             Uri uri = data.getData();
             if (uri != null && pendingName != null) workspace.create(pendingName, null, uri);
@@ -1163,6 +1651,9 @@ public final class MainActivity extends Activity {
 
                     public void onTextChanged(CharSequence s, int a, int b, int c) {
                         dirty = true;
+                        editVersion++;
+                        workspace.main.removeCallbacks(autosave);
+                        workspace.main.postDelayed(autosave, 400);
                     }
 
                     public void afterTextChanged(Editable e) {}

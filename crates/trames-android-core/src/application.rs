@@ -188,7 +188,9 @@ impl App {
                 .get(&p.id)
                 .map(|s| s.phase.lock().unwrap().0.clone())
                 .unwrap_or("stopped".into());
+            let network = p.config.network.mode;
             let mut value = serde_json::to_value(p)?;
+            value["network"] = json!(network);
             value["phase"] = json!(phase);
             profiles.push(value);
         }
@@ -326,6 +328,118 @@ impl App {
         live.notify();
         Ok(json!({"terminal":terminal}))
     }
+    fn transfer(&self, request: &Value, action: &str) -> Result<Value> {
+        use std::io::{Read, Write};
+        let _guard = self.catalog.lock().unwrap();
+        let id = field(request, "id")?;
+        self.idle(id)?;
+        self.profile(id)?;
+        let mut vfs = Vfs::open_disk(self.directory(id)?.join("fs"), Default::default())?;
+        for dir in ["/mnt", "/mnt/Android", "/mnt/Android/Shared"] {
+            match vfs.mkdir_at(AT_FDCWD, dir.as_bytes(), 0o755) {
+                Ok(()) | Err(Errno(17)) => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+        let dir = vfs.open_at(AT_FDCWD, b"/mnt/Android/Shared", 0x10000, 0)?;
+        if action == "shared_files" {
+            let mut names = Vec::new();
+            loop {
+                let entries = vfs.getdents(dir, 65536)?;
+                if entries.is_empty() {
+                    break;
+                }
+                let mut remaining = entries.as_slice();
+                while remaining.len() >= 20 {
+                    let size = u16::from_le_bytes([remaining[16], remaining[17]]) as usize;
+                    if size < 20 || size > remaining.len() {
+                        return Err("Invalid directory entry".into());
+                    }
+                    if remaining[18] == 8 {
+                        let raw = remaining[19..size]
+                            .split(|c| *c == 0)
+                            .next()
+                            .unwrap_or_default();
+                        if let Ok(name) = std::str::from_utf8(raw) {
+                            names.push(name.to_owned());
+                        }
+                    }
+                    remaining = &remaining[size..];
+                }
+            }
+            names.sort();
+            vfs.sync()?;
+            return Ok(json!({"files":names}));
+        }
+        let name = field(request, "name")?;
+        if name.is_empty()
+            || name == "."
+            || name == ".."
+            || name.contains('/')
+            || name.contains('\0')
+        {
+            return Err("Invalid filename".into());
+        }
+        let stage = Path::new(field(request, "stage")?);
+        if stage.parent() != self.cache.parent()
+            || !stage
+                .file_name()
+                .and_then(|s| s.to_str())
+                .is_some_and(|s| s.starts_with("transfer-"))
+        {
+            return Err("Invalid transfer file".into());
+        }
+        if action == "import_file" {
+            let mut input = fs::File::open(stage)?;
+            let tmp = format!(".transfer-{}", environment::uuid()?);
+            let fd = vfs.open_at(dir as i32, tmp.as_bytes(), 0xc1, 0o600)?;
+            let result: Result<()> = (|| {
+                let mut buf = [0u8; 65536];
+                loop {
+                    let n = input.read(&mut buf)?;
+                    if n == 0 {
+                        break;
+                    }
+                    let mut rest = &buf[..n];
+                    while !rest.is_empty() {
+                        let written = vfs.write(fd, rest)?;
+                        if written == 0 {
+                            return Err("Incomplete transfer".into());
+                        }
+                        rest = &rest[written..];
+                    }
+                }
+                vfs.close(fd)?;
+                vfs.rename_at(dir as i32, tmp.as_bytes(), dir as i32, name.as_bytes(), 1)?;
+                Ok(())
+            })();
+            if result.is_err() {
+                let _ = vfs.unlink_at(dir as i32, tmp.as_bytes(), false);
+            }
+            vfs.sync()?;
+            result?;
+        } else {
+            let stat = vfs.stat_at_flags(dir as i32, name.as_bytes(), true)?;
+            let mode = u32::from_le_bytes(stat[16..20].try_into()?);
+            if mode & 0o170000 != 0o100000 {
+                return Err("Not a regular file".into());
+            }
+            let fd = vfs.open_at(dir as i32, name.as_bytes(), 0x20000, 0)?;
+            let mut out = fs::OpenOptions::new()
+                .write(true)
+                .truncate(true)
+                .open(stage)?;
+            loop {
+                let bytes = vfs.read(fd, 65536)?;
+                if bytes.is_empty() {
+                    break;
+                }
+                out.write_all(&bytes)?;
+            }
+        }
+        Ok(json!({}))
+    }
+
     fn request(&self, request: Value) -> Result<Value> {
         match field(&request, "action")? {
             "list" => self.list(),
@@ -335,6 +449,22 @@ impl App {
             ]})),
             "create" => self.create(&request),
             "open" => self.open(field(&request, "id")?),
+            action @ ("shared_files" | "import_file" | "export_file") => {
+                self.transfer(&request, action)
+            }
+            "network" => {
+                let _mutation = self.catalog.lock().unwrap();
+                let id = field(&request, "id")?;
+                self.idle(id)?;
+                let mut profile = self.profile(id)?;
+                profile.config.network.mode = match field(&request, "mode")? {
+                    "host" => environment::NetworkMode::Host,
+                    "none" => environment::NetworkMode::None,
+                    _ => return Err("Unknown network mode".into()),
+                };
+                self.save(&self.directory(id)?, &profile)?;
+                Ok(json!({}))
+            }
             "update" => {
                 let _mutation = self.catalog.lock().unwrap();
                 let id = field(&request, "id")?;
