@@ -21,20 +21,36 @@ final class BrowserPane extends LinearLayout {
     private org.json.JSONArray bookmarks;
     private String current = "";
 
-    String preview() {
-        return current.isEmpty() ? Ui.t("起始页", "Start page") : current;
+    private final View forward, bookmark, home, more;
+    private final Runnable toggleOrientation;
+
+    View previewContent() {
+        return web.getVisibility() == VISIBLE ? web : start;
     }
 
     private static final String DEFAULTS =
             "[\"http://127.0.0.1:3000\",\"http://127.0.0.1:5173\",\"http://127.0.0.1:8000\",\"http://127.0.0.1:8080\",\"http://172.17.0.2:80\"]";
 
-    BrowserPane(Activity activity, Ui.Palette palette) {
+    BrowserPane(Activity activity, Ui.Palette palette, Runnable toggleOrientation) {
         super(activity);
         this.activity = activity;
+        this.toggleOrientation = toggleOrientation;
         this.palette = palette;
         start = new ScrollView(activity);
-        sections = Ui.column(activity);
-        Ui.pad(sections, 24);
+        sections =
+                new LinearLayout(activity) {
+                    @Override
+                    protected void onMeasure(int width, int height) {
+                        int inset =
+                                Math.max(
+                                        Ui.dp(activity, 16),
+                                        (MeasureSpec.getSize(width) - Ui.dp(activity, 660)) / 2);
+                        setPadding(inset, getPaddingTop(), inset, getPaddingBottom());
+                        super.onMeasure(width, height);
+                    }
+                };
+        sections.setOrientation(VERTICAL);
+        Ui.pad(sections, 16);
         start.addView(sections);
         setOrientation(VERTICAL);
         setBackgroundColor(palette.background);
@@ -51,7 +67,7 @@ final class BrowserPane extends LinearLayout {
                         () -> {
                             if (web.canGoBack()) web.goBack();
                         }));
-        bar.addView(
+        forward =
                 Ui.iconButton(
                         activity,
                         "forward",
@@ -59,13 +75,14 @@ final class BrowserPane extends LinearLayout {
                         palette,
                         () -> {
                             if (web.canGoForward()) web.goForward();
-                        }));
+                        });
+        bar.addView(forward);
         address = new EditText(activity);
         address.setSingleLine(true);
         address.setTextSize(14);
         address.setTextColor(palette.text);
         address.setHintTextColor(palette.muted);
-        address.setHint(Ui.t("输入网址，或打开本地服务", "Enter a URL or local service"));
+        address.setHint(Ui.t("输入网址", "Enter URL"));
         address.setInputType(
                 android.text.InputType.TYPE_CLASS_TEXT
                         | android.text.InputType.TYPE_TEXT_VARIATION_URI);
@@ -76,8 +93,30 @@ final class BrowserPane extends LinearLayout {
         bar.addView(address, new LayoutParams(0, Ui.dp(activity, 42), 1));
         bar.addView(
                 Ui.iconButton(activity, "reload", Ui.t("重新加载", "Reload"), palette, web::reload));
-        bar.addView(Ui.button(activity, "☆", palette, false, () -> editBookmark(-1, current)));
-        bar.addView(Ui.button(activity, "⌂", palette, false, () -> web.loadUrl("about:blank")));
+        bookmark =
+                Ui.iconButton(
+                        activity,
+                        "bookmark",
+                        Ui.t("添加书签", "Add bookmark"),
+                        palette,
+                        () -> editBookmark(-1, current));
+        home =
+                Ui.iconButton(
+                        activity,
+                        "home",
+                        Ui.t("起始页", "Start page"),
+                        palette,
+                        () -> web.loadUrl("about:blank"));
+        more =
+                Ui.iconButton(
+                        activity,
+                        "more",
+                        Ui.t("更多浏览器操作", "More browser actions"),
+                        palette,
+                        this::showBrowserMenu);
+        bar.addView(bookmark);
+        bar.addView(home);
+        bar.addView(more);
         addView(bar);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -124,6 +163,39 @@ final class BrowserPane extends LinearLayout {
         web.loadUrl("about:blank");
     }
 
+    @Override
+    protected void onMeasure(int width, int height) {
+        boolean compact = MeasureSpec.getSize(width) < Ui.dp(activity, 520);
+        for (View action : new View[] {forward, bookmark, home})
+            action.setVisibility(compact ? GONE : VISIBLE);
+        super.onMeasure(width, height);
+    }
+
+    private void showBrowserMenu() {
+        PopupMenu menu = new PopupMenu(activity, more);
+        if (forward.getVisibility() == GONE) {
+            for (View action : new View[] {forward, bookmark, home}) {
+                menu.getMenu()
+                        .add(action.getContentDescription())
+                        .setOnMenuItemClickListener(item -> action.performClick());
+            }
+        }
+        boolean landscape =
+                getResources().getConfiguration().orientation
+                        == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        menu.getMenu()
+                .add(
+                        landscape
+                                ? Ui.t("竖屏浏览", "Browse in portrait")
+                                : Ui.t("横屏浏览", "Browse in landscape"))
+                .setOnMenuItemClickListener(
+                        item -> {
+                            toggleOrientation.run();
+                            return true;
+                        });
+        menu.show();
+    }
+
     private void renderStart() {
         sections.removeAllViews();
         sections.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -131,12 +203,7 @@ final class BrowserPane extends LinearLayout {
         Ui.pad(heading, 16);
         sections.addView(heading, new LayoutParams(-2, -2));
         LinearLayout content = Ui.column(activity);
-        int max =
-                Math.min(
-                        activity.getResources().getDisplayMetrics().widthPixels
-                                - Ui.dp(activity, 48),
-                        Ui.dp(activity, 660));
-        sections.addView(content, new LayoutParams(Math.max(Ui.dp(activity, 200), max), -2));
+        sections.addView(content, new LayoutParams(-1, -2));
         LinearLayout ports =
                 section(
                         content,
@@ -150,7 +217,6 @@ final class BrowserPane extends LinearLayout {
                                     NativeBridge.request("ports").getJSONArray("ports");
                             activity.runOnUiThread(
                                     () -> {
-                                        if (!ports.isAttachedToWindow()) return;
                                         if (found.length() == 0)
                                             ports.addView(
                                                     Ui.text(
@@ -205,7 +271,9 @@ final class BrowserPane extends LinearLayout {
                         return true;
                     });
             LayoutParams lp = new LayoutParams(0, -2, 1);
-            lp.setMargins(2, 3, 2, 3);
+            lp.setMargins(
+                    Ui.dp(activity, 3), Ui.dp(activity, 3), Ui.dp(activity, 3), Ui.dp(activity, 3));
+            link.setPadding(Ui.dp(activity, 6), 0, Ui.dp(activity, 6), 0);
             row.addView(link, lp);
             if (i == bookmarks.length() - 1 && i % 2 == 0)
                 row.addView(new View(activity), new LayoutParams(0, 1, 1));
@@ -222,7 +290,9 @@ final class BrowserPane extends LinearLayout {
         LinearLayout head = Ui.row(activity);
         head.addView(Ui.text(activity, label, 16, palette.text), new LayoutParams(0, -2, 1));
         head.addView(Ui.button(activity, action, palette, false, click));
-        card.addView(head);
+        LayoutParams header = new LayoutParams(-1, -2);
+        header.bottomMargin = Ui.dp(activity, 8);
+        card.addView(head, header);
         return card;
     }
 

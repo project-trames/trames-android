@@ -3,6 +3,7 @@ package org.trames.android;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.net.Uri;
@@ -22,6 +23,9 @@ public final class MainActivity extends Activity {
     private Ui.Palette palette;
     private LinearLayout root, header, body, progress;
     private final Map<String, View> pages = new HashMap<>();
+    private final Map<String, Bitmap> previews = new HashMap<>();
+    private Dialog overview;
+    private String rotatedBrowser;
     private boolean manager, settings;
     private String environment = "", detailTab = "overview";
     private TextView statusLabel;
@@ -111,8 +115,11 @@ public final class MainActivity extends Activity {
     @Override
     public void onConfigurationChanged(Configuration config) {
         if (configForm != null) configForm.flush();
+        boolean reopenOverview = overview != null && overview.isShowing();
+        if (reopenOverview) overview.dismiss();
         super.onConfigurationChanged(config);
         build();
+        if (reopenOverview) root.post(this::showOverview);
     }
 
     private void changed(String event) {
@@ -314,127 +321,79 @@ public final class MainActivity extends Activity {
             return;
         }
         PopupMenu menu = new PopupMenu(this, anchor);
-        for (Workspace.Tab tab : workspace.tabs) {
-            menu.getMenu()
-                    .add(tab.title)
-                    .setCheckable(true)
-                    .setChecked(tab == workspace.selected)
-                    .setOnMenuItemClickListener(
-                            item -> {
-                                workspace.select(tab);
-                                return true;
-                            });
+        final int tabsGroup = 1;
+        MenuItem selected = null;
+        for (int i = 0; i < workspace.tabs.size(); i++) {
+            Workspace.Tab tab = workspace.tabs.get(i);
+            MenuItem item = menu.getMenu().add(tabsGroup, i + 1, i, tab.title);
+            item.setOnMenuItemClickListener(
+                    choice -> {
+                        workspace.select(tab);
+                        return true;
+                    });
+            if (tab == workspace.selected) selected = item;
         }
+        menu.getMenu().setGroupCheckable(tabsGroup, true, true);
+        if (selected != null) selected.setChecked(true);
         menu.show();
     }
 
     private void showOverview() {
+        Dialog dialog = new Dialog(this);
+        overview = dialog;
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        dialog.setOnDismissListener(
+                d -> {
+                    if (overview == dialog) overview = null;
+                });
+        LinearLayout sheet = Ui.column(this);
+        sheet.setBackground(Ui.shape(this, palette.background, 0, 18));
+        sheet.setClipToOutline(true);
+        LinearLayout heading = Ui.row(this);
+        heading.setPadding(Ui.dp(this, 18), Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8));
+        TextView title = Ui.text(this, Ui.t("标签总览", "Tab overview"), 20, palette.text);
+        title.setTypeface(null, Typeface.BOLD);
+        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        heading.addView(Ui.iconButton(this, "close", Ui.t("完成", "Done"), palette, dialog::dismiss));
+        sheet.addView(heading);
+        sheet.addView(Ui.line(this, palette));
         ScrollView scroll = new ScrollView(this);
-        LinearLayout list = Ui.column(this);
-        Ui.pad(list, 16);
-        scroll.addView(list);
-        AlertDialog dialog =
-                new AlertDialog.Builder(this)
-                        .setTitle(Ui.t("标签总览", "Tab overview"))
-                        .setView(scroll)
-                        .setNegativeButton(Ui.t("完成", "Done"), null)
-                        .create();
-        LinearLayout pair = null;
-        for (int n = 0; n < workspace.tabs.size(); n++) {
-            Workspace.Tab tab = workspace.tabs.get(n);
-            if (n % 2 == 0) {
-                pair = Ui.row(this);
-                list.addView(pair);
+        LinearLayout grid = Ui.column(this);
+        Ui.pad(grid, 10);
+        scroll.addView(grid);
+        sheet.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        int width =
+                Math.min(
+                        root.getWidth()
+                                - root.getPaddingLeft()
+                                - root.getPaddingRight()
+                                - Ui.dp(this, 24),
+                        Ui.dp(this, 920));
+        int cols =
+                Math.max(
+                        1,
+                        Math.min(
+                                4,
+                                (width - Ui.dp(this, 20)) / Ui.dp(this, canSplit() ? 208 : 156)));
+        for (int i = 0; i < workspace.tabs.size(); i += cols) {
+            LinearLayout row = Ui.row(this);
+            row.setGravity(Gravity.TOP);
+            grid.addView(row);
+            for (int col = 0; col < cols; col++) {
+                LinearLayout.LayoutParams tile = new LinearLayout.LayoutParams(0, -2, 1);
+                int gap = Ui.dp(this, 5);
+                tile.setMargins(gap, gap, gap, gap);
+                if (i + col < workspace.tabs.size())
+                    row.addView(
+                            overviewCard(workspace.tabs.get(i + col), dialog, width / cols), tile);
+                else row.addView(new Space(this), tile);
             }
-            LinearLayout card = Ui.column(this);
-            Ui.pad(card, 9);
-            card.setBackground(
-                    Ui.shape(
-                            this,
-                            palette.card,
-                            tab == workspace.selected ? palette.accent : palette.line,
-                            12));
-            LinearLayout.LayoutParams tile = new LinearLayout.LayoutParams(0, -2, 1);
-            tile.setMargins(4, 5, 4, 5);
-            pair.addView(card, tile);
-            LinearLayout top = Ui.row(this);
-            card.addView(top);
-            TextView title =
-                    Ui.text(this, (tab.browser ? "◎  " : "›_  ") + tab.title, 14, palette.text);
-            title.setSingleLine(true);
-            title.setEllipsize(TextUtils.TruncateAt.END);
-            top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-            top.addView(
-                    Ui.iconButton(
-                            this,
-                            "close",
-                            Ui.t("关闭标签页", "Close tab"),
-                            palette,
-                            () -> {
-                                dialog.dismiss();
-                                workspace.close(tab);
-                                showOverview();
-                            }));
-            card.addView(Ui.line(this, palette));
-            View page = pages.get(tab.key);
-            String preview =
-                    page instanceof BrowserPane
-                            ? ((BrowserPane) page).preview()
-                            : page instanceof TerminalPane
-                                    ? ((TerminalPane) page).state.getText().toString()
-                                    : tab.title;
-            TextView info = Ui.text(this, preview, 13, palette.muted);
-            Ui.pad(info, 8);
-            card.addView(info, new LinearLayout.LayoutParams(-1, Ui.dp(this, 74)));
-            card.setOnClickListener(
-                    v -> {
-                        dialog.dismiss();
-                        workspace.select(tab);
-                    });
-            if (canSplit() && tab != workspace.selected) {
-                LinearLayout placement = Ui.row(this);
-                card.addView(placement);
-                placement.addView(
-                        Ui.button(
-                                this,
-                                Ui.t("并排", "Split"),
-                                palette,
-                                false,
-                                () -> {
-                                    companion = tab;
-                                    floating = false;
-                                    dialog.dismiss();
-                                    renderWorkspace();
-                                }));
-                placement.addView(
-                        Ui.button(
-                                this,
-                                Ui.t("浮窗", "Float"),
-                                palette,
-                                false,
-                                () -> {
-                                    companion = tab;
-                                    floating = true;
-                                    dialog.dismiss();
-                                    renderWorkspace();
-                                }));
-            }
-            if (n == workspace.tabs.size() - 1 && n % 2 == 0)
-                pair.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1));
         }
-        if (companion != null)
-            list.addView(
-                    Ui.button(
-                            this,
-                            Ui.t("单窗口", "Single window"),
-                            palette,
-                            false,
-                            () -> {
-                                companion = null;
-                                dialog.dismiss();
-                                renderWorkspace();
-                            }));
-        list.addView(
+        sheet.addView(Ui.line(this, palette));
+        LinearLayout actions = Ui.row(this);
+        actions.setGravity(Gravity.CENTER);
+        Ui.pad(actions, 12);
+        actions.addView(
                 Ui.button(
                         this,
                         Ui.t("新建终端", "New terminal"),
@@ -444,7 +403,8 @@ public final class MainActivity extends Activity {
                             dialog.dismiss();
                             chooseTerminal();
                         }));
-        list.addView(
+        actions.addView(new Space(this), new LinearLayout.LayoutParams(Ui.dp(this, 12), 1));
+        actions.addView(
                 Ui.button(
                         this,
                         Ui.t("新建浏览器", "New browser"),
@@ -454,7 +414,133 @@ public final class MainActivity extends Activity {
                             dialog.dismiss();
                             workspace.browser();
                         }));
+        sheet.addView(actions);
+        dialog.setContentView(sheet);
+        Window window = dialog.getWindow();
+        window.setBackgroundDrawableResource(android.R.color.transparent);
+        int height = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
+        if (height <= 0) height = getResources().getDisplayMetrics().heightPixels;
+        window.setLayout(width, Math.min(height - Ui.dp(this, 20), Ui.dp(this, 680)));
         dialog.show();
+    }
+
+    private LinearLayout overviewCard(Workspace.Tab tab, Dialog dialog, int columnWidth) {
+        boolean selected = tab == workspace.selected;
+        LinearLayout card = Ui.column(this);
+        card.setBackground(
+                Ui.shape(this, palette.card, selected ? palette.accent : palette.line, 12));
+        card.setClipToOutline(true);
+        Ui.pad(card, 2);
+        ImageView image = new ImageView(this);
+        View page = pages.get(tab.key);
+        if (page != null && (page.isShown() || !previews.containsKey(tab.key)))
+            capturePreview(tab.key, page);
+        image.setImageBitmap(previews.get(tab.key));
+        image.setScaleType(ImageView.ScaleType.FIT_XY);
+        image.setBackgroundColor(tab.browser ? palette.panel : Color.rgb(23, 27, 34));
+        card.addView(
+                image,
+                new LinearLayout.LayoutParams(
+                        -1, Math.round((columnWidth - Ui.dp(this, 20)) * .60f)));
+        LinearLayout caption = Ui.row(this);
+        caption.setPadding(Ui.dp(this, 8), 0, 0, 0);
+        caption.addView(
+                new Ui.Icon(
+                        this,
+                        tab.browser ? "browser" : "terminal",
+                        selected ? palette.accent : palette.muted),
+                new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 36)));
+        TextView name = Ui.text(this, tab.title, 14, palette.text);
+        name.setSingleLine();
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        caption.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+        caption.addView(
+                Ui.iconButton(
+                        this,
+                        "close",
+                        Ui.t("关闭标签页", "Close tab") + " " + tab.title,
+                        palette,
+                        () -> {
+                            dialog.dismiss();
+                            workspace.close(tab);
+                            showOverview();
+                        }));
+        card.addView(caption);
+        card.setFocusable(true);
+        card.setOnClickListener(
+                v -> {
+                    dialog.dismiss();
+                    workspace.select(tab);
+                });
+        if (canSplit() && (companion != null || !selected)) {
+            View placement =
+                    Ui.iconButton(this, "more", Ui.t("窗口布局", "Window layout"), palette, () -> {});
+            placement.setOnClickListener(
+                    v -> {
+                        PopupMenu menu = new PopupMenu(this, v);
+                        if (!selected) {
+                            menu.getMenu()
+                                    .add(Ui.t("并排", "Split"))
+                                    .setOnMenuItemClickListener(
+                                            item -> placeTab(dialog, tab, false));
+                            menu.getMenu()
+                                    .add(Ui.t("浮窗", "Float"))
+                                    .setOnMenuItemClickListener(
+                                            item -> placeTab(dialog, tab, true));
+                        }
+                        if (companion != null)
+                            menu.getMenu()
+                                    .add(Ui.t("单窗口", "Single window"))
+                                    .setOnMenuItemClickListener(
+                                            item -> placeTab(dialog, null, false));
+                        menu.show();
+                    });
+            caption.addView(placement);
+        }
+        return card;
+    }
+
+    private boolean placeTab(Dialog dialog, Workspace.Tab tab, boolean floatWindow) {
+        companion = tab;
+        floating = floatWindow;
+        dialog.dismiss();
+        renderWorkspace();
+        return true;
+    }
+
+    private void capturePreview(String key, View page) {
+        View content =
+                page instanceof BrowserPane
+                        ? ((BrowserPane) page).previewContent()
+                        : ((TerminalPane) page).web;
+        int width = content.getWidth(), height = content.getHeight();
+        if (width <= 0 || height <= 0) return;
+        Bitmap preview = Bitmap.createBitmap(384, 230, Bitmap.Config.ARGB_8888);
+        preview.eraseColor(
+                page instanceof BrowserPane ? palette.background : Color.rgb(23, 27, 34));
+        Canvas canvas = new Canvas(preview);
+        float scale = Math.max(384f / width, 230f / height);
+        canvas.scale(scale, scale);
+        canvas.translate(-content.getScrollX(), -content.getScrollY());
+        content.draw(canvas);
+        previews.put(key, preview);
+    }
+
+    private void toggleBrowserOrientation(String key) {
+        rotatedBrowser = key;
+        boolean landscape =
+                getResources().getConfiguration().orientation
+                        == Configuration.ORIENTATION_LANDSCAPE;
+        setRequestedOrientation(
+                landscape
+                        ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+    }
+
+    private void restoreOrientation() {
+        if (rotatedBrowser == null) return;
+        rotatedBrowser = null;
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
     }
 
     private boolean canSplit() {
@@ -542,11 +628,21 @@ public final class MainActivity extends Activity {
     }
 
     private void renderWorkspace() {
+        if (workspace.selected == null || !workspace.selected.key.equals(rotatedBrowser))
+            restoreOrientation();
+        for (Workspace.Tab tab : workspace.tabs) {
+            View page = pages.get(tab.key);
+            if (page != null
+                    && page.isShown()
+                    && tab != workspace.selected
+                    && !(canSplit() && tab == companion)) capturePreview(tab.key, page);
+        }
         body.removeAllViews();
         Set<String> existing = new HashSet<>();
         for (Workspace.Tab t : workspace.tabs) existing.add(t.key);
         for (String key : new ArrayList<>(pages.keySet()))
             if (!existing.contains(key)) {
+                previews.remove(key);
                 dispose(pages.remove(key));
             }
         if (workspace.tabs.isEmpty()) {
@@ -606,7 +702,8 @@ public final class MainActivity extends Activity {
             if (page == null) {
                 page =
                         tab.browser
-                                ? new BrowserPane(this, palette)
+                                ? new BrowserPane(
+                                        this, palette, () -> toggleBrowserOrientation(tab.key))
                                 : new TerminalPane(this, workspace, tab);
                 pages.put(tab.key, page);
             }
@@ -697,6 +794,7 @@ public final class MainActivity extends Activity {
         if (configForm != null) configForm.flush();
         this.settings = settings;
         manager = true;
+        restoreOrientation();
         if (workspace.profile(environment) == null) environment = workspace.selectedEnvironment;
         renderHeader();
         renderManager();

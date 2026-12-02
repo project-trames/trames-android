@@ -183,6 +183,23 @@ final class Ui {
                     line(canvas, 10, 12, 7, 15);
                     line(canvas, 13, 15, 17, 15);
                     break;
+                case "home":
+                    line(canvas, 3, 11, 12, 4);
+                    line(canvas, 12, 4, 21, 11);
+                    line(canvas, 5, 10, 5, 20);
+                    line(canvas, 5, 20, 19, 20);
+                    line(canvas, 19, 20, 19, 10);
+                    break;
+                case "bookmark":
+                    Path ribbon = new Path();
+                    ribbon.moveTo(6, 4);
+                    ribbon.lineTo(18, 4);
+                    ribbon.lineTo(18, 21);
+                    ribbon.lineTo(12, 17);
+                    ribbon.lineTo(6, 21);
+                    ribbon.close();
+                    canvas.drawPath(ribbon, paint);
+                    break;
                 case "browser":
                     canvas.drawCircle(12, 12, 9, paint);
                     canvas.drawOval(8, 3, 16, 21, paint);
