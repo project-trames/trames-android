@@ -3,7 +3,6 @@ package org.trames.android;
 
 import android.app.*;
 import android.content.*;
-import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.net.Uri;
@@ -25,7 +24,6 @@ public final class MainActivity extends Activity {
     private final Map<String, View> pages = new HashMap<>();
     private final Map<String, Bitmap> previews = new HashMap<>();
     private Dialog overview;
-    private String rotatedBrowser;
     private boolean manager, settings;
     private String environment = "", detailTab = "overview";
     private TextView statusLabel;
@@ -526,23 +524,6 @@ public final class MainActivity extends Activity {
         previews.put(key, preview);
     }
 
-    private void toggleBrowserOrientation(String key) {
-        rotatedBrowser = key;
-        boolean landscape =
-                getResources().getConfiguration().orientation
-                        == Configuration.ORIENTATION_LANDSCAPE;
-        setRequestedOrientation(
-                landscape
-                        ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
-    }
-
-    private void restoreOrientation() {
-        if (rotatedBrowser == null) return;
-        rotatedBrowser = null;
-        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-    }
-
     private boolean canSplit() {
         return getResources().getConfiguration().screenWidthDp >= 600;
     }
@@ -628,8 +609,6 @@ public final class MainActivity extends Activity {
     }
 
     private void renderWorkspace() {
-        if (workspace.selected == null || !workspace.selected.key.equals(rotatedBrowser))
-            restoreOrientation();
         for (Workspace.Tab tab : workspace.tabs) {
             View page = pages.get(tab.key);
             if (page != null
@@ -702,8 +681,7 @@ public final class MainActivity extends Activity {
             if (page == null) {
                 page =
                         tab.browser
-                                ? new BrowserPane(
-                                        this, palette, () -> toggleBrowserOrientation(tab.key))
+                                ? new BrowserPane(this, palette)
                                 : new TerminalPane(this, workspace, tab);
                 pages.put(tab.key, page);
             }
@@ -794,7 +772,6 @@ public final class MainActivity extends Activity {
         if (configForm != null) configForm.flush();
         this.settings = settings;
         manager = true;
-        restoreOrientation();
         if (workspace.profile(environment) == null) environment = workspace.selectedEnvironment;
         renderHeader();
         renderManager();

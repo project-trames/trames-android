@@ -190,6 +190,23 @@ final class Ui {
                     line(canvas, 5, 20, 19, 20);
                     line(canvas, 19, 20, 19, 10);
                     break;
+                case "desktop":
+                    canvas.drawRoundRect(2, 4, 22, 17, 2, 2, paint);
+                    line(canvas, 12, 17, 12, 21);
+                    line(canvas, 8, 21, 16, 21);
+                    break;
+                case "edit":
+                    line(canvas, 5, 16, 16, 5);
+                    line(canvas, 16, 5, 19, 8);
+                    line(canvas, 19, 8, 8, 19);
+                    line(canvas, 8, 19, 4, 20);
+                    line(canvas, 4, 20, 5, 16);
+                    break;
+                case "external":
+                    line(canvas, 6, 18, 18, 6);
+                    line(canvas, 9, 6, 18, 6);
+                    line(canvas, 18, 6, 18, 15);
+                    break;
                 case "bookmark":
                     Path ribbon = new Path();
                     ribbon.moveTo(6, 4);
