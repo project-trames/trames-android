@@ -425,10 +425,10 @@ public final class MainActivity extends Activity {
     private LinearLayout overviewCard(Workspace.Tab tab, Dialog dialog, int columnWidth) {
         boolean selected = tab == workspace.selected;
         LinearLayout card = Ui.column(this);
-        card.setBackground(
-                Ui.shape(this, palette.card, selected ? palette.accent : palette.line, 12));
+        card.setBackground(Ui.shape(this, palette.card, 0, 12));
         card.setClipToOutline(true);
-        Ui.pad(card, 2);
+        card.setForeground(
+                Ui.shape(this, Color.TRANSPARENT, selected ? palette.accent : palette.line, 12));
         ImageView image = new ImageView(this);
         View page = pages.get(tab.key);
         if (page != null && (page.isShown() || !previews.containsKey(tab.key)))
