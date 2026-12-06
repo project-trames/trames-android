@@ -1,0 +1,12 @@
+{
+  "id": "containerd.shim-startup",
+  "status": "failed",
+  "artifacts": {},
+  "diagnostics": {
+    "/work/shim-startup.log": "WwogIHsKICAgICJpdGVyYXRpb24iOiAwLAogICAgInN0YWdlIjogInJlYXAiLAogICAgInN0YXJ0ZXIiOiAwLAogICAgInN0ZGVyciI6ICIiLAogICAgImluaXRpYWxpemVkIjogdHJ1ZSwKICAgICJwaWQiOiAxMTcsCiAgICAic2h1dGRvd25fY2xvc2VkIjogZmFsc2UKICB9Cl0K"
+  },
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "VHJhY2ViYWNrIChtb3N0IHJlY2VudCBjYWxsIGxhc3QpOgogIEZpbGUgIjxzdGRpbj4iLCBsaW5lIDkxLCBpbiA8bW9kdWxlPgpDaGlsZFByb2Nlc3NFcnJvcjogW0Vycm5vIDEwXSBObyBjaGlsZCBwcm9jZXNzZXMK",
+  "seconds": 11.831113459
+}

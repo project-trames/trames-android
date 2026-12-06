@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "Isolated original Firefox headless JavaScript/canvas rendering, separate from desktop-window failure",
+  "cases": [
+    {
+      "id": "firefox.headless-render",
+      "requires": [
+        "/usr/bin/firefox-esr"
+      ],
+      "timeout": 180,
+      "script": "exec python3 - <<'PY'\nimport subprocess, pathlib\nfrom PIL import Image\nroot=pathlib.Path.cwd().resolve();(root/'profile').mkdir()\npage=root/'render.html';page.write_text('<!doctype html><style>body{margin:0}</style><canvas id=c width=1024 height=768></canvas><script>let x=c.getContext(\"2d\");x.fillStyle=\"rgb(255,0,0)\";x.fillRect(0,0,341,768);x.fillStyle=\"rgb(0,255,0)\";x.fillRect(341,0,342,768);x.fillStyle=\"rgb(0,0,255)\";x.fillRect(683,0,341,768);</script>')\nshared=pathlib.Path('/mnt/Android/Shared');shared.mkdir(parents=True,exist_ok=True);png=shared/'firefox-headless.png'\nwith open('firefox-headless.log','wb') as out:\n subprocess.run(['/usr/bin/firefox-esr','--headless','--no-remote','--profile',str(root/'profile'),'--screenshot',str(png),'--window-size','1024,768',page.as_uri()],stdout=out,stderr=subprocess.STDOUT,check=True,timeout=150)\nimage=Image.open(png).convert('RGB');assert image.size==(1024,768)\nassert image.getpixel((100,300))==(255,0,0)\nassert image.getpixel((500,300))==(0,255,0)\nassert image.getpixel((900,300))==(0,0,255)\n(root/'headless.result').write_text('headless: ok\\n')\n\nPY",
+      "stdout": "",
+      "artifacts": [
+        "/work/headless.result"
+      ],
+      "diagnostics": [
+        "/work/firefox-headless.log"
+      ]
+    }
+  ]
+}

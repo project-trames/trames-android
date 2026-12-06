@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "systemd.android-services",
+      "backend_assertions_passed": true,
+      "seconds": 22.989456475,
+      "exit_code": 0,
+      "missing": null
+    },
+    {
+      "id": "containerd.shim-startup",
+      "backend_assertions_passed": false,
+      "seconds": 11.831113459,
+      "exit_code": 1,
+      "missing": null
+    },
+    {
+      "id": "docker.lifecycle",
+      "backend_assertions_passed": false,
+      "seconds": 2.2031000000310996e-05,
+      "exit_code": null,
+      "missing": [
+        "/acceptance/docker-lifecycle.sh",
+        "/acceptance/container.tar"
+      ]
+    }
+  ],
+  "instrumentation_ok": true,
+  "failure": null
+}

@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "id": "containerd.shim-startup",
+      "backend_assertions_passed": true,
+      "seconds": 57.829207998,
+      "exit_code": 0,
+      "missing": null
+    },
+    {
+      "id": "docker.lifecycle",
+      "backend_assertions_passed": false,
+      "seconds": 30.70806998900001,
+      "exit_code": 1,
+      "missing": null
+    }
+  ],
+  "instrumentation_ok": true,
+  "failure": null
+}

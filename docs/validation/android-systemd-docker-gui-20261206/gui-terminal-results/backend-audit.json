@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "id": "graphics.x11-terminal",
+      "backend_assertions_passed": false,
+      "seconds": 46.596473913,
+      "exit_code": 1,
+      "missing": null
+    }
+  ],
+  "instrumentation_ok": false,
+  "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false}\""
+}

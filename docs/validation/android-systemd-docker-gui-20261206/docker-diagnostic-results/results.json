@@ -1,0 +1,23 @@
+{
+  "environment": "f9889a62-9ccf-4fa8-960a-f9350b53306c",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-161a3af455604f76919f01c81707181d",
+  "manifest_sha256": "ce74f6126fbe9cf7ee976353197fd3037d559ad027632aab7f740ea864963887",
+  "native_reference_comparison": false,
+  "scope": "declared workflow assertions through Android product Session; no same-image native parity claim",
+  "cases": [
+    {
+      "id": "docker.startup-diagnostic",
+      "status": "passed",
+      "artifacts": {},
+      "diagnostics": {
+        "/work/docker-debug.log": "",
+        "/work/processes.json": "WwogIHsKICAgICJwaWQiOiAxLAogICAgImNtZCI6ICIvdXNyL2xpYi9zeXN0ZW1kL3N5c3RlbWQgLS1zeXN0ZW0gLS11bml0PW11bHRpLXVzZXIudGFyZ2V0ICIKICB9LAogIHsKICAgICJwaWQiOiAxOCwKICAgICJjbWQiOiAiL3Vzci9saWIvc3lzdGVtZC9zeXN0ZW1kLWpvdXJuYWxkICIKICB9LAogIHsKICAgICJwaWQiOiA0MSwKICAgICJjbWQiOiAiL3Vzci9iaW4vZGJ1cy1kYWVtb24gLS1zeXN0ZW0gLS1hZGRyZXNzPXN5c3RlbWQ6IC0tbm9mb3JrIC0tbm9waWRmaWxlIC0tc3lzdGVtZC1hY3RpdmF0aW9uIC0tc3lzbG9nLW9ubHkgIgogIH0sCiAgewogICAgInBpZCI6IDQ0LAogICAgImNtZCI6ICIvYmluL3NoIC1jIGV4ZWMgMzwvcnVuL3RyYW1lcy10ZXJtaW5hbC1jb250cm9sOyBzZXQgLW07IHRyYXAgJycgQ0hMRDsgd2hpbGUgOjsgZG8gaWYgSUZTPSByZWFkIC1yIHR0eSA8JjM7IHRoZW4gc2V0c2lkIC9iaW4vc2ggLWMgJ3U9J1wiJ1wiJ3Jvb3QnXCInXCInOyBoPSdcIidcIicnXCInXCInOyBzPSdcIidcIicnXCInXCInOyBpZiBbIC1yIC9ldGMvcGFzc3dkIF07IHRoZW4gd2hpbGUgSUZTPTogcmVhZCAtciBuIF8gXyBfIF8gZCBzaDsgZG8gaWYgWyBcIiRuXCIgPSBcIiR1XCIgXTsgdGhlbiBoPVwiJGRcIjsgcz1cIiRzaFwiOyBicmVhazsgZmk7IGRvbmUgPCAvZXRjL3Bhc3N3ZDsgZmk7IGNhc2UgXCIkc1wiIGluICdcIidcIicnXCInXCInfCovbm9sb2dpbnwqL2ZhbHNlKSBzPS9iaW4vc2ggOzsgLyopIFsgLXggXCIkc1wiIF0gfHwgcz0vYmluL3NoIDs7ICopIHM9L2Jpbi9zaCA7OyBlc2FjOyBpZiBbIC16IFwiJGhcIiBdIHx8IFsgISAtZCBcIiRoXCIgXTsgdGhlbiBpZiBbIFwiJHVcIiA9IHJvb3QgXSAmJiBbIC1kIC9yb290IF07IHRoZW4gaD0vcm9vdDsgZWxzZSBoPS87IGZpOyBmaTsgZXhwb3J0IFVTRVI9XCIkdVwiIExPR05BTUU9XCIkdVwiIEhPTUU9XCIkaFwiIFNIRUxMPVwiJHNcIjsgY2QgXCIkaFwiIDI+L2Rldi9udWxsIHx8IGNkIC87IGV4ZWMgXCIkc1wiIC1sIDxcIiQxXCIgPlwiJDFcIiAyPiYxJyBzaCBcIiR0dHlcIiAzPCYtICYgZmk7IGRvbmUgIgogIH0sCiAgewogICAgInBpZCI6IDQ3LAogICAgImNtZCI6ICIvYmluL2Jhc2ggLWwgIgogIH0sCiAgewogICAgInBpZCI6IDUzLAogICAgImNtZCI6ICJweXRob24zIC90bXAvdHJhbWVzLWFwcHMtMTYxYTNhZjQ1NTYwNGY3NjkxOWYwMWM4MTcwNzE4MWQvZHJpdmVyLnB5ICIKICB9LAogIHsKICAgICJwaWQiOiA1NSwKICAgICJjbWQiOiAicHl0aG9uMyAtICIKICB9LAogIHsKICAgICJwaWQiOiA1NiwKICAgICJjbWQiOiAiL3Vzci9zYmluL2RvY2tlcmQgLS1kZWJ1ZyAiCiAgfQpd"
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 20.020959394
+    }
+  ]
+}

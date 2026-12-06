@@ -1,0 +1,7 @@
+/acceptance/docker-lifecycle.sh: 21: kill: No such process
+
+time="2026-12-06T15:20:14.022501099Z" level=info msg="Starting up"
+time="2026-12-06T15:20:14.082894640Z" level=info msg="containerd not running, starting managed containerd"
+time="2026-12-06T15:20:14.349811411Z" level=info msg="started new containerd process" address=/var/run/docker/containerd/containerd.sock module=libcontainerd pid=478
+time="2026-12-06T15:20:18.016757399Z" level=info msg="starting containerd" revision="1.7.24~ds1-6+deb13u1" version="1.7.24~ds1"
+failed to start containerd: timeout waiting for containerd to start

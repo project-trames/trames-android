@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<stdin>", line 58, in <module>
+  File "<stdin>", line 14, in wait
+RuntimeError: Timed out: desktop VNC and web servers

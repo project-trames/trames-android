@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "id": "graphics.x11-terminal",
+      "backend_assertions_passed": true,
+      "seconds": 28.271013036,
+      "exit_code": 0,
+      "missing": null
+    }
+  ],
+  "instrumentation_ok": false,
+  "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false,\\\"url\\\":\\\"http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale&port=5900\\\",\\\"title\\\":\\\"noVNC\\\",\\\"status\\\":\\\"\u65e0\u6cd5\u8fde\u63a5\u5230\u670d\u52a1\u5668\\\"}\""
+}

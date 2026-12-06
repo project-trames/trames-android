@@ -1,0 +1,143 @@
+{
+  "services-results": {
+    "cases": [
+      {
+        "id": "systemd.android-services",
+        "backend_assertions_passed": true,
+        "seconds": 22.989456475,
+        "exit_code": 0,
+        "missing": null
+      },
+      {
+        "id": "containerd.shim-startup",
+        "backend_assertions_passed": false,
+        "seconds": 11.831113459,
+        "exit_code": 1,
+        "missing": null
+      },
+      {
+        "id": "docker.lifecycle",
+        "backend_assertions_passed": false,
+        "seconds": 2.2031000000310996e-05,
+        "exit_code": null,
+        "missing": [
+          "/acceptance/docker-lifecycle.sh",
+          "/acceptance/container.tar"
+        ]
+      }
+    ],
+    "instrumentation_ok": true,
+    "failure": null
+  },
+  "containers-results": {
+    "cases": [
+      {
+        "id": "containerd.shim-startup",
+        "backend_assertions_passed": true,
+        "seconds": 57.829207998,
+        "exit_code": 0,
+        "missing": null
+      },
+      {
+        "id": "docker.lifecycle",
+        "backend_assertions_passed": false,
+        "seconds": 30.70806998900001,
+        "exit_code": 1,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": true,
+    "failure": null
+  },
+  "gui-results": {
+    "cases": [
+      {
+        "id": "graphics.x11-firefox",
+        "backend_assertions_passed": false,
+        "seconds": 38.172572173,
+        "exit_code": 1,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": false,
+    "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false}\""
+  },
+  "gui-retry-results": {
+    "cases": [
+      {
+        "id": "graphics.x11-firefox",
+        "backend_assertions_passed": false,
+        "seconds": 176.743381183,
+        "exit_code": 1,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": false,
+    "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false}\""
+  },
+  "gui-terminal-results": {
+    "cases": [
+      {
+        "id": "graphics.x11-terminal",
+        "backend_assertions_passed": false,
+        "seconds": 46.596473913,
+        "exit_code": 1,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": false,
+    "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false}\""
+  },
+  "gui-direct-results": {
+    "cases": [
+      {
+        "id": "graphics.x11-terminal",
+        "backend_assertions_passed": true,
+        "seconds": 28.271013036,
+        "exit_code": 0,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": false,
+    "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false,\\\"url\\\":\\\"http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale&port=5900\\\",\\\"title\\\":\\\"noVNC\\\",\\\"status\\\":\\\"无法连接到服务器\\\"}\""
+  },
+  "gui-alt-results": {
+    "cases": [
+      {
+        "id": "graphics.x11-terminal",
+        "backend_assertions_passed": true,
+        "seconds": 28.396025614,
+        "exit_code": 0,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": false,
+    "failure": "java.lang.Exception: Guest desktop not connected in product WebView: \"{\\\"connected\\\":false,\\\"url\\\":\\\"http://127.0.0.1:6080/vnc.html?autoconnect=true&resize=scale&port=15900\\\",\\\"title\\\":\\\"noVNC\\\",\\\"status\\\":\\\"无法连接到服务器\\\"}\""
+  },
+  "headless-results": {
+    "cases": [
+      {
+        "id": "firefox.headless-render",
+        "backend_assertions_passed": false,
+        "seconds": 154.80892517499998,
+        "exit_code": 1,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": true,
+    "failure": null
+  },
+  "docker-diagnostic-results": {
+    "cases": [
+      {
+        "id": "docker.startup-diagnostic",
+        "backend_assertions_passed": true,
+        "seconds": 20.020959394,
+        "exit_code": 0,
+        "missing": null
+      }
+    ],
+    "instrumentation_ok": true,
+    "failure": null
+  }
+}

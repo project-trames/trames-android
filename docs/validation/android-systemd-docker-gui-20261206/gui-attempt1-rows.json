@@ -1,0 +1,16 @@
+[
+  {
+    "id": "graphics.x11-firefox",
+    "status": "completed",
+    "artifacts": {},
+    "diagnostics": {
+      "/work/xvfb.log": "",
+      "/work/openbox.log": "T3BlbmJveC1NZXNzYWdlOiBVbmFibGUgdG8gZmluZCBhIHZhbGlkIG1lbnUgZmlsZSAiL3Zhci9saWIvb3BlbmJveC9kZWJpYW4tbWVudS54bWwiClggY29ubmVjdGlvbiB0byA6OTkgYnJva2VuIChleHBsaWNpdCBraWxsIG9yIHNlcnZlciBzaHV0ZG93bikuDQo=",
+      "/work/xterm.log": "eHRlcm06IGZhdGFsIElPIGVycm9yIDExIChSZXNvdXJjZSB0ZW1wb3JhcmlseSB1bmF2YWlsYWJsZSkgb3IgS2lsbENsaWVudCBvbiBYIHNlcnZlciAiOjk5Ig0K"
+    },
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "VHJhY2ViYWNrIChtb3N0IHJlY2VudCBjYWxsIGxhc3QpOgogIEZpbGUgIjxzdGRpbj4iLCBsaW5lIDM5LCBpbiA8bW9kdWxlPgogIEZpbGUgIjxzdGRpbj4iLCBsaW5lIDE0LCBpbiB3YWl0ClJ1bnRpbWVFcnJvcjogVGltZWQgb3V0OiB4dGVybSBrZXlib2FyZCBpbnB1dAo=",
+    "seconds": 38.172572173
+  }
+]

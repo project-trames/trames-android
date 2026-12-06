@@ -1,0 +1,52 @@
+{
+  "environment": "f9889a62-9ccf-4fa8-960a-f9350b53306c",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-a7bb40b811f1450999cc6e1f4afcb033",
+  "manifest_sha256": "dea706fc1b4e7777ae8b19fdd5b6a67f66f6f60e8c06281eb9935d20ac263fa2",
+  "native_reference_comparison": false,
+  "scope": "declared workflow assertions through Android product Session; no same-image native parity claim",
+  "cases": [
+    {
+      "id": "systemd.android-services",
+      "status": "passed",
+      "artifacts": {
+        "/work/systemd.result": "c3lzdGVtZDogb2sK"
+      },
+      "diagnostics": {
+        "/work/systemd.log": "YWN0aXZlCmFjdGl2ZQphY3RpdmUKYWN0aXZlCg==",
+        "/work/journal.log": "U3RhcnRpbmcgdHJhbWVzLWFuZHJvaWQtb25lc2hvdC5zZXJ2aWNlLi4uClRSQU1FU19TWVNURU1EX1NFUlZJQ0VfT0sKRmluaXNoZWQgdHJhbWVzLWFuZHJvaWQtb25lc2hvdC5zZXJ2aWNlLgo=",
+        "/work/failed-units.log": ""
+      },
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 22.989456475
+    },
+    {
+      "id": "containerd.shim-startup",
+      "status": "failed",
+      "artifacts": {},
+      "diagnostics": {
+        "/work/shim-startup.log": "WwogIHsKICAgICJpdGVyYXRpb24iOiAwLAogICAgInN0YWdlIjogInJlYXAiLAogICAgInN0YXJ0ZXIiOiAwLAogICAgInN0ZGVyciI6ICIiLAogICAgImluaXRpYWxpemVkIjogdHJ1ZSwKICAgICJwaWQiOiAxMTcsCiAgICAic2h1dGRvd25fY2xvc2VkIjogZmFsc2UKICB9Cl0K"
+      },
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "VHJhY2ViYWNrIChtb3N0IHJlY2VudCBjYWxsIGxhc3QpOgogIEZpbGUgIjxzdGRpbj4iLCBsaW5lIDkxLCBpbiA8bW9kdWxlPgpDaGlsZFByb2Nlc3NFcnJvcjogW0Vycm5vIDEwXSBObyBjaGlsZCBwcm9jZXNzZXMK",
+      "seconds": 11.831113459
+    },
+    {
+      "id": "docker.lifecycle",
+      "status": "blocked",
+      "artifacts": {},
+      "diagnostics": {},
+      "missing": [
+        "/acceptance/docker-lifecycle.sh",
+        "/acceptance/container.tar"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 2.2031000000310996e-05
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "description": "Guest Xvfb/Openbox/xterm/Firefox real rendering and keyboard workflow",
+  "cases": [
+    {
+      "id": "graphics.x11-firefox",
+      "timeout": 300,
+      "requires": [
+        "/usr/bin/Xvfb",
+        "/usr/bin/openbox",
+        "/usr/bin/xterm",
+        "/usr/bin/xdotool",
+        "/usr/bin/firefox-esr",
+        "/usr/bin/x11vnc",
+        "/usr/bin/websockify"
+      ],
+      "script": "exec python3 -u - <<'PY'\nimport os,sys,time,subprocess,json,struct\nfrom pathlib import Path\nfrom PIL import Image\nroot=Path.cwd().resolve();(root/'firefox-profile').mkdir();env=dict(os.environ,DISPLAY=':99',HOME='/root')\nchildren=[]\ndef start(argv,name):\n f=(root/(name+'.log')).open('wb');p=subprocess.Popen(argv,env=env,stdout=f,stderr=subprocess.STDOUT,start_new_session=True);children.append(p);return p\ndef run(argv):return subprocess.check_output(argv,env=env,stderr=subprocess.STDOUT).decode().strip()\ndef wait(check,timeout,label):\n until=time.monotonic()+timeout\n while time.monotonic()<until:\n  if check():return\n  time.sleep(.2)\n raise RuntimeError('Timed out: '+label)\n(root/'index.html').write_text('''<!doctype html><meta charset=utf-8><title>TRAMES_RENDER_ACCEPTANCE</title>\n<style>body{margin:0;background:#18334c;color:white;font:24px sans-serif}header{padding:30px;background:#237c5f}main{padding:30px}input{font:24px sans-serif;width:500px;padding:12px}canvas{display:block;margin-top:25px;background:white}</style>\n<header>Trames Linux Firefox \u2014 Android graphical acceptance</header><main><p>Real X11 window, JavaScript, canvas and keyboard input</p><input autofocus id=entry placeholder=\"Type here\" oninput=\"fetch('/input',{method:'POST',body:this.value})\"><canvas id=c width=600 height=220></canvas></main>\n<script>let x=c.getContext('2d');x.fillStyle='#dc553b';x.fillRect(20,20,160,160);x.fillStyle='#238b60';x.fillRect(210,20,160,160);x.fillStyle='#2f70c8';x.fillRect(400,20,160,160);fetch('/ready',{method:'POST',body:'ready'});</script>''')\n(root/'server.py').write_text('''from http.server import HTTPServer, SimpleHTTPRequestHandler\nfrom pathlib import Path\nclass Handler(SimpleHTTPRequestHandler):\n def do_POST(self):\n  data=self.rfile.read(int(self.headers.get('Content-Length','0')))\n  Path('ready' if self.path=='/ready' else 'input').write_bytes(data)\n  self.send_response(200);self.end_headers();self.wfile.write(b'ok')\n def do_GET(self):\n  if self.path=='/state':\n   self.send_response(200);self.end_headers();self.wfile.write(Path('input').read_bytes() if Path('input').exists() else b'');return\n  super().do_GET()\nHTTPServer(('127.0.0.1',6081),Handler).serve_forever()\n''')\ntry:\n start(['/usr/bin/Xvfb',':99','-screen','0','1024x768x24','-nolisten','tcp','-ac'],'xvfb')\n wait(lambda:subprocess.run(['xdpyinfo'],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0,30,'X display')\n start(['/usr/bin/openbox'],'openbox')\n start(['/usr/bin/xterm','-title','TRAMES_XTERM_ACCEPTANCE','-geometry','80x18+20+20','-e','/bin/sh'],'xterm')\n wid=run(['xdotool','search','--sync','--name','TRAMES_XTERM_ACCEPTANCE']).splitlines()[0]\n run(['xdotool','windowactivate','--sync',wid]);run(['xdotool','type','--clearmodifiers','printf XTERM_INPUT_OK > '+str(root/'xterm-input')]);run(['xdotool','key','Return'])\n wait(lambda:(root/'xterm-input').exists(),20,'xterm keyboard input');assert (root/'xterm-input').read_text()=='XTERM_INPUT_OK'\n start([sys.executable,'-u',str(root/'server.py')],'http')\n start(['/usr/bin/x11vnc','-display',':99','-localhost','-rfbport','5900','-forever','-shared','-nopw'],'vnc')\n start(['/usr/bin/websockify','--web=/usr/share/novnc','127.0.0.1:6080','127.0.0.1:5900'],'websockify')\n start(['/usr/bin/firefox-esr','--no-remote','--profile',str(root/'firefox-profile'),'http://127.0.0.1:6081/'],'firefox')\n wait(lambda:(root/'ready').exists(),150,'Firefox JavaScript and canvas page')\n wid=run(['xdotool','search','--sync','--name','TRAMES_RENDER_ACCEPTANCE']).splitlines()[0]\n run(['xdotool','windowactivate','--sync',wid]);run(['xdotool','type','--clearmodifiers','xdotool-ok'])\n wait(lambda:(root/'input').exists() and (root/'input').read_text()=='xdotool-ok',20,'Firefox input and HTTP POST')\n run(['xwd','-root','-silent','-out',str(root/'desktop.xwd')])\n data=(root/'desktop.xwd').read_bytes();h=struct.unpack('>25I',data[:100]);assert (h[4],h[5],h[11])==(1024,768,32)\n pixels=data[h[0]+12*h[19]:];image=Image.frombytes('RGB',(h[4],h[5]),pixels,'raw','BGRX' if h[7]==0 else 'XRGB',h[12],1)\n assert len(image.getcolors(1024*768))>100,'blank desktop'\n shared=Path('/mnt/Android/Shared');shared.mkdir(parents=True,exist_ok=True);image.save(shared/'android-gui-desktop.png')\n (root/'gui.result').write_text('gui: ok\\n')\n (root/'gui-details.json').write_text(json.dumps({'xterm_input':'XTERM_INPUT_OK','firefox_input':'xdotool-ok','size':image.size,'processes':[p.pid for p in children]}))\nexcept:\n for p in children:\n  try:os.killpg(p.pid,9)\n  except ProcessLookupError:pass\n raise\n\nPY",
+      "stdout": "",
+      "artifacts": [
+        "/work/gui.result"
+      ],
+      "diagnostics": [
+        "/work/xdotool.log",
+        "/work/xvfb.log",
+        "/work/openbox.log",
+        "/work/xterm.log",
+        "/work/firefox.log",
+        "/work/http.log",
+        "/work/websockify.log",
+        "/work/vnc.log",
+        "/work/gui-details.json"
+      ]
+    }
+  ]
+}

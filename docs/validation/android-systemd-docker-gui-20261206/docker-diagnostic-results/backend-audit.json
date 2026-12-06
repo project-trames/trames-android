@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "id": "docker.startup-diagnostic",
+      "backend_assertions_passed": true,
+      "seconds": 20.020959394,
+      "exit_code": 0,
+      "missing": null
+    }
+  ],
+  "instrumentation_ok": true,
+  "failure": null
+}

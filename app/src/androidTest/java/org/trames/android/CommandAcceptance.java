@@ -203,6 +203,8 @@ final class CommandAcceptance {
             result.putInt("environments_after", after.length());
             if (after.length() != before.length())
                 throw new IllegalStateException("Environment count changed");
+            if (arguments.containsKey("browser_url"))
+                GraphicalAcceptance.run(instrumentation, activity, arguments, terminal, result);
         } finally {
             result.putString("guest_transcript", transcript.toString("UTF-8"));
             result.putString("guest_status", NativeBridge.request("status", "id", id).toString());

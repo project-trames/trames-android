@@ -1,0 +1,11 @@
+[
+  {
+    "iteration": 0,
+    "stage": "reap",
+    "starter": 0,
+    "stderr": "",
+    "initialized": true,
+    "pid": 117,
+    "shutdown_closed": false
+  }
+]

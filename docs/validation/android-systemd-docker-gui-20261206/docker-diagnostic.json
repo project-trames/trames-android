@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "description": "Diagnostic only; excludes this run from Docker acceptance verdict",
+  "cases": [
+    {
+      "id": "docker.startup-diagnostic",
+      "timeout": 60,
+      "requires": [
+        "/usr/sbin/dockerd"
+      ],
+      "script": "exec python3 - <<'PY'\nimport os,subprocess,time,signal,json\nfrom pathlib import Path\nroot=Path.cwd().resolve();out=(root/'docker-debug.log').open('wb')\np=subprocess.Popen(['/usr/sbin/dockerd','--debug'],stdout=out,stderr=subprocess.STDOUT,start_new_session=True)\ntry:\n time.sleep(10)\n procs=[]\n for d in Path('/proc').iterdir():\n  if not d.name.isdigit():continue\n  try:\n   cmd=(d/'cmdline').read_bytes().replace(b'\\0',b' ').decode(errors='replace')\n   procs.append({'pid':int(d.name),'cmd':cmd})\n  except OSError:pass\n (root/'processes.json').write_text(json.dumps(procs,indent=2))\n targets=[r['pid'] for r in procs if r['cmd'].split() and Path(r['cmd'].split()[0]).name=='containerd' and '/docker/' in r['cmd']]\n for pid in targets:os.kill(pid,signal.SIGQUIT)\n time.sleep(2)\nfinally:\n try:os.killpg(p.pid,signal.SIGKILL)\n except ProcessLookupError:pass\n try:p.wait(timeout=5)\n except subprocess.TimeoutExpired:pass\n out.close()\n shared=Path('/mnt/Android/Shared');shared.mkdir(parents=True,exist_ok=True)\n (shared/'docker-startup-debug.log').write_bytes((root/'docker-debug.log').read_bytes())\n\nPY",
+      "stdout": "",
+      "diagnostics": [
+        "/work/docker-debug.log",
+        "/work/processes.json"
+      ]
+    }
+  ]
+}

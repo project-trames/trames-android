@@ -1,0 +1,34 @@
+[
+  {
+    "pid": 1,
+    "cmd": "/usr/lib/systemd/systemd --system --unit=multi-user.target "
+  },
+  {
+    "pid": 18,
+    "cmd": "/usr/lib/systemd/systemd-journald "
+  },
+  {
+    "pid": 41,
+    "cmd": "/usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only "
+  },
+  {
+    "pid": 44,
+    "cmd": "/bin/sh -c exec 3</run/trames-terminal-control; set -m; trap '' CHLD; while :; do if IFS= read -r tty <&3; then setsid /bin/sh -c 'u='\"'\"'root'\"'\"'; h='\"'\"''\"'\"'; s='\"'\"''\"'\"'; if [ -r /etc/passwd ]; then while IFS=: read -r n _ _ _ _ d sh; do if [ \"$n\" = \"$u\" ]; then h=\"$d\"; s=\"$sh\"; break; fi; done < /etc/passwd; fi; case \"$s\" in '\"'\"''\"'\"'|*/nologin|*/false) s=/bin/sh ;; /*) [ -x \"$s\" ] || s=/bin/sh ;; *) s=/bin/sh ;; esac; if [ -z \"$h\" ] || [ ! -d \"$h\" ]; then if [ \"$u\" = root ] && [ -d /root ]; then h=/root; else h=/; fi; fi; export USER=\"$u\" LOGNAME=\"$u\" HOME=\"$h\" SHELL=\"$s\"; cd \"$h\" 2>/dev/null || cd /; exec \"$s\" -l <\"$1\" >\"$1\" 2>&1' sh \"$tty\" 3<&- & fi; done "
+  },
+  {
+    "pid": 47,
+    "cmd": "/bin/bash -l "
+  },
+  {
+    "pid": 53,
+    "cmd": "python3 /tmp/trames-apps-161a3af455604f76919f01c81707181d/driver.py "
+  },
+  {
+    "pid": 55,
+    "cmd": "python3 - "
+  },
+  {
+    "pid": 56,
+    "cmd": "/usr/sbin/dockerd --debug "
+  }
+]

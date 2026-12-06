@@ -417,7 +417,7 @@ impl App {
                 Err(e) => return Err(e.into()),
             }
         }
-        let dir = vfs.open_at(AT_FDCWD, b"/mnt/Android/Shared", 0x10000, 0)?;
+        let dir = vfs.open_at(AT_FDCWD, b"/mnt/Android/Shared", trames_vfs::O_DIRECTORY, 0)?;
         if action == "shared_files" {
             let mut names = Vec::new();
             loop {
@@ -500,7 +500,7 @@ impl App {
             if mode & 0o170000 != 0o100000 {
                 return Err("Not a regular file".into());
             }
-            let fd = vfs.open_at(dir as i32, name.as_bytes(), 0x20000, 0)?;
+            let fd = vfs.open_at(dir as i32, name.as_bytes(), trames_vfs::O_NOFOLLOW, 0)?;
             let mut out = fs::OpenOptions::new()
                 .write(true)
                 .truncate(true)
@@ -1348,6 +1348,40 @@ mod tests {
             }
             let _ = fs::remove_dir_all(&self.path);
         }
+    }
+    #[test]
+    fn shared_file_transfer_uses_guest_abi_flags() {
+        let fixture = Fixture::new();
+        let id = environment::uuid().unwrap();
+        let directory = fixture.app.directory(&id).unwrap();
+        fs::create_dir_all(&directory).unwrap();
+        let mut config = environment::Manifest::new("debian");
+        config.environment.uuid = id.clone();
+        App::persist(&directory, &config).unwrap();
+        Vfs::open_disk(directory.join("fs"), Default::default())
+            .unwrap()
+            .sync()
+            .unwrap();
+        let stage = fixture.path.join("transfer-roundtrip");
+        let bytes = b"PNG-like binary\0\xff payload";
+        fs::write(&stage, bytes).unwrap();
+        fixture
+            .app
+            .request(json!({"action":"import_file","id":id,"name":"image.png","stage":stage}))
+            .unwrap();
+        assert_eq!(
+            fixture
+                .app
+                .request(json!({"action":"shared_files","id":id}))
+                .unwrap()["files"],
+            json!(["image.png"])
+        );
+        fs::write(&stage, []).unwrap();
+        fixture
+            .app
+            .request(json!({"action":"export_file","id":id,"name":"image.png","stage":stage}))
+            .unwrap();
+        assert_eq!(fs::read(stage).unwrap(), bytes);
     }
     fn receive(live: &Live, terminal: u64, needle: &str) -> String {
         let end = Instant::now() + Duration::from_secs(30);

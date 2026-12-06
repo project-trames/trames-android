@@ -1,0 +1,13 @@
+{
+  "cases": [
+    {
+      "id": "firefox.headless-render",
+      "backend_assertions_passed": false,
+      "seconds": 154.80892517499998,
+      "exit_code": 1,
+      "missing": null
+    }
+  ],
+  "instrumentation_ok": true,
+  "failure": null
+}

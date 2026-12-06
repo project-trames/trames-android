@@ -1,0 +1,16 @@
+{
+  "id": "systemd.android-services",
+  "status": "passed",
+  "artifacts": {
+    "/work/systemd.result": "c3lzdGVtZDogb2sK"
+  },
+  "diagnostics": {
+    "/work/systemd.log": "YWN0aXZlCmFjdGl2ZQphY3RpdmUKYWN0aXZlCg==",
+    "/work/journal.log": "U3RhcnRpbmcgdHJhbWVzLWFuZHJvaWQtb25lc2hvdC5zZXJ2aWNlLi4uClRSQU1FU19TWVNURU1EX1NFUlZJQ0VfT0sKRmluaXNoZWQgdHJhbWVzLWFuZHJvaWQtb25lc2hvdC5zZXJ2aWNlLgo=",
+    "/work/failed-units.log": ""
+  },
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 22.989456475
+}

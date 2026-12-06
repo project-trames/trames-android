@@ -1,0 +1,8 @@
+Client:
+ Version:    26.1.5+dfsg1
+ Context:    default
+ Debug Mode: false
+
+Server:
+ERROR: error during connect: Get "http://%2Fvar%2Frun%2Fdocker.sock/v1.45/info": read unix @->/var/run/docker.sock: read: connection reset by peer
+errors pretty printing info

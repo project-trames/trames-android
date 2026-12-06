@@ -1,0 +1,15 @@
+{
+  "package": "org.trames.android",
+  "version": "0.2.5 (7)",
+  "apk_sha256": "74c608d4f03f009dd965477530889763bf54c88e2f892db665742761cc3819d8",
+  "installed_matches": true,
+  "runtime": "8337468e5dc2323b4df006893d23389c37acfaa3",
+  "device": "moto X40 / SM8550 / Android 16 / 4KiB",
+  "app_uid": 10231,
+  "environments": {
+    "existing_debian": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+    "systemd_services": "f9889a62-9ccf-4fa8-960a-f9350b53306c",
+    "graphics": "db34f9ea-5d3c-47de-bb5a-b9b221ae9262"
+  },
+  "image_archive_sha256": "feb635c4825856cb1b95d072a868c22488a1fa3096d8cbe9562ca441eacefd80"
+}
