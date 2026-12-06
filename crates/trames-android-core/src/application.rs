@@ -5,7 +5,7 @@ use super::Cpu;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, VecDeque},
     ffi::{c_char, CStr, CString},
     fs, io,
     path::{Path, PathBuf},
@@ -329,7 +329,11 @@ impl App {
                     systemd,
                 )?;
                 if systemd || request["packages"].as_str().is_some_and(|p| p != "minimal") {
-                    provision(vfs, setup)?;
+                    provision(
+                        vfs,
+                        setup,
+                        managed_image(distribution, &config.image.sha256),
+                    )?;
                 }
             } else if systemd {
                 trames_distro::rootfs::validate_command(
@@ -580,6 +584,7 @@ impl App {
                         provision(
                             vfs,
                             trames_distro::packages::debian_script("minimal", true)?,
+                            managed_image(&original.distribution, &original.sha256),
                         )?;
                     } else {
                         trames_distro::rootfs::validate_command(
@@ -712,11 +717,18 @@ fn field<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
 }
 const HOST_RESOLVER: &[u8] = b"nameserver 169.254.0.53\n";
 const LEGACY_RESOLVER: &[u8] = b"nameserver 1.1.1.1\nnameserver 8.8.8.8\n";
+const DEBIAN_IMAGE_RESOLVER: &[u8] = b"# https://1.1.1.1 (privacy-focused, highly-available DNS service)\nnameserver 1.1.1.1\nnameserver 1.0.0.1\n";
+fn managed_image(distribution: &str, sha256: &str) -> bool {
+    match distribution {
+        "debian" => sha256 == trames_distro::DEBIAN_SHA256,
+        "alpine" => sha256 == trames_distro::ALPINE_SHA256,
+        _ => false,
+    }
+}
 
-// Startup-only migration of our exact old seed. Custom guest configuration and
-// symlink ownership remain intact; the shared DNS service follows Android's
-// active network/VPN resolver instead of sending DNS to fixed public servers.
-fn prepare_resolver(vfs: &mut Vfs) -> Result<()> {
+// Migrate only known product/default-image seeds. Imported or user-edited DNS
+// remains intact; the host endpoint follows the active Android network/VPN.
+fn prepare_resolver(vfs: &mut Vfs, managed: bool) -> Result<()> {
     let fd = match vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0, 0) {
         Ok(fd) => fd,
         Err(Errno(2)) => {
@@ -725,11 +737,14 @@ fn prepare_resolver(vfs: &mut Vfs) -> Result<()> {
         }
         Err(error) => return Err(error.into()),
     };
-    let contents = vfs.read(fd, LEGACY_RESOLVER.len() + 1);
+    let contents = vfs.read(
+        fd,
+        LEGACY_RESOLVER.len().max(DEBIAN_IMAGE_RESOLVER.len()) + 1,
+    );
     let closed = vfs.close(fd);
     let contents = contents?;
     closed?;
-    if contents != LEGACY_RESOLVER {
+    if contents != LEGACY_RESOLVER && !(managed && contents == DEBIAN_IMAGE_RESOLVER) {
         return Ok(());
     }
     let fd = vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0x201, 0)?;
@@ -793,23 +808,43 @@ fn parse_manifest(text: &str) -> Result<environment::Manifest> {
     }
     Ok(config)
 }
-fn provision(mut vfs: Vfs, script: String) -> Result<()> {
-    struct Setup;
-    impl GuestOutput for Setup {
-        fn source_console(&mut self) -> Arc<dyn ConsoleIo> {
-            Arc::new(ConsoleCallbacks::new(
-                |_| Ok(Vec::new()),
-                |_, bytes| Ok(bytes.len()),
-                |_, events| (events, [0, 0]),
-            ))
-        }
-        fn write(&mut self, _: OutputFd, bytes: &[u8]) -> io::Result<usize> {
-            Ok(bytes.len())
-        }
+const SETUP_OUTPUT_LIMIT: usize = 16 * 1024;
+#[derive(Clone, Default)]
+struct SetupOutput(Arc<Mutex<VecDeque<u8>>>);
+impl SetupOutput {
+    fn record(&self, bytes: &[u8]) {
+        let bytes = &bytes[bytes.len().saturating_sub(SETUP_OUTPUT_LIMIT)..];
+        let mut tail = self.0.lock().unwrap();
+        let excess = (tail.len() + bytes.len()).saturating_sub(SETUP_OUTPUT_LIMIT);
+        tail.drain(..excess);
+        tail.extend(bytes);
     }
+    fn text(&self) -> String {
+        let bytes: Vec<_> = self.0.lock().unwrap().iter().copied().collect();
+        String::from_utf8_lossy(&bytes).trim().to_owned()
+    }
+}
+impl GuestOutput for SetupOutput {
+    fn source_console(&mut self) -> Arc<dyn ConsoleIo> {
+        let output = self.clone();
+        Arc::new(ConsoleCallbacks::new(
+            |_| Ok(Vec::new()),
+            move |_, bytes| {
+                output.record(bytes);
+                Ok(bytes.len())
+            },
+            |_, events| (events, [0, 0]),
+        ))
+    }
+    fn write(&mut self, _: OutputFd, bytes: &[u8]) -> io::Result<usize> {
+        self.record(bytes);
+        Ok(bytes.len())
+    }
+}
+fn provision(mut vfs: Vfs, script: String, managed: bool) -> Result<()> {
     trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
     vfs.configure_network(trames_net::NetworkMode::Full)?;
-    prepare_resolver(&mut vfs)?;
+    prepare_resolver(&mut vfs, managed)?;
     let bytes = vfs.executable_file_at(AT_FDCWD, b"/bin/sh", 0)?.bytes()?;
     let argv = vec!["/bin/sh".into(), "-ec".into(), script];
     let env = [
@@ -825,10 +860,16 @@ fn provision(mut vfs: Vfs, script: String) -> Result<()> {
         vfs,
         Default::default(),
     )?;
-    let exit = guest.run(&mut Setup, u64::MAX)?;
+    let mut output = SetupOutput::default();
+    let exit = guest.run(&mut output, u64::MAX)?;
     guest.linux.vfs.sync()?;
     if exit.code != 0 {
-        return Err(format!("Debian package setup exited with {}", exit.code).into());
+        return Err(format!(
+            "Debian package setup exited with {}\n{}",
+            exit.code,
+            output.text()
+        )
+        .into());
     }
     Ok(())
 }
@@ -849,7 +890,10 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     };
     vfs.configure_network(network)?;
     if !android {
-        prepare_resolver(&mut vfs)?;
+        prepare_resolver(
+            &mut vfs,
+            managed_image(&profile.distribution, &profile.sha256),
+        )?;
     }
     live.network.set(vfs.root_network()).ok();
     let launcher = trames_distro::terminals::launcher_for_session(&profile.config.session);
@@ -1143,6 +1187,61 @@ mod tests {
         let encoded = environment::encode(&config).unwrap();
         assert!(!encoded.contains("jit_regions"));
     }
+    #[test]
+    fn managed_debian_seed_uses_host_dns_and_custom_dns_is_preserved() {
+        for (distribution, sha256, original, expected) in [
+            (
+                "debian",
+                trames_distro::DEBIAN_SHA256,
+                DEBIAN_IMAGE_RESOLVER,
+                HOST_RESOLVER,
+            ),
+            (
+                "custom",
+                trames_distro::DEBIAN_SHA256,
+                DEBIAN_IMAGE_RESOLVER,
+                DEBIAN_IMAGE_RESOLVER,
+            ),
+            (
+                "debian",
+                "custom-archive",
+                DEBIAN_IMAGE_RESOLVER,
+                DEBIAN_IMAGE_RESOLVER,
+            ),
+            (
+                "debian",
+                trames_distro::DEBIAN_SHA256,
+                b"# custom\nnameserver 192.0.2.53\n".as_slice(),
+                b"# custom\nnameserver 192.0.2.53\n".as_slice(),
+            ),
+        ] {
+            let mut vfs = Vfs::default();
+            trames_distro::install_resolver(&mut vfs, original).unwrap();
+            prepare_resolver(&mut vfs, managed_image(distribution, sha256)).unwrap();
+            assert_eq!(resolver_bytes(&mut vfs), expected);
+        }
+    }
+    #[test]
+    fn setup_output_retains_bounded_console_error_context() {
+        let mut output = SetupOutput::default();
+        let console = output.source_console();
+        console
+            .write(
+                trames_vfs::ConsoleStream::Error,
+                &vec![b'x'; SETUP_OUTPUT_LIMIT * 2],
+            )
+            .unwrap();
+        console
+            .write(
+                trames_vfs::ConsoleStream::Error,
+                b"\nE: apt failure detail\n",
+            )
+            .unwrap();
+        let bytes = output.0.lock().unwrap();
+        assert_eq!(bytes.len(), SETUP_OUTPUT_LIMIT);
+        drop(bytes);
+        assert!(output.text().ends_with("E: apt failure detail"));
+    }
     fn resolver_bytes(vfs: &mut Vfs) -> Vec<u8> {
         let fd = vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0, 0).unwrap();
         let bytes = vfs.read(fd, 4096).unwrap();
@@ -1160,12 +1259,12 @@ mod tests {
             if let Some(bytes) = original {
                 trames_distro::install_resolver(&mut vfs, bytes).unwrap();
             }
-            prepare_resolver(&mut vfs).unwrap();
+            prepare_resolver(&mut vfs, false).unwrap();
             let expected = original
                 .filter(|bytes| *bytes != LEGACY_RESOLVER)
                 .unwrap_or(HOST_RESOLVER);
             assert_eq!(resolver_bytes(&mut vfs), expected);
-            prepare_resolver(&mut vfs).unwrap();
+            prepare_resolver(&mut vfs, false).unwrap();
             assert_eq!(resolver_bytes(&mut vfs), expected);
         }
     }
@@ -1177,7 +1276,7 @@ mod tests {
             .unwrap();
         vfs.symlink_at(b"/run/resolver.conf", AT_FDCWD, b"/etc/resolv.conf")
             .unwrap();
-        prepare_resolver(&mut vfs).unwrap();
+        prepare_resolver(&mut vfs, false).unwrap();
         assert_eq!(
             vfs.readlink_at(AT_FDCWD, b"/etc/resolv.conf").unwrap(),
             b"/run/resolver.conf"

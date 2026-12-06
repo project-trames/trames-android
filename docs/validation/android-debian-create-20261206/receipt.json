@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-06 Asia/Hong_Kong",
+  "product_base": "8759da4cac3e92a31ada645e97bfd1e5b9044317",
+  "runtime": "8337468e5dc2323b4df006893d23389c37acfaa3",
+  "package": "org.trames.android",
+  "version_name": "0.2.4",
+  "version_code": 6,
+  "debuggable": false,
+  "app_uid": 10231,
+  "device": {
+    "model": "moto X40",
+    "soc": "SM8550",
+    "android_release_reported": "16",
+    "host_page_size": 4096
+  },
+  "official_debian_archive_sha256": "2b70e040f7d132c8d366ee0223462552686510fb372ea5a83822973c30f19e36",
+  "cause": "Official Debian rootfs Cloudflare DNS seed cannot resolve deb.debian.org on this device/network; apt update exits 100.",
+  "fix": "Migrate exact official image seed to host DNS, preserve custom DNS; retain bounded apt error output.",
+  "apk": {
+    "apk_sha256": "03d77f10390403b80f13bba5e5916c7d1b73bd8ee6847a276880d4177e00aa2e",
+    "apk_bytes": 31945315,
+    "installed_bytes_match": true,
+    "native_so_sha256": "ae029130a7f33372155b8bd5e74418c71bb0199453c7a5836cdfbe8eaf5a043d",
+    "test_apk_sha256": "3a1650e5f2879cf50776e88eccd84a778f4d83e33629cf9acbb965650ebd87be",
+    "certificate_sha256": "ad8b5f54055fc211b247d8038088427957d2da7692614c496b87ebe609741828",
+    "app_and_test_same_certificate": true,
+    "zipalign_16k": "pass",
+    "elf_load_min_alignment": 16384
+  },
+  "checks": {
+    "apple_interpreter": {
+      "passed": 7,
+      "ignored": 1
+    },
+    "apple_jit": {
+      "passed": 7,
+      "ignored": 1
+    },
+    "linux_interpreter": {
+      "passed": 7,
+      "ignored": 1
+    },
+    "linux_jit": {
+      "passed": 7,
+      "ignored": 1
+    },
+    "apple_linux_scoped_clippy": "pass",
+    "android_native_release": "pass",
+    "release_apk_androidTest_lint": "pass",
+    "feature_isolation": "pass",
+    "pinned_terminal_assets": "pass",
+    "dependency_notices": "pass",
+    "baseline_guest_exit_codes": [
+      0,
+      100
+    ],
+    "standard_create": "RESULT_OK; actual pinned rootfs import and apt package setup",
+    "standard_terminal_exit_codes": [
+      0,
+      0
+    ],
+    "verified_packages": 21,
+    "creation_and_verification_approx_minutes": 9.5,
+    "existing_official_seed_startup_migration": "RESULT_OK",
+    "final_catalog": "RESULT_OK; only verified Debian remains",
+    "final_ui": "Debian terminal opened; root@trames:~# visually verified"
+  },
+  "working_environment": {
+    "id": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+    "name": "Debian",
+    "packages": "standard",
+    "boot": "shell",
+    "kept_for_owner": true
+  },
+  "cleanup": {
+    "task_owned_minimal_diagnostic": "2c78a841-408d-4aae-a792-f84def10f417; deleted via product UI after UUID/name confirmation",
+    "temporary_test_package": "org.trames.android.test removed",
+    "old_validation_packages_and_user_data": "unchanged",
+    "production_package": "updated with install -r; retained data and UID"
+  },
+  "scope": {
+    "runtime_changed": false,
+    "runtime_cpu_isa_and_graphics": "reuse unchanged Runtime prior acceptance",
+    "systemd_or_development_create": "not tested in this focused run",
+    "physical_16k_device": "not tested; artifact alignment checked"
+  },
+  "source_sha256": {
+    "Cargo.toml": "680065b6ae7146230b2c28b6a0654f5df9d87eb178d0ae7acd515aea92e44a22",
+    "Cargo.lock": "db3f4c7ec2b02feeb9b90f316354c8023e4657f08aad82288efd20101c0dd542",
+    "app/build.gradle.kts": "36ffaa2188d302f9af91a1c935cb5268278580a78c9de2672704472ce068cf1d",
+    "app/src/androidTest/java/org/trames/android/CpuAcceptance.java": "16801f56209eb31bbe69dbb55a376541e569be314d7555a806c2c25bdf8c3085",
+    "app/src/androidTest/java/org/trames/android/DebianCreateAcceptance.java": "3d20e6364200d911c8bf8af21c971ef4327ccc030526a4c282d75c9f4e7c88ec",
+    "crates/trames-android-core/src/application.rs": "f0f72ba3271ef6609763b2553c979e05fa209abec351614cc23f96e55e59833f",
+    "crates/trames-android-core/src/lib.rs": "6c534cbdee957c48faff165de5c0bf99448771bd2935b2f06dc4b85bcbe66093"
+  },
+  "evidence_sha256": {
+    "android-native-build.log.gz": "36e92b9acb82446346013a2fada02e42d155ce52cd2f24ec2c5e3b2105d8a8ea",
+    "apk-alignment.log.gz": "7e0fc7cf23cda7f4fa16bab13486be0a288d9b1a4b105570f2fd239c9ae53069",
+    "apk-signature.log.gz": "589801b607d9767cf6d6e67c48d9f4bfeebb43082c950bb19addb5f29e1dd0cc",
+    "apple-clippy.log.gz": "c79f80a2b77c92174fdc5a31a1dc68584f3966398cc6062fd1fcd11678541d5b",
+    "apple-interpreter.log.gz": "554b2b99bd94f1e2ca3d4648ba1c5a5acd943be11063289fcfa68e995f942aa1",
+    "apple-jit.log.gz": "db0d7c2a052d6575847e35cb0688ec68e3d7afad45d7ac8fc21ca3a70e1ffd9e",
+    "assets.log.gz": "43f63ccb1e91c4fc73e7b3138be91703e35892b0a539cf34f01899fb7c985ace",
+    "debian-after.log.gz": "fe4fd06d33cecc5ea468d1bc7e90cfc1355c2ecb065770411616f32a64431ec7",
+    "debian-before.log.gz": "8b9a8e50e4fd85f3262a0b5d298d5a32080c1936b0bec2a1cde31525e3f94870",
+    "device-debian-ready.png": "e66fa224a8eee8506effa85fd9d72979aa7a1846b1f46a2a11580f55b8b0ed0b",
+    "elf-program-headers.log.gz": "ba1a94c738ef9b2d38e60344cc9259f6356990f2c92362cc9c04ccd6f4591e6d",
+    "features.log.gz": "8e0d37b643f13543852bceddcce6dcd6e9bb0f75af54ab59131a0f7ce06a8432",
+    "final-catalog.log.gz": "262bbfa7270a951d99018866ae8f587c497009eb9ffa489c1a00d0cbbda1fae1",
+    "linux-core.log.gz": "b944dfd1331b953266694fbf369d3371f3e431a11f4126534744562ae0a006ed",
+    "notices.log.gz": "a4a1bad57eb9fd580af37d71addf4c13b90f559ec57797dff6f91422ca20b8d7",
+    "release-build.log.gz": "d2cef08cda2745266884600457212c0b56d49992668db8cab101aa7b87035a1b",
+    "startup-migration.log.gz": "507a42f9b0acb08e4ba1c8624b79a0aee5e234c9079c6d766c7ba0c535e522b4",
+    "test-signature.log.gz": "589801b607d9767cf6d6e67c48d9f4bfeebb43082c950bb19addb5f29e1dd0cc"
+  }
+}
