@@ -193,15 +193,6 @@ final class ConfigForm {
                                     + " are unavailable on this host."),
                         14,
                         palette.muted));
-        JSONObject flags = document.getJSONObject("flags");
-        for (String key : new String[] {"jit_regions", "jit_shared_memory", "jit_memory_groups"}) {
-            Switch sw = new Switch(host);
-            sw.setText(key);
-            sw.setChecked(flags.optBoolean(key));
-            sw.setEnabled(editable);
-            components.addView(sw);
-            sw.setOnCheckedChangeListener((b, on) -> change(v -> flags.put(key, on), ""));
-        }
         body.addView(Ui.button(host, Ui.t("编辑 TOML", "Edit TOML"), palette, false, this::raw));
     }
 

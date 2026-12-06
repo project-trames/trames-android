@@ -1,9 +1,10 @@
 # Trames Android
 
 Non-root Android app using the shared [Trames Runtime](https://github.com/project-trames/trames-runtime).
-The selected execution route is an opt-in native AArch64 JIT, sharing Runtime CPU
-state and memory contracts. Native builds have no generic interpreter fallback;
-a pure interpreter backend is selected separately at compile time. Original guest
+The selected execution route is the opt-in AArch64 JIT v2, sharing Runtime CPU,
+memory and scheduling contracts. Supported instructions run as native blocks;
+unsupported instructions retain the reference engine's precise semantics. A pure
+interpreter backend is selected separately at compile time. Original guest
 executable bytes are never rewritten.
 
 The native Android workspace follows the iPad app: environment management,

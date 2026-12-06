@@ -36,10 +36,11 @@ public final class CpuAcceptance extends Instrumentation {
             String raw = NativeBridge.cpuProbe();
             JSONObject report = new JSONObject(raw);
             if (report.getInt("status") != 0
-                    || report.getLong("native_instructions") != 2
-                    || (report.getInt("flags") & 120) != 120
+                    || report.getLong("native_instructions") != 5
+                    || report.getInt("schema") != 2
+                    || (report.getInt("flags") & 384) != 384
                     || report.getLong("guest_page_size") != 4096
-                    || report.getLong("instructions") != 3) throw new IllegalStateException(raw);
+                    || report.getLong("instructions") != 5) throw new IllegalStateException(raw);
             result.putString("cpu_report", raw);
             result.putInt("app_uid", uid);
             result.putBoolean("debuggable", debuggable);

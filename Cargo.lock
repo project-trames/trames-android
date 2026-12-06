@@ -885,7 +885,7 @@ dependencies = [
  "trames-engine",
  "trames-execution",
  "trames-interpreter",
- "trames-jit",
+ "trames-jit-v2",
  "trames-linux",
  "trames-memory",
  "trames-net",
@@ -937,6 +937,7 @@ dependencies = [
 name = "trames-elf"
 version = "1.3.0"
 dependencies = [
+ "trames-execution",
  "trames-memory",
  "trames-shared",
 ]
@@ -980,13 +981,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "trames-jit"
+name = "trames-jit-v2"
 version = "1.3.0"
 dependencies = [
  "libc",
  "trames-engine",
  "trames-execution",
- "trames-host-compute",
  "trames-interpreter",
  "trames-memory",
 ]
@@ -1020,6 +1020,7 @@ version = "1.3.0"
 dependencies = [
  "libc",
  "parking_lot",
+ "trames-execution",
  "trames-shared",
 ]
 

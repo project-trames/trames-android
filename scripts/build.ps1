@@ -1,4 +1,4 @@
-param([switch]$NativeOnly, [switch]$InterpreterOnly)
+param([switch]$NativeOnly, [switch]$InterpreterOnly, [switch]$Release)
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
 $root = Split-Path $PSScriptRoot -Parent
@@ -41,6 +41,11 @@ rustup show
 if ($LASTEXITCODE -ne 0) { throw "Rust toolchain installation failed" }
 rustup target add aarch64-linux-android
 if ($LASTEXITCODE -ne 0) { throw "Android Rust target installation failed" }
+if ($Release -and -not $NativeOnly) {
+    if (-not $env:TRAMES_ANDROID_SIGNING_PROPERTIES -or -not (Test-Path $env:TRAMES_ANDROID_SIGNING_PROPERTIES)) {
+        throw "Set TRAMES_ANDROID_SIGNING_PROPERTIES to the private release signing properties."
+    }
+}
 $arguments = @("build", "--locked", "--release", "--target", "aarch64-linux-android", "-p", "trames-android-core")
 if (-not $InterpreterOnly) { $arguments += @("--features", "jit") }
 cargo @arguments
@@ -49,6 +54,10 @@ if ($LASTEXITCODE -ne 0) { throw "Rust Android build failed" }
 (Get-Item (Join-Path $env:CARGO_TARGET_DIR "aarch64-linux-android/release/libtrames_android_core.a")).LastWriteTimeUtc = [DateTime]::UtcNow
 if (-not $NativeOnly) {
     if ($InterpreterOnly) { throw "Interpreter-only mode validates the native core; use -NativeOnly. APK acceptance requires JIT." }
-    ./gradlew.bat --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation
+    if ($Release) {
+        ./gradlew.bat --no-daemon --max-workers=4 -PtramesTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest :app:lintRelease
+    } else {
+        ./gradlew.bat --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation
+    }
     if ($LASTEXITCODE -ne 0) { throw "Android APK build failed" }
 }

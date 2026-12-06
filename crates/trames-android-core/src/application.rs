@@ -138,8 +138,7 @@ impl App {
     fn profile(&self, id: &str) -> Result<Profile> {
         let directory = self.directory(id)?;
         let marker: Value = serde_json::from_slice(&fs::read(directory.join("profile.json"))?)?;
-        let config =
-            environment::Manifest::parse(&fs::read_to_string(directory.join("env.toml"))?)?;
+        let config = parse_manifest(&fs::read_to_string(directory.join("env.toml"))?)?;
         if marker["id"] != id || config.environment.uuid != id {
             return Err("Environment identity mismatch".into());
         }
@@ -766,7 +765,24 @@ fn parse_manifest(text: &str) -> Result<environment::Manifest> {
     if text.len() > 65536 {
         return Err("Configuration exceeds 64 KiB".into());
     }
-    let config = environment::Manifest::parse(text)?;
+    let mut document: Value = environment::decode(text)?;
+    if let Some(flags) = document.get_mut("flags").and_then(Value::as_object_mut) {
+        // Retired v1 tuning fields may remain in persisted profiles. Keep all
+        // unrelated settings and continue rejecting genuinely unknown fields.
+        for key in [
+            "jit_cooperative",
+            "jit_regions",
+            "jit_memory_groups",
+            "jit_loop_alignment",
+            "jit_index_spans",
+            "jit_shared_memory",
+            "jit_shared_batches",
+        ] {
+            flags.remove(key);
+        }
+    }
+    let config: environment::Manifest = serde_json::from_value(document)?;
+    config.validate()?;
     if !matches!(
         config.image.distribution.as_str(),
         "alpine" | "debian" | "custom" | "android"
@@ -896,13 +912,6 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         .cpu
         .set_execution_options(trames_engine::ExecutionOptions {
             statistics: profile.config.flags.jit_stats,
-            cooperative: profile.config.flags.jit_cooperative,
-            regions: profile.config.flags.jit_regions,
-            memory_groups: profile.config.flags.jit_memory_groups,
-            loop_alignment: profile.config.flags.jit_loop_alignment,
-            index_spans: profile.config.flags.jit_index_spans,
-            shared_memory: profile.config.flags.jit_shared_memory,
-            shared_batches: profile.config.flags.jit_shared_batches,
             interpreter_data_tlb: profile.config.flags.interpreter_data_tlb,
             interpreter_cooperative: profile.config.flags.interpreter_cooperative,
             interpreter_cached_extensions: profile.config.flags.interpreter_cached_extensions,
@@ -1124,6 +1133,16 @@ pub unsafe extern "C" fn trames_android_read(
 mod tests {
     use super::*;
     use std::time::{Duration, Instant};
+    #[test]
+    fn retired_jit_tunings_do_not_break_existing_profiles() {
+        let text = "[flags]\njit_cooperative = true\njit_regions = false\njit_shared_memory = true\njit_memory_groups = true\njit_loop_alignment = true\njit_index_spans = true\njit_shared_batches = true\njit_stats = true\ninterpreter_fusion = false\n";
+        let config = parse_manifest(text).unwrap();
+        assert!(config.flags.jit_stats);
+        assert!(!config.flags.interpreter_fusion);
+        assert!(parse_manifest("[flags]\njit_unknown_option = true\n").is_err());
+        let encoded = environment::encode(&config).unwrap();
+        assert!(!encoded.contains("jit_regions"));
+    }
     fn resolver_bytes(vfs: &mut Vfs) -> Vec<u8> {
         let fd = vfs.open_at(AT_FDCWD, b"/etc/resolv.conf", 0, 0).unwrap();
         let bytes = vfs.read(fd, 4096).unwrap();

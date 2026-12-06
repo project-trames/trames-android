@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-06 Asia/Hong_Kong",
+  "product_base": "b697080c221af41a993166f92e7b97db9acd6c10",
+  "runtime": "8337468e5dc2323b4df006893d23389c37acfaa3",
+  "package": "org.trames.android",
+  "version_name": "0.2.3",
+  "version_code": 5,
+  "variant": "release",
+  "debuggable": false,
+  "app_uid": 10231,
+  "backend": "trames-jit-v2, native-aarch64, compile-time opt-in",
+  "device": {
+    "model": "moto X40",
+    "soc": "SM8550",
+    "android_release_reported": "16",
+    "host_page_size": 4096
+  },
+  "signing": {
+    "identity": "persistent local release key, PKCS12, outside Git",
+    "certificate_sha256": "ad8b5f54055fc211b247d8038088427957d2da7692614c496b87ebe609741828",
+    "app_and_test_same_certificate": true,
+    "secrets_in_evidence": false
+  },
+  "apk": {
+    "path": "/Users/main/dev/trames-android/app/build/outputs/apk/release/app-release.apk",
+    "sha256": "38cc91df0d38f85064ac98e4c6c87f79cfa0f0d0baa760f7f0a89d450eaa1464",
+    "bytes": 31965059,
+    "installed_bytes_match": true,
+    "native_so_sha256": "24ad31dcc9d6365db308e455b5771ce2ea4b1af71201a00e6247256130aa8b7b",
+    "test_apk_sha256": "381f2a3dd8cbc0588056064f7151f25e8f3850377d9c2c84e95189b24f33569c",
+    "zipalign_16k": "pass",
+    "elf_load_alignment_min": 16384
+  },
+  "checks": {
+    "apple_core_interpreter": {
+      "passed": 5,
+      "ignored": 1
+    },
+    "apple_core_jit": {
+      "passed": 5,
+      "ignored": 1
+    },
+    "linux_core_interpreter": {
+      "passed": 5,
+      "ignored": 1
+    },
+    "linux_core_jit": {
+      "passed": 5,
+      "ignored": 1
+    },
+    "apple_linux_clippy": "pass, own core all-targets --no-deps -D warnings",
+    "backend_feature_isolation": "pass",
+    "third_party_notices": "pass, 139 dependencies and 117 original texts",
+    "terminal_assets": "pass",
+    "release_lint": "pass",
+    "device_cpu": "RESULT_OK; schema2 flags385 native5; actual fastmem repair and x18 preservation checked",
+    "device_catalog": "RESULT_OK; activity visible, application initialized, empty fresh release catalog",
+    "device_launch": "Status ok, foreground screenshot visually checked"
+  },
+  "scope": {
+    "old_validation_packages_and_data": "retained unchanged",
+    "release_test_package": "removed after acceptance",
+    "release_app": "installed and left foreground",
+    "new_guest_environments": "none created",
+    "runtime_isa_tests": "reuse unchanged Runtime8337468e prior device58native+52differential acceptance",
+    "physical_16k_host": "not tested; alignment and publication geometry only"
+  },
+  "source_sha256": {
+    "Cargo.toml": "680065b6ae7146230b2c28b6a0654f5df9d87eb178d0ae7acd515aea92e44a22",
+    "Cargo.lock": "db3f4c7ec2b02feeb9b90f316354c8023e4657f08aad82288efd20101c0dd542",
+    "app/build.gradle.kts": "120e2bbd0944091ca5e2131ae75b45b9696a60e1bfbca4148f971ceee15a2d84",
+    "app/src/main/java/org/trames/android/ConfigForm.java": "42b4f4e3de499b55fbda77e230e4366e51531e9711475cc97d716135619504da",
+    "app/src/androidTest/java/org/trames/android/CpuAcceptance.java": "3f8d0d1409a31a31dbec7652eeeabbe138fad4c92e5e8dc9d3ea3474a9c1f3f0",
+    "crates/trames-android-core/examples/host-cost-app.rs": "788a09211d7186183099b91e1784f8b53851867325392c535e81992db6f84973",
+    "crates/trames-android-core/src/application.rs": "74d56a8c213418142f5a1626978fe3736a5976c40db2f4355deb814da5aab118",
+    "crates/trames-android-core/src/lib.rs": "6c534cbdee957c48faff165de5c0bf99448771bd2935b2f06dc4b85bcbe66093",
+    "crates/trames-android-core/Cargo.toml": "0aacedb71068122403d23372171c6c83d91294d35160defab5e618a4888e0b79"
+  },
+  "evidence_sha256": {
+    "apk-alignment.log.gz": "2ed4bcf9c4cc48659d8b6515a9ec11ec78a95d69cc392b510e24866e00d98f30",
+    "apk-badging.log.gz": "5679da3c78180be6f05550f262baa9cea8953e5788f33ad001a0e49f68bec56e",
+    "apk-signature.log.gz": "e7b6abb0e7651044f05e96e2410001a49dfd097f6ae4e9f279cb56ec4eed04b4",
+    "apple-clippy.log.gz": "2d3b716f14f46de725de5d7839925e3efa01d2458d3e0e679ce555c29317d877",
+    "apple-interpreter.log.gz": "e8f56f3884afbdb10f672f667bede8f3f1891e0ac959c024b6f0114345c9e1e3",
+    "apple-jit.log.gz": "698247c2da87a28dc3714271d80b2efde07708a7edc46be858f2b37271cfee41",
+    "device-catalog.log.gz": "47491cb9ddb50b4683d98080c9a8621fc5127a9e95280ee09042855c0d2cedbc",
+    "device-cpu.log.gz": "60f4494e06c177fc817c0c9f257cfbc78d35a7c375527fe981fed44729b1f626",
+    "device-home.png": "fea6c2fe3f56dcb080acdd0dd043fada6ed36229f060237c47136fa26fc80154",
+    "device-launch.log.gz": "cc110a7d0b905c8c8f4aa6f0d6e35fe61c06c5ff298973e6c6fe3ec9423ba53c",
+    "elf-program-headers.log.gz": "d9f2987dc74648170ac16c6278852a859fe9c77f4a53e11b5f62aa62d6f3cf0b",
+    "features.log.gz": "8e0d37b643f13543852bceddcce6dcd6e9bb0f75af54ab59131a0f7ce06a8432",
+    "linux-tests.log.gz": "edab62a290a63d5ecdf4e498777ccb25a14817e6b972eee85ad44cbcc447fe88",
+    "native-build.log.gz": "ab8f95343d0b233b47a4f344877fb5b85c5dfea73380af4f1774110a3fb92158",
+    "notices.log.gz": "a4a1bad57eb9fd580af37d71addf4c13b90f559ec57797dff6f91422ca20b8d7",
+    "release-apk-build.log.gz": "18779841eeed1c55899198e0d44b4dfc804ed4e386a5086f12110705b497d480",
+    "terminal-assets.log.gz": "43f63ccb1e91c4fc73e7b3138be91703e35892b0a539cf34f01899fb7c985ace",
+    "test-signature.log.gz": "e7b6abb0e7651044f05e96e2410001a49dfd097f6ae4e9f279cb56ec4eed04b4"
+  }
+}

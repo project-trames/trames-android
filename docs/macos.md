@@ -45,3 +45,25 @@ screen on during collection and reports a paused guest as a failure. Evidence:
 
 CPU profiling and bounded long commands on an existing environment are described
 in [Geekbench profiling](validation/geekbench-cpu-profile-20261129.md).
+
+## Signed release on a physical device
+
+Keep the private signing identity outside Git and retain it for future updates.
+`TRAMES_ANDROID_SIGNING_PROPERTIES` points to a private Java properties file with
+`storeFile`, `storePassword`, `keyAlias` and `keyPassword`. The store is PKCS12.
+For this workstation the persistent local release identity is under
+`~/.android/trames-release/`; credentials and key bytes are not repository inputs.
+
+```sh
+export TRAMES_ANDROID_SIGNING_PROPERTIES="$HOME/.android/trames-release/signing.properties"
+scripts/build.sh --release
+adb install -r app/build/outputs/apk/release/app-release.apk
+adb install -r -t app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+adb shell am instrument -w -r -e suite cpu org.trames.android.test/org.trames.android.CpuAcceptance
+```
+
+This produces the non-debuggable release package `org.trames.android`, signed by
+the configured persistent local release identity. The release instrumentation targets that exact signed package;
+Gradle selects it with `-PtramesTestBuildType=release`. Default validation builds
+remain debug-signed under `.validation`. Windows uses the same signing properties
+and `scripts/build.ps1 -Release`.

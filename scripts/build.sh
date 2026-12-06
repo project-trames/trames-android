@@ -20,9 +20,16 @@ python3 runtime/scripts/build-guest-cli.py
 rustup target add aarch64-linux-android
 features=jit
 native_only=false
+release=false
 for argument in "$@"; do
-    case "$argument" in --native-only) native_only=true;; --interpreter-only) features=;; *) echo "Unknown argument: $argument" >&2; exit 1;; esac
+    case "$argument" in --native-only) native_only=true;; --release) release=true;; --interpreter-only) features=;; *) echo "Unknown argument: $argument" >&2; exit 1;; esac
 done
+if [ "$release" = true ] && [ "$native_only" = false ]; then
+    if [ -z "${TRAMES_ANDROID_SIGNING_PROPERTIES:-}" ] || [ ! -f "$TRAMES_ANDROID_SIGNING_PROPERTIES" ]; then
+        echo 'Set TRAMES_ANDROID_SIGNING_PROPERTIES to the private release signing properties.' >&2
+        exit 1
+    fi
+fi
 if [ -n "$features" ]; then
     cargo build --locked --release --target aarch64-linux-android -p trames-android-core --features "$features"
 else
@@ -33,5 +40,9 @@ fi
 touch "$CARGO_TARGET_DIR/aarch64-linux-android/release/libtrames_android_core.a"
 if [ "$native_only" = false ]; then
     if [ -z "$features" ]; then echo 'Use --native-only with --interpreter-only.' >&2; exit 1; fi
-    ./gradlew --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation
+    if [ "$release" = true ]; then
+        ./gradlew --no-daemon --max-workers=4 -PtramesTestBuildType=release :app:assembleRelease :app:assembleReleaseAndroidTest :app:lintRelease
+    else
+        ./gradlew --no-daemon --max-workers=4 :app:assembleValidation :app:assembleValidationAndroidTest :app:lintValidation
+    fi
 fi

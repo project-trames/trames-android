@@ -28,7 +28,7 @@
     "trames-host",
     "trames-host-compute",
     "trames-interpreter",
-    "trames-jit",
+    "trames-jit-v2",
     "trames-kernel",
     "trames-linux",
     "trames-memory",
