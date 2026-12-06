@@ -1,0 +1,126 @@
+[
+  {
+    "id": "shell.pipeline",
+    "status": "completed",
+    "artifacts": {
+      "/work/sorted": "YXBwbGUKcGVhcgo="
+    },
+    "exit_code": 0,
+    "stdout": "c2hlbGw6IG9rCg==",
+    "stderr": "",
+    "seconds": 0.29367744800001105
+  },
+  {
+    "id": "coreutils.files",
+    "status": "completed",
+    "artifacts": {
+      "/work/data/moved": "cGF5bG9hZAo="
+    },
+    "exit_code": 0,
+    "stdout": "ZmlsZXM6IG9rCg==",
+    "stderr": "",
+    "seconds": 0.5970578120000027
+  },
+  {
+    "id": "text.filters",
+    "status": "completed",
+    "artifacts": {},
+    "exit_code": 0,
+    "stdout": "dGV4dDogb2sK",
+    "stderr": "",
+    "seconds": 0.33080007800001
+  },
+  {
+    "id": "archive.roundtrip",
+    "status": "completed",
+    "artifacts": {
+      "/work/restored/source/value": "YXJjaGl2ZSBwYXlsb2FkCg=="
+    },
+    "exit_code": 0,
+    "stdout": "YXJjaGl2ZTogb2sK",
+    "stderr": "",
+    "seconds": 0.8317556249999996
+  },
+  {
+    "id": "hash.base64",
+    "status": "completed",
+    "artifacts": {
+      "/work/decoded": "YWJj"
+    },
+    "exit_code": 0,
+    "stdout": "aGFzaDogb2sK",
+    "stderr": "",
+    "seconds": 0.2606630470000084
+  },
+  {
+    "id": "python.stdlib",
+    "status": "completed",
+    "artifacts": {
+      "/work/data.json": "eyJhbnN3ZXIiOiA0Mn0="
+    },
+    "exit_code": 0,
+    "stdout": "cHl0aG9uOiBvawo=",
+    "stderr": "",
+    "seconds": 3.420592811000006
+  },
+  {
+    "id": "python.process-threads",
+    "status": "completed",
+    "artifacts": {},
+    "exit_code": 0,
+    "stdout": "cHl0aG9uLXByb2Nlc3M6IG9rCg==",
+    "stderr": "",
+    "seconds": 5.409242393999989
+  },
+  {
+    "id": "git.local-workflow",
+    "status": "completed",
+    "artifacts": {
+      "/work/clone/file": "dHJhY2tlZCBwYXlsb2FkCmZlYXR1cmUK"
+    },
+    "exit_code": 0,
+    "stdout": "Z2l0OiBvawo=",
+    "stderr": "",
+    "seconds": 13.425853536000005
+  },
+  {
+    "id": "curl.file-transfer",
+    "status": "completed",
+    "artifacts": {
+      "/work/downloaded": "Y3VybCBmaWxlIHBheWxvYWQK"
+    },
+    "exit_code": 0,
+    "stdout": "Y3VybC1maWxlOiBvawo=",
+    "stderr": "",
+    "seconds": 0.47673445300000594
+  },
+  {
+    "id": "ssh.key-roundtrip",
+    "status": "completed",
+    "artifacts": {},
+    "exit_code": 0,
+    "stdout": "c3NoLWtleTogb2sK",
+    "stderr": "",
+    "seconds": 0.5987371360000111
+  },
+  {
+    "id": "node.workers",
+    "status": "completed",
+    "artifacts": {
+      "/work/node.txt": "bm9kZSBwYXlsb2Fk"
+    },
+    "exit_code": 0,
+    "stdout": "bm9kZTogb2sK",
+    "stderr": "",
+    "seconds": 27.314491395000005
+  },
+  {
+    "id": "build.gcc-make",
+    "status": "completed",
+    "artifacts": {},
+    "exit_code": 2,
+    "stdout": "",
+    "stderr": "aGVsbG8uYzoxOjEwOiBmYXRhbCBlcnJvcjogc3RkaW8uaDogTm8gc3VjaCBmaWxlIG9yIGRpcmVjdG9yeQogICAgMSB8ICNpbmNsdWRlIDxzdGRpby5oPgogICAgICB8ICAgICAgICAgIF5+fn5+fn5+fgpjb21waWxhdGlvbiB0ZXJtaW5hdGVkLgptYWtlOiAqKiogW01ha2VmaWxlOjI6IGFsbF0gRXJyb3IgMQo=",
+    "seconds": 2.9111520310000287
+  }
+]

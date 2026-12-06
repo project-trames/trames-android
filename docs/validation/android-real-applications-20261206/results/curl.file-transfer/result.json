@@ -1,0 +1,11 @@
+{
+  "id": "curl.file-transfer",
+  "status": "passed",
+  "artifacts": {
+    "/work/downloaded": "Y3VybCBmaWxlIHBheWxvYWQK"
+  },
+  "exit_code": 0,
+  "stdout": "Y3VybC1maWxlOiBvawo=",
+  "stderr": "",
+  "seconds": 0.4529027860000028
+}

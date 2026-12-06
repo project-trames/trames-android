@@ -1,0 +1,31 @@
+{
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-9d5685459ef940c583b87c35d0d70d87",
+  "manifest_sha256": "e226cd45d1ccadb811e2dade48c096a7bcd97e78ff217bb83496c0d169b0c5f2",
+  "native_reference_comparison": false,
+  "scope": "existing CLI workflow assertions on Android; no native parity or GUI/services claim",
+  "cases": [
+    {
+      "id": "ip.address-route",
+      "status": "passed",
+      "artifacts": {},
+      "exit_code": 0,
+      "stdout": "aXAtYWRkcmVzcy1yb3V0ZTogb2sK",
+      "stderr": "",
+      "seconds": 3.068766222
+    },
+    {
+      "id": "ip.namespace-bridge",
+      "status": "blocked",
+      "artifacts": {},
+      "missing": [
+        "/usr/bin/bridge"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.00010150999999947175
+    }
+  ]
+}

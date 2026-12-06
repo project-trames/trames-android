@@ -1,0 +1,15 @@
+{
+  "id": "docker.lifecycle",
+  "status": "blocked",
+  "artifacts": {},
+  "missing": [
+    "/usr/sbin/dockerd",
+    "/usr/bin/docker",
+    "/acceptance/docker-lifecycle.sh",
+    "/acceptance/container.tar"
+  ],
+  "exit_code": null,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 1.7082999999473714e-05
+}

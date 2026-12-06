@@ -1,0 +1,11 @@
+{
+  "id": "node.workers",
+  "status": "passed",
+  "artifacts": {
+    "/work/node.txt": "bm9kZSBwYXlsb2Fk"
+  },
+  "exit_code": 0,
+  "stdout": "bm9kZTogb2sK",
+  "stderr": "",
+  "seconds": 27.802471812
+}

@@ -1,0 +1,9 @@
+{
+  "id": "ip.namespace-bridge",
+  "status": "passed",
+  "artifacts": {},
+  "exit_code": 0,
+  "stdout": "aXAtbmFtZXNwYWNlLWJyaWRnZTogb2sK",
+  "stderr": "",
+  "seconds": 3.7568250759999993
+}

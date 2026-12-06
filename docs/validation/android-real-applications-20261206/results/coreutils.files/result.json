@@ -1,0 +1,11 @@
+{
+  "id": "coreutils.files",
+  "status": "passed",
+  "artifacts": {
+    "/work/data/moved": "cGF5bG9hZAo="
+  },
+  "exit_code": 0,
+  "stdout": "ZmlsZXM6IG9rCg==",
+  "stderr": "",
+  "seconds": 0.5262615620000002
+}

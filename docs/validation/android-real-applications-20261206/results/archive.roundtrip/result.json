@@ -1,0 +1,11 @@
+{
+  "id": "archive.roundtrip",
+  "status": "passed",
+  "artifacts": {
+    "/work/restored/source/value": "YXJjaGl2ZSBwYXlsb2FkCg=="
+  },
+  "exit_code": 0,
+  "stdout": "YXJjaGl2ZTogb2sK",
+  "stderr": "",
+  "seconds": 0.7206646359999995
+}

@@ -1,0 +1,9 @@
+{
+  "installed_apk_sha256": "03d77f10390403b80f13bba5e5916c7d1b73bd8ee6847a276880d4177e00aa2e",
+  "product_commit": "17c6a11c2fa73c65c9ffd40eb2d9e3a6dcc0a459",
+  "runtime_commit": "8337468e5dc2323b4df006893d23389c37acfaa3",
+  "package": "org.trames.android",
+  "version": "0.2.4 (6)",
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "physical_device": "moto X40 / SM8550 / Android 16 / 4096-byte pages"
+}

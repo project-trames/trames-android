@@ -1,0 +1,11 @@
+{
+  "id": "shell.pipeline",
+  "status": "passed",
+  "artifacts": {
+    "/work/sorted": "YXBwbGUKcGVhcgo="
+  },
+  "exit_code": 0,
+  "stdout": "c2hlbGw6IG9rCg==",
+  "stderr": "",
+  "seconds": 0.28841231800000067
+}

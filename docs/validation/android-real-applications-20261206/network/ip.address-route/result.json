@@ -1,0 +1,9 @@
+{
+  "id": "ip.address-route",
+  "status": "passed",
+  "artifacts": {},
+  "exit_code": 0,
+  "stdout": "aXAtYWRkcmVzcy1yb3V0ZTogb2sK",
+  "stderr": "",
+  "seconds": 3.068766222
+}

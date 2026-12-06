@@ -1,0 +1,52 @@
+{
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-caa39b0f3b8b44ddb3a54ebd7a7e615d",
+  "manifest_sha256": "2b4d20744275b93875375f33724155f9b8257cf55a17e05476db34a3f34324f5",
+  "native_reference_comparison": false,
+  "scope": "existing CLI workflow assertions on Android; no native parity or GUI/services claim",
+  "cases": [
+    {
+      "id": "systemd.pid1-services",
+      "status": "blocked",
+      "artifacts": {},
+      "missing": [
+        "/usr/lib/systemd/systemd",
+        "/usr/bin/systemctl",
+        "/usr/bin/journalctl",
+        "/acceptance/systemd-boot"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.003259010999999923
+    },
+    {
+      "id": "containerd.shim-startup",
+      "status": "blocked",
+      "artifacts": {},
+      "missing": [
+        "/usr/bin/containerd-shim-runc-v2"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 9.656199999952264e-05
+    },
+    {
+      "id": "docker.lifecycle",
+      "status": "blocked",
+      "artifacts": {},
+      "missing": [
+        "/usr/sbin/dockerd",
+        "/usr/bin/docker",
+        "/acceptance/docker-lifecycle.sh",
+        "/acceptance/container.tar"
+      ],
+      "exit_code": null,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 1.7082999999473714e-05
+    }
+  ]
+}

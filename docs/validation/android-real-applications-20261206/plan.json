@@ -1,0 +1,31 @@
+{
+  "package": "org.trames.android",
+  "version": "0.2.4 (6)",
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "backend": "JIT v2 on physical Android App UID",
+  "manifests": {
+    "cli": [
+      "shell.pipeline",
+      "coreutils.files",
+      "text.filters",
+      "archive.roundtrip",
+      "hash.base64",
+      "python.stdlib",
+      "python.process-threads",
+      "git.local-workflow",
+      "curl.file-transfer",
+      "ssh.key-roundtrip",
+      "node.workers",
+      "build.gcc-make"
+    ],
+    "network": [
+      "ip.address-route",
+      "ip.namespace-bridge"
+    ],
+    "services": [
+      "systemd.pid1-services",
+      "containerd.shim-startup",
+      "docker.lifecycle"
+    ]
+  }
+}

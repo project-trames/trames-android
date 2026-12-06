@@ -1,0 +1,11 @@
+{
+  "id": "build.gcc-make",
+  "status": "passed",
+  "artifacts": {
+    "/work/result": "Y29tcGlsZWQ6IG9rCg=="
+  },
+  "exit_code": 0,
+  "stdout": "YnVpbGQ6IG9rCg==",
+  "stderr": "",
+  "seconds": 10.738410881
+}

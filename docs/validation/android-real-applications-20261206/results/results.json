@@ -1,0 +1,136 @@
+{
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-a5ec152a36844e9f88a8c423a2e5eeae",
+  "manifest_sha256": "89b5525e9d10c5e3a4c8f63b806dcbf3ee4b0b11d07b3d28696f6255f5ac6d50",
+  "native_reference_comparison": false,
+  "scope": "existing CLI workflow assertions on Android; no native parity or GUI/services claim",
+  "cases": [
+    {
+      "id": "shell.pipeline",
+      "status": "passed",
+      "artifacts": {
+        "/work/sorted": "YXBwbGUKcGVhcgo="
+      },
+      "exit_code": 0,
+      "stdout": "c2hlbGw6IG9rCg==",
+      "stderr": "",
+      "seconds": 0.28841231800000067
+    },
+    {
+      "id": "coreutils.files",
+      "status": "passed",
+      "artifacts": {
+        "/work/data/moved": "cGF5bG9hZAo="
+      },
+      "exit_code": 0,
+      "stdout": "ZmlsZXM6IG9rCg==",
+      "stderr": "",
+      "seconds": 0.5262615620000002
+    },
+    {
+      "id": "text.filters",
+      "status": "passed",
+      "artifacts": {},
+      "exit_code": 0,
+      "stdout": "dGV4dDogb2sK",
+      "stderr": "",
+      "seconds": 0.3498894539999995
+    },
+    {
+      "id": "archive.roundtrip",
+      "status": "passed",
+      "artifacts": {
+        "/work/restored/source/value": "YXJjaGl2ZSBwYXlsb2FkCg=="
+      },
+      "exit_code": 0,
+      "stdout": "YXJjaGl2ZTogb2sK",
+      "stderr": "",
+      "seconds": 0.7206646359999995
+    },
+    {
+      "id": "hash.base64",
+      "status": "passed",
+      "artifacts": {
+        "/work/decoded": "YWJj"
+      },
+      "exit_code": 0,
+      "stdout": "aGFzaDogb2sK",
+      "stderr": "",
+      "seconds": 0.3279283589999995
+    },
+    {
+      "id": "python.stdlib",
+      "status": "passed",
+      "artifacts": {
+        "/work/data.json": "eyJhbnN3ZXIiOiA0Mn0="
+      },
+      "exit_code": 0,
+      "stdout": "cHl0aG9uOiBvawo=",
+      "stderr": "",
+      "seconds": 3.347546326999999
+    },
+    {
+      "id": "python.process-threads",
+      "status": "passed",
+      "artifacts": {},
+      "exit_code": 0,
+      "stdout": "cHl0aG9uLXByb2Nlc3M6IG9rCg==",
+      "stderr": "",
+      "seconds": 5.377947498000001
+    },
+    {
+      "id": "git.local-workflow",
+      "status": "passed",
+      "artifacts": {
+        "/work/clone/file": "dHJhY2tlZCBwYXlsb2FkCmZlYXR1cmUK"
+      },
+      "exit_code": 0,
+      "stdout": "Z2l0OiBvawo=",
+      "stderr": "",
+      "seconds": 4.111841092000001
+    },
+    {
+      "id": "curl.file-transfer",
+      "status": "passed",
+      "artifacts": {
+        "/work/downloaded": "Y3VybCBmaWxlIHBheWxvYWQK"
+      },
+      "exit_code": 0,
+      "stdout": "Y3VybC1maWxlOiBvawo=",
+      "stderr": "",
+      "seconds": 0.4529027860000028
+    },
+    {
+      "id": "ssh.key-roundtrip",
+      "status": "passed",
+      "artifacts": {},
+      "exit_code": 0,
+      "stdout": "c3NoLWtleTogb2sK",
+      "stderr": "",
+      "seconds": 0.6538315620000006
+    },
+    {
+      "id": "node.workers",
+      "status": "passed",
+      "artifacts": {
+        "/work/node.txt": "bm9kZSBwYXlsb2Fk"
+      },
+      "exit_code": 0,
+      "stdout": "bm9kZTogb2sK",
+      "stderr": "",
+      "seconds": 27.802471812
+    },
+    {
+      "id": "build.gcc-make",
+      "status": "passed",
+      "artifacts": {
+        "/work/result": "Y29tcGlsZWQ6IG9rCg=="
+      },
+      "exit_code": 0,
+      "stdout": "YnVpbGQ6IG9rCg==",
+      "stderr": "",
+      "seconds": 10.738410881
+    }
+  ]
+}

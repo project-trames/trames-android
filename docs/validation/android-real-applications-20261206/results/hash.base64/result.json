@@ -1,0 +1,11 @@
+{
+  "id": "hash.base64",
+  "status": "passed",
+  "artifacts": {
+    "/work/decoded": "YWJj"
+  },
+  "exit_code": 0,
+  "stdout": "aGFzaDogb2sK",
+  "stderr": "",
+  "seconds": 0.3279283589999995
+}

@@ -1,0 +1,9 @@
+{
+  "id": "curl.https",
+  "status": "passed",
+  "artifacts": {},
+  "exit_code": 0,
+  "stdout": "aHR0cHM6IG9rCg==",
+  "stderr": "",
+  "seconds": 1.0714771609999998
+}

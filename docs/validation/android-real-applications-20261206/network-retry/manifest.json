@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "description": "Real iproute2 configuration and namespace data plane; no version-only probes.",
+  "cases": [
+    {
+      "id": "ip.namespace-bridge",
+      "domain": "network",
+      "tier": "apps",
+      "timeout": 60,
+      "requires": [
+        "/usr/bin/ip",
+        "/usr/bin/ping",
+        "/usr/bin/bridge",
+        "/usr/bin/grep"
+      ],
+      "stdout": "ip-namespace-bridge: ok\n",
+      "script": "mkdir -p /var/run/netns\nip netns add acceptance-ns\nip link add acceptance-br type bridge\nip link set acceptance-br up\nip address add 192.0.2.1/24 dev acceptance-br\nip link add acceptance-veth type veth peer name acceptance-peer\nip link set acceptance-veth master acceptance-br\nip link set acceptance-veth up\nip link set acceptance-peer netns acceptance-ns\nip netns exec acceptance-ns /usr/bin/ip link set lo up\nip netns exec acceptance-ns /usr/bin/ip link set acceptance-peer up\nip netns exec acceptance-ns /usr/bin/ip address add 192.0.2.2/24 dev acceptance-peer\nbridge link show dev acceptance-veth | grep -q 'master acceptance-br'\nip netns exec acceptance-ns /usr/bin/ping -n -c 3 -W 2 192.0.2.1 > ping.log\nip netns exec acceptance-ns /usr/bin/ip route get 192.0.2.1 | grep -q 'dev acceptance-peer'\nip link del acceptance-veth\nip netns delete acceptance-ns\nip link del acceptance-br\nprintf 'ip-namespace-bridge: ok\\n' "
+    }
+  ]
+}

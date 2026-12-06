@@ -1,0 +1,11 @@
+{
+  "id": "python.stdlib",
+  "status": "passed",
+  "artifacts": {
+    "/work/data.json": "eyJhbnN3ZXIiOiA0Mn0="
+  },
+  "exit_code": 0,
+  "stdout": "cHl0aG9uOiBvawo=",
+  "stderr": "",
+  "seconds": 3.347546326999999
+}

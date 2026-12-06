@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "description": "Supplemental real DNS/HTTPS certificate validation",
+  "cases": [
+    {
+      "id": "curl.https",
+      "requires": [
+        "/usr/bin/curl",
+        "/usr/bin/grep"
+      ],
+      "script": "curl --fail --silent --show-error --location --max-time 30 https://deb.debian.org/debian/README -o readme\ngrep -q Debian readme\nprintf 'https: ok\\n'",
+      "stdout": "https: ok\n"
+    }
+  ]
+}

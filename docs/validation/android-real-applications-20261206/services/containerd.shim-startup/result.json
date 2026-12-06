@@ -1,0 +1,12 @@
+{
+  "id": "containerd.shim-startup",
+  "status": "blocked",
+  "artifacts": {},
+  "missing": [
+    "/usr/bin/containerd-shim-runc-v2"
+  ],
+  "exit_code": null,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 9.656199999952264e-05
+}

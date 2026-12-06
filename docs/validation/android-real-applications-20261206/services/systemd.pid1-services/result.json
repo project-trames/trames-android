@@ -1,0 +1,15 @@
+{
+  "id": "systemd.pid1-services",
+  "status": "blocked",
+  "artifacts": {},
+  "missing": [
+    "/usr/lib/systemd/systemd",
+    "/usr/bin/systemctl",
+    "/usr/bin/journalctl",
+    "/acceptance/systemd-boot"
+  ],
+  "exit_code": null,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.003259010999999923
+}

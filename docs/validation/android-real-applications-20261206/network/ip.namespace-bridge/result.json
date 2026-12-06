@@ -1,0 +1,12 @@
+{
+  "id": "ip.namespace-bridge",
+  "status": "blocked",
+  "artifacts": {},
+  "missing": [
+    "/usr/bin/bridge"
+  ],
+  "exit_code": null,
+  "stdout": "",
+  "stderr": "",
+  "seconds": 0.00010150999999947175
+}

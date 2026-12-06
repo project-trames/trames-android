@@ -1,0 +1,11 @@
+{
+  "id": "git.local-workflow",
+  "status": "passed",
+  "artifacts": {
+    "/work/clone/file": "dHJhY2tlZCBwYXlsb2FkCmZlYXR1cmUK"
+  },
+  "exit_code": 0,
+  "stdout": "Z2l0OiBvawo=",
+  "stderr": "",
+  "seconds": 4.111841092000001
+}

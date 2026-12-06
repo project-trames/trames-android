@@ -1,0 +1,19 @@
+{
+  "environment": "7cc886f7-92a7-4b16-96bb-b0c0cec72fc3",
+  "package": "org.trames.android",
+  "guest_artifacts": "/tmp/trames-apps-3e4c5953c1d44537ad0c2e61b48bcbfb",
+  "manifest_sha256": "095420f60ddc1984e90d1e0ac8a21b601e7b2944645629a5ad871756c753fdb5",
+  "native_reference_comparison": false,
+  "scope": "existing CLI workflow assertions on Android; no native parity or GUI/services claim",
+  "cases": [
+    {
+      "id": "ip.namespace-bridge",
+      "status": "passed",
+      "artifacts": {},
+      "exit_code": 0,
+      "stdout": "aXAtbmFtZXNwYWNlLWJyaWRnZTogb2sK",
+      "stderr": "",
+      "seconds": 3.7568250759999993
+    }
+  ]
+}
