@@ -27,6 +27,108 @@
   terminal.onBinary(data => { if (reportMouse) Android.input(base64(Uint8Array.from(data,c=>c.charCodeAt(0)))); });
   terminal.onResize(size=>Android.resize(size.rows,size.cols));
   new ResizeObserver(()=>{if(document.body.clientWidth>0&&document.body.clientHeight>0)fit.fit();}).observe(document.body);
+  // xterm.js v6 replaces native .xterm-viewport scrolling with a wheel-driven
+  // ScrollableElement; translate single-finger drags so Android touch scrolls.
+  (() => {
+    const target = terminal.element;
+    if (!target) return;
+    let touchId = null, startX = 0, startY = 0, lastY = 0, lastTime = 0;
+    let dragging = false, lockedHorizontal = false, accumY = 0, velocity = 0, inertiaRaf = 0;
+    function stopInertia() {
+      if (inertiaRaf) { cancelAnimationFrame(inertiaRaf); inertiaRaf = 0; }
+    }
+    function rowHeight() {
+      const screen = target.querySelector('.xterm-screen');
+      if (screen && terminal.rows > 0) {
+        const h = screen.clientHeight / terminal.rows;
+        if (h > 0) return h;
+      }
+      return Math.max(12, Math.round((terminal.options.fontSize || 14) * 1.2));
+    }
+    function scrollSteps(steps, x, y) {
+      if (!steps) return false;
+      const mouseTracking = terminal.modes.mouseTrackingMode !== 'none' && reportMouse;
+      if (mouseTracking) {
+        target.dispatchEvent(new WheelEvent('wheel', {
+          deltaY: steps * 40, deltaMode: 0, clientX: x, clientY: y, bubbles: true, cancelable: true
+        }));
+        return true;
+      }
+      const buf = terminal.buffer.active;
+      if (buf.type === 'alternate') {
+        const prefix = terminal.modes.applicationCursorKeysMode ? '\x1bO' : '\x1b[';
+        const seq = prefix + (steps < 0 ? 'A' : 'B');
+        input(seq.repeat(Math.min(Math.abs(steps), 16)));
+        return true;
+      }
+      const before = buf.viewportY;
+      terminal.scrollLines(steps);
+      return buf.viewportY !== before;
+    }
+    function findTouch(list, id) {
+      for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+      return null;
+    }
+    target.addEventListener('touchstart', e => {
+      stopInertia();
+      if (e.touches.length !== 1) { touchId = null; dragging = false; return; }
+      const t = e.touches[0];
+      touchId = t.identifier;
+      startX = t.clientX; startY = lastY = t.clientY;
+      lastTime = performance.now();
+      dragging = false; lockedHorizontal = false; accumY = 0; velocity = 0;
+    }, { passive: true });
+    target.addEventListener('touchmove', e => {
+      if (touchId === null || e.touches.length !== 1 || lockedHorizontal) return;
+      const t = findTouch(e.touches, touchId);
+      if (!t) return;
+      if (!dragging) {
+        const dx = Math.abs(t.clientX - startX), dy = Math.abs(t.clientY - startY);
+        if (dx < 8 && dy < 8) return;
+        if (dx > dy) { lockedHorizontal = true; touchId = null; return; }
+        dragging = true; lastY = t.clientY; lastTime = performance.now();
+      }
+      e.preventDefault();
+      const now = performance.now(), dt = Math.max(1, now - lastTime);
+      const dy = lastY - t.clientY;
+      lastY = t.clientY; lastTime = now;
+      velocity = 0.7 * velocity + 0.3 * (dy / dt);
+      const lh = rowHeight();
+      accumY += dy;
+      const steps = Math.trunc(accumY / lh);
+      if (steps !== 0) { accumY -= steps * lh; scrollSteps(steps, t.clientX, t.clientY); }
+    }, { passive: false });
+    function endTouch(e) {
+      if (touchId === null) return;
+      const ended = findTouch(e.changedTouches, touchId);
+      if (!ended) return;
+      const wasDragging = dragging;
+      const cx = ended.clientX, cy = ended.clientY;
+      touchId = null; dragging = false;
+      if (!wasDragging) return;
+      e.preventDefault();
+      if (terminal.modes.mouseTrackingMode !== 'none' && reportMouse) return;
+      if (terminal.buffer.active.type !== 'normal' || Math.abs(velocity) < 0.15) return;
+      let lastFrame = performance.now();
+      const stepInertia = now => {
+        const dt = Math.min(48, Math.max(1, now - lastFrame));
+        lastFrame = now;
+        velocity *= Math.pow(0.92, dt / 16);
+        if (Math.abs(velocity) < 0.03) { inertiaRaf = 0; return; }
+        accumY += velocity * dt;
+        const lh = rowHeight();
+        const steps = Math.trunc(accumY / lh);
+        if (steps !== 0) {
+          accumY -= steps * lh;
+          if (!scrollSteps(steps, cx, cy)) { inertiaRaf = 0; return; }
+        }
+        inertiaRaf = requestAnimationFrame(stepInertia);
+      };
+      inertiaRaf = requestAnimationFrame(stepInertia);
+    }
+    target.addEventListener('touchend', endTouch, { passive: false });
+    target.addEventListener('touchcancel', endTouch, { passive: false });
+  })();
   window.trames={
     write(data){terminal.write(Uint8Array.from(atob(data),c=>c.charCodeAt(0)),()=>Android.drained());},
     extended(key) {
