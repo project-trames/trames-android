@@ -64,7 +64,19 @@ final class BrowserPane extends LinearLayout {
         navigation.setBackgroundColor(palette.panel);
         bar.setPadding(
                 Ui.dp(activity, 6), Ui.dp(activity, 6), Ui.dp(activity, 6), Ui.dp(activity, 6));
-        web = new WebView(activity);
+        web =
+                new WebView(activity) {
+                    @Override
+                    public boolean dispatchTouchEvent(MotionEvent event) {
+                        // Canvas editors may handle a tap without focusing an HTML
+                        // input. Route keys to this pane before Chromium handles it.
+                        if (event.getActionMasked() == MotionEvent.ACTION_DOWN && !hasFocus()) {
+                            requestFocus();
+                        }
+                        return super.dispatchTouchEvent(event);
+                    }
+                };
+        web.setFocusableInTouchMode(true);
         back = action("back", Ui.t("后退", "Back"), web::goBack);
         forward = action("forward", Ui.t("前进", "Forward"), web::goForward);
         bookmark = action("bookmark", Ui.t("收藏当前网页", "Bookmark page"), this::toggleBookmark);
