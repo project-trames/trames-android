@@ -56,7 +56,7 @@ jobs:
       - run: python3 scripts/prepare-third-party-notices.py --check
       - run: cargo test --locked -p trames-android-core
       - run: cargo test --locked -p trames-android-core --features jit
-      - run: cargo test --manifest-path runtime/Cargo.toml --locked -p trames-jit --features native-aarch64
+      - run: cargo test --manifest-path runtime/Cargo.toml --locked -p trames-jit-v2 --features native-aarch64
       - run: python3 scripts/prepare-application-fixture.py
       - name: Real Linux application lifecycle over the selected software CPU
         env:

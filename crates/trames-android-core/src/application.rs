@@ -795,6 +795,15 @@ fn parse_manifest(text: &str) -> Result<environment::Manifest> {
         ] {
             flags.remove(key);
         }
+        // Runtime accepts extra profile fields. Android diagnoses mistyped
+        // execution options using the current serialized flag names.
+        let supported = serde_json::to_value(environment::Flags::default())?;
+        if let Some(name) = flags
+            .keys()
+            .find(|name| supported.get(name.as_str()).is_none())
+        {
+            return Err(format!("Unknown execution flag {name}").into());
+        }
     }
     let config: environment::Manifest = serde_json::from_value(document)?;
     config.validate()?;
@@ -1184,6 +1193,9 @@ mod tests {
         assert!(config.flags.jit_stats);
         assert!(!config.flags.interpreter_fusion);
         assert!(parse_manifest("[flags]\njit_unknown_option = true\n").is_err());
+        assert!(parse_manifest("[flags]\ninterpreter_fusoin = false\n").is_err());
+        let all = environment::encode(&environment::Manifest::default()).unwrap();
+        parse_manifest(&all).unwrap();
         let encoded = environment::encode(&config).unwrap();
         assert!(!encoded.contains("jit_regions"));
     }
