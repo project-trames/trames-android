@@ -1077,7 +1077,11 @@ public final class MainActivity extends Activity {
                             : Ui.t("已隔离", "Isolated"));
             card = card(content, Ui.t("资源与会话", "Resources & Session"));
             value(card, Ui.t("处理器", "Processors"), profile.optInt("cpus") + " vCPU");
-            value(card, Ui.t("内存上限", "Memory limit"), profile.optInt("memory_mib") + " MiB");
+            long memoryMiB = profile.optLong("memory_mib");
+            value(
+                    card,
+                    Ui.t("内存上限", "Memory limit"),
+                    memoryMiB == 0 ? Ui.t("自动", "Auto") : memoryMiB + " MiB");
             value(
                     card,
                     Ui.t("登录 Shell", "Login shell"),

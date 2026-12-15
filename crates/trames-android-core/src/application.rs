@@ -32,6 +32,7 @@ struct Profile {
     name: String,
     distribution: String,
     cpus: usize,
+    // The existing JSON field remains numeric. Zero round-trips "auto".
     memory_mib: usize,
     shell: String,
     cwd: String,
@@ -160,7 +161,7 @@ impl App {
                     .as_deref()
                     .unwrap_or(&config.resources.memory),
             )?
-            .unwrap_or_else(auto_memory) as usize,
+            .unwrap_or(0) as usize,
             shell: config.session.shell.first().cloned().unwrap_or_default(),
             cwd: config.session.cwd.clone(),
             config,
@@ -217,8 +218,13 @@ impl App {
         config.image.distribution = profile.distribution.clone();
         config.image.sha256 = profile.sha256.clone();
         config.resources.cpus = environment::CpuCount::Count(profile.cpus);
-        config.resources.memory = format!("{}MiB", profile.memory_mib);
-        config.resources.memory_limit = Some(config.resources.memory.clone());
+        if profile.memory_mib == 0 {
+            config.resources.memory = "auto".into();
+            config.resources.memory_limit = None;
+        } else {
+            config.resources.memory = format!("{}MiB", profile.memory_mib);
+            config.resources.memory_limit = Some(config.resources.memory.clone());
+        }
         config.session.shell = if profile.shell.is_empty() {
             Vec::new()
         } else {
@@ -245,9 +251,7 @@ impl App {
                 .as_deref()
                 .unwrap_or(&config.resources.memory),
         )?;
-        if mib.is_some_and(|value| !(128..=8192).contains(&value)) {
-            return Err("Memory must be auto or 128–8192 MiB".into());
-        }
+        memory_limits(usize::try_from(mib.unwrap_or(0))?)?;
         if config.resources.cpus.resolve(32)? > 32 {
             return Err("CPU count must be all or 1–32".into());
         }
@@ -626,8 +630,9 @@ impl App {
                     .ok_or("CPU count must be 1–32")? as usize;
                 p.memory_mib = request["memory_mib"]
                     .as_u64()
-                    .filter(|n| (128..=8192).contains(n))
-                    .ok_or("Memory must be 128–8192 MiB")? as usize;
+                    .map(usize::try_from)
+                    .transpose()?
+                    .ok_or("Memory must be an unsigned MiB count")?;
                 p.shell = field(&request, "shell")?.into();
                 p.cwd = field(&request, "cwd")?.into();
                 if p.name.is_empty()
@@ -765,16 +770,12 @@ fn prepare_resolver(vfs: &mut Vfs, managed: bool) -> Result<()> {
     Ok(())
 }
 
-fn auto_memory() -> u64 {
-    let kib = fs::read_to_string("/proc/meminfo")
-        .ok()
-        .and_then(|m| {
-            m.lines()
-                .find(|l| l.starts_with("MemAvailable:"))
-                .and_then(|l| l.split_whitespace().nth(1)?.parse::<u64>().ok())
-        })
-        .unwrap_or(1048576);
-    (kib / 2048).clamp(128, 8192)
+fn memory_limits(mib: usize) -> Result<trames_session::MemoryLimits> {
+    let bytes = match mib {
+        0 => None,
+        _ => Some(mib.checked_mul(1 << 20).ok_or("memory size overflow")?),
+    };
+    Ok(trames_session::MemoryLimits::configured(None, bytes)?)
 }
 fn parse_manifest(text: &str) -> Result<environment::Manifest> {
     if text.len() > 65536 {
@@ -953,10 +954,7 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         ]);
     }
     let options = trames_session::RuntimeOptions {
-        memory_limits: trames_session::MemoryLimits {
-            per_process: profile.memory_mib * 1024 * 1024,
-            total: profile.memory_mib * 1024 * 1024,
-        },
+        memory_limits: memory_limits(profile.memory_mib)?,
         ..Default::default()
     };
     let mut runtime =
@@ -1186,6 +1184,16 @@ pub unsafe extern "C" fn trames_android_read(
 mod tests {
     use super::*;
     use std::time::{Duration, Instant};
+    #[test]
+    fn auto_has_no_fixed_pool_and_explicit_limits_round_trip() {
+        assert!(memory_limits(0).unwrap().is_host_managed());
+        for mib in [64, 512, 16384] {
+            let limits = memory_limits(mib).unwrap();
+            assert_eq!(limits.total, mib << 20);
+            assert_eq!(limits.per_process, limits.total);
+        }
+        assert!(memory_limits(usize::MAX).is_err());
+    }
     #[test]
     fn retired_jit_tunings_do_not_break_existing_profiles() {
         let text = "[flags]\njit_cooperative = true\njit_regions = false\njit_shared_memory = true\njit_memory_groups = true\njit_loop_alignment = true\njit_index_spans = true\njit_shared_batches = true\njit_stats = true\ninterpreter_fusion = false\n";
@@ -1468,6 +1476,12 @@ mod tests {
         app.request(json!({"action":"stop","id":id})).unwrap();
         assert!(!live.active());
         app.request(json!({"action":"update","id":id,"name":"Renamed","cpus":1,"memory_mib":256,"shell":"","cwd":"/root"})).unwrap();
+        assert_eq!(app.profile(id).unwrap().memory_mib, 256);
+        app.request(json!({"action":"update","id":id,"name":"Renamed","cpus":1,"memory_mib":0,"shell":"","cwd":"/root"})).unwrap();
+        let restored = app.profile(id).unwrap();
+        assert_eq!(restored.memory_mib, 0);
+        assert_eq!(restored.config.resources.memory, "auto");
+        assert!(restored.config.resources.memory_limit.is_none());
         let fourth = app.open(id).unwrap()["terminal"].as_u64().unwrap();
         let restarted = app.live(id).unwrap();
         restarted.input(
