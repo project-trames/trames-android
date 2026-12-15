@@ -855,7 +855,7 @@ fn provision(mut vfs: Vfs, script: String, managed: bool) -> Result<()> {
     trames_distro::boot::prepare_runtime_mounts(&mut vfs)?;
     vfs.configure_network(trames_net::NetworkMode::Full)?;
     prepare_resolver(&mut vfs, managed)?;
-    let bytes = vfs.executable_file_at(AT_FDCWD, b"/bin/sh", 0)?.bytes()?;
+    let executable = vfs.open_executable(b"/bin/sh")?;
     let argv = vec!["/bin/sh".into(), "-ec".into(), script];
     let env = [
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
@@ -863,8 +863,8 @@ fn provision(mut vfs: Vfs, script: String, managed: bool) -> Result<()> {
         "LANG=C",
     ]
     .map(String::from);
-    let mut guest = trames_session::Runtime::<Cpu>::load_with_options(
-        &bytes,
+    let mut guest = trames_session::Runtime::<Cpu>::load_file_with_options(
+        executable,
         &argv,
         &env,
         vfs,
@@ -929,9 +929,7 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
     } else {
         vec!["/bin/sh".into(), "-c".into(), launcher]
     };
-    let bytes = vfs
-        .executable_file_at(AT_FDCWD, argv[0].as_bytes(), 0)?
-        .bytes()?;
+    let executable = vfs.open_executable(argv[0].as_bytes())?;
     let mut envp = vec![
         "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
         "HOME=/root",
@@ -957,8 +955,9 @@ fn run(profile: &Profile, store: &Path, live: Arc<Live>) -> Result<()> {
         memory_limits: memory_limits(profile.memory_mib)?,
         ..Default::default()
     };
-    let mut runtime =
-        trames_session::Runtime::<Cpu>::load_with_options(&bytes, &argv, &envp, vfs, options)?;
+    let mut runtime = trames_session::Runtime::<Cpu>::load_file_with_options(
+        executable, &argv, &envp, vfs, options,
+    )?;
     runtime
         .cpu
         .set_execution_options(trames_engine::ExecutionOptions {
