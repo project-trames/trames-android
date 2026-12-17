@@ -398,10 +398,10 @@ impl App {
             live
         };
         let mut channels = live.channels.lock().unwrap();
-        if channels.len() >= trames_distro::terminals::LIMIT {
-            return Err("Close a terminal before opening another".into());
-        }
-        let terminal = live.next_terminal.fetch_add(1, Ordering::Relaxed);
+        let terminal = live
+            .next_terminal
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |id| id.checked_add(1))
+            .map_err(|_| "terminal ID exhausted")?;
         channels.insert(terminal, Channel::default());
         drop(channels);
         drop(sessions);
