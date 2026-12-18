@@ -45,6 +45,7 @@ public final class CpuAcceptance extends Instrumentation {
             result.putInt("app_uid", uid);
             result.putBoolean("debuggable", debuggable);
             String suite = arguments.getString("suite", "cpu");
+            if (suite.equals("release_scroll")) ReleaseScrollAcceptance.run(this, arguments, result);
             if (suite.equals("workspace") || suite.equals("catalog"))
                 WorkspaceAcceptance.run(this, arguments, result);
             if (suite.equals("network")) NetworkAcceptance.run(this, arguments, result);
