@@ -30,6 +30,8 @@
     "trames-interpreter",
     "trames-jit-v2",
     "trames-kernel",
+    "trames-kernel-files",
+    "trames-kernel-net",
     "trames-linux",
     "trames-memory",
     "trames-native",
