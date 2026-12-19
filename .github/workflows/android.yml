@@ -10,13 +10,25 @@ jobs:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - uses: ./runtime/.github/actions/cargo-cache
       - uses: msys2/setup-msys2@v2
         id: msys2
         with:
           msystem: MSYS
           release: false
           install: make perl
+      - id: sdk
+        shell: pwsh
+        run: '"root=$env:ANDROID_HOME" >> $env:GITHUB_OUTPUT'
+      - uses: actions/cache@v4
+        with:
+          key: android-windows-ndk-28.2.13676358-api36-build36.0.0-cmake3.22.1
+          path: |
+            ${{ steps.sdk.outputs.root }}/ndk/28.2.13676358
+            ${{ steps.sdk.outputs.root }}/platforms/android-36
+            ${{ steps.sdk.outputs.root }}/build-tools/36.0.0
+            ${{ steps.sdk.outputs.root }}/cmake/3.22.1
       - name: Install Android build packages on Windows
         shell: pwsh
         run: |
@@ -49,6 +61,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { submodules: recursive }
       - run: rustup show
+      - uses: ./runtime/.github/actions/cargo-cache
       - run: python3 runtime/scripts/build-guest-cli.py
       - run: cargo fmt --all --check
       - run: python3 scripts/check-features.py
@@ -58,6 +71,10 @@ jobs:
       - run: cargo test --locked -p trames-android-core --features jit
       # Match Runtime CI. Concurrent native fixtures compete for the process-wide fastmem reservation.
       - run: cargo test --manifest-path runtime/Cargo.toml --locked -p trames-jit-v2 --features native-aarch64 -- --test-threads=1
+      - uses: actions/cache@v4
+        with:
+          key: alpine-arm64-${{ hashFiles('runtime/crates/trames-distro/src/lib.rs') }}
+          path: target/fixtures/alpine.tar.gz
       - run: python3 scripts/prepare-application-fixture.py
       - name: Real Linux application lifecycle over the selected software CPU
         env:
