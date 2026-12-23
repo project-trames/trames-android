@@ -52,14 +52,33 @@ final class ReleaseScrollAcceptance {
     return null;
   }
 
-  private void click(String tag) {
-    test.runOnMainSync(
-        () -> {
-          View found = tagged(activity.findViewById(android.R.id.content), tag);
-          if (found == null) throw new IllegalStateException("Missing UI action " + tag);
-          found.performClick();
-        });
-    test.waitForIdleSync();
+  // The phone can open straight into the selected profile. A wide layout
+  // shows both panes. Resolve the exact requested profile on every refresh.
+  private void openTerminal(String id) throws Exception {
+    long end = SystemClock.uptimeMillis() + 15000;
+    while (SystemClock.uptimeMillis() < end) {
+      AtomicReference<Boolean> opened = new AtomicReference<>(false);
+      test.runOnMainSync(
+          () -> {
+            View root = activity.findViewById(android.R.id.content);
+            View details = tagged(root, "details-" + id);
+            if (details != null) {
+              View open = tagged(details, "open-environment");
+              if (open != null && open.isEnabled()) opened.set(open.performClick());
+              return;
+            }
+            for (String tag : new String[] {"environment-" + id, "all-environments", "open-manager"}) {
+              View action = tagged(root, tag);
+              if (action != null && action.isEnabled()) {
+                action.performClick();
+                return;
+              }
+            }
+          });
+      if (opened.get()) return;
+      Thread.sleep(100);
+    }
+    throw new IllegalStateException("Could not open the selected environment");
   }
 
   private String js(String source) throws Exception {
@@ -68,7 +87,10 @@ final class ReleaseScrollAcceptance {
     test.runOnMainSync(
         () -> {
           WebView terminal = web(activity.findViewById(android.R.id.content));
-          if (terminal == null) throw new IllegalStateException("No visible terminal");
+          if (terminal == null) {
+            done.countDown();
+            return;
+          }
           terminal.evaluateJavascript(
               source,
               result -> {
@@ -118,14 +140,7 @@ final class ReleaseScrollAcceptance {
     if (!folder.mkdirs() && !folder.isDirectory())
       throw new IllegalStateException("No evidence directory");
     try {
-      AtomicReference<Boolean> manager = new AtomicReference<>(false);
-      test.runOnMainSync(
-          () ->
-              manager.set(
-                  tagged(activity.findViewById(android.R.id.content), "open-manager") != null));
-      if (manager.get()) click("open-manager");
-      click("environment-" + id);
-      click("open-environment");
+      openTerminal(id);
       long deadline = SystemClock.uptimeMillis() + 30000;
       while (!"\"object\"".equals(js("typeof window.trames"))) {
         if (SystemClock.uptimeMillis() > deadline)
@@ -139,7 +154,7 @@ final class ReleaseScrollAcceptance {
                       + "' \"$i\"; done; printf 'QA-END\\n"
                       + "'\n")
               + ")");
-      while (!text().contains("QA-END")) {
+      while (!text().contains("QA-ROW-160\nQA-END")) {
         if (SystemClock.uptimeMillis() > deadline)
           throw new IllegalStateException("160 real output rows did not arrive");
         Thread.sleep(100);
@@ -153,6 +168,7 @@ final class ReleaseScrollAcceptance {
       test.runOnMainSync(
           () -> {
             WebView terminal = web(activity.findViewById(android.R.id.content));
+            if (terminal == null) return;
             int[] origin = new int[2];
             terminal.getLocationOnScreen(origin);
             box[0] = origin[0];
@@ -160,6 +176,8 @@ final class ReleaseScrollAcceptance {
             box[2] = terminal.getWidth();
             box[3] = terminal.getHeight();
           });
+      if (box[2] <= 0 || box[3] <= 0)
+        throw new IllegalStateException("Terminal not visible for touch input");
       float x = box[0] + box[2] * .5f, from = box[1] + box[3] * .3f, to = box[1] + box[3] * .8f;
       long down = SystemClock.uptimeMillis();
       for (int step = 0; step <= 20; step++) {

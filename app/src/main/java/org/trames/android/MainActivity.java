@@ -815,6 +815,7 @@ public final class MainActivity extends Activity {
             if (!wide) {
                 TextView back =
                         Ui.text(this, "‹  " + Ui.t("所有环境", "All environments"), 14, palette.accent);
+                back.setTag("all-environments");
                 Ui.pad(back, 16);
                 back.setOnClickListener(
                         v ->
@@ -916,6 +917,7 @@ public final class MainActivity extends Activity {
     }
 
     private void renderEnvironment(LinearLayout container, JSONObject profile) {
+        container.setTag("details-" + profile.optString("id"));
         LinearLayout title = Ui.row(this);
         Ui.pad(title, 22);
         LinearLayout heading = Ui.column(this);
