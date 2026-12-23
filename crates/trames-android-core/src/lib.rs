@@ -84,12 +84,12 @@ pub fn probe() -> Result<Probe, String> {
     let before = platform_register();
     #[cfg(feature = "jit")]
     let outcome = if compiled {
-        let mut registry = trames_memory::parallel::Registry::default();
-        Cpu::prepare_hardware_memory(&mut memory, &mut registry).map_err(|e| e.to_string())?;
+        let mut registry = Cpu::memory_context();
+        Cpu::initialize_mm(&mut memory).map_err(|e| e.to_string())?;
         let mut view = memory
             .parallel_view(&mut registry)
             .ok_or("parallel View unavailable")?;
-        Cpu::prepare_hardware_view(&mut view);
+        Cpu::bind_access(&mut view);
         let outcome = cpu.run_cooperative(&mut engine, &mut view, 64);
         if engine.stats.native_instructions != 5
             || engine.stats.fastmem_projections == 0
@@ -167,7 +167,7 @@ fn parallel_anonymous_probe() -> Result<(), String> {
     }
     drop(peer);
     drop(view);
-    memory.commit_parallel().map_err(|e| e.to_string())?;
+    memory.publish_joined().map_err(|e| e.to_string())?;
     if memory
         .read_array::<8>(0x200000)
         .map_err(|e| e.to_string())?
