@@ -4,6 +4,8 @@ plugins { id("com.android.application") }
 val releaseSigning = providers.environmentVariable("TRAMES_ANDROID_SIGNING_PROPERTIES").orNull?.let { path ->
     Properties().apply { file(path).inputStream().use { load(it) } }
 }
+// Keep the Rust archive path in Gradle's CMake configuration key.
+val rustBuildDir = rootProject.file(providers.environmentVariable("CARGO_TARGET_DIR").getOrElse("target"))
 android {
     namespace = "org.trames.android"
     compileSdk = 36
@@ -16,7 +18,10 @@ android {
         versionName = "0.2.5"
         testInstrumentationRunner = "org.trames.android.CpuAcceptance"
         ndk { abiFilters += "arm64-v8a" }
-        externalNativeBuild { cmake { arguments += "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON" } }
+        externalNativeBuild { cmake { arguments += listOf(
+            "-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON",
+            "-DTRAMES_RUST_BUILD_DIR=${rustBuildDir.invariantSeparatorsPath}",
+        ) } }
     }
     signingConfigs {
         if (releaseSigning != null) {
