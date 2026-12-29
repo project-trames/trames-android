@@ -112,8 +112,8 @@ that every entry is linked into each product. Project-owned packages are exclude
 | toml_datetime | 1.1.3+spec-1.1.0 | MIT OR Apache-2.0 | MIT | Main |
 | toml_parser | 1.1.5+spec-1.1.0 | MIT OR Apache-2.0 | MIT | Main |
 | toml_writer | 1.2.0+spec-1.1.0 | MIT OR Apache-2.0 | MIT | Main |
-| trames-tcpip-core | 0.13.0 | Apache-2.0 OR MIT | MIT | Main |
-| trames-tcpip-wire | 0.13.0 | Apache-2.0 OR MIT | MIT | Main |
+| trames-tcpip-core | 0.14.0 | Apache-2.0 OR MIT | MIT | Main |
+| trames-tcpip-wire | 0.14.0 | Apache-2.0 OR MIT | MIT | Main |
 | typed-path | 0.13.0 | MIT OR Apache-2.0 | MIT | Main |
 | typenum | 1.20.1 | MIT OR Apache-2.0 | MIT | Main |
 | unicode-ident | 1.0.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | MIT AND Unicode-3.0 | Main |
